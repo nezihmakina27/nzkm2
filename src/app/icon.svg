@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <style>
+      .bg{fill:#181918}
+      .fg{fill:#F6F5F1}
+      .ac{fill:#B8892E}
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="64" height="64" rx="14"/>
+  <path class="fg" d="M18 44V20h5.2l14.2 16.4V20H42v24h-4.8L22.8 27.2V44H18z"/>
+  <rect class="ac" x="18" y="46.5" width="24" height="2.5" rx="1.25"/>
+  <rect class="ac" x="39.5" y="20" width="2.5" height="2.5" rx="1.25"/>
+</svg>

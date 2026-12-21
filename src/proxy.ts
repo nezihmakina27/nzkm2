@@ -1,0 +1,112 @@
+﻿import { NextResponse, type NextRequest } from "next/server";
+import { isAllowedOriginHost } from "@/lib/csrf";
+import { allowedCorsOrigin, isAllowedCorsOrigin } from "@/lib/cors";
+
+const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+type Bucket = { count: number; resetAt: number };
+const buckets = new Map<string, Bucket>();
+
+function getIp(req: NextRequest) {
+  return (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
+    req.headers.get("x-real-ip") || "local";
+}
+
+function rateLimit(key: string, limit: number, windowMs: number) {
+  const now = Date.now();
+  const b = buckets.get(key);
+  if (!b || b.resetAt <= now) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    // lazy cleanup
+    if (buckets.size > 5000) {
+      for (const [k, v] of buckets) { if (v.resetAt <= now) buckets.delete(k); }
+    }
+    return null;
+  }
+  b.count += 1;
+  if (b.count > limit) {
+    const retry = Math.max(1, Math.ceil((b.resetAt - now) / 1000));
+    return retry;
+  }
+  return null;
+}
+
+function withCors(res: NextResponse, corsOrigin: string | null) {
+  if (corsOrigin) {
+    res.headers.set("Access-Control-Allow-Origin", corsOrigin);
+    res.headers.set("Access-Control-Allow-Credentials", "true");
+    res.headers.set("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+    res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.headers.set("Access-Control-Max-Age", "86400");
+    res.headers.append("Vary", "Origin");
+  }
+  return res;
+}
+
+function forbidden(corsOrigin: string | null) {
+  return withCors(NextResponse.json({ error: "İstek doğrulanamadı." }, { status: 403 }), corsOrigin);
+}
+
+function tooMany(corsOrigin: string | null, retry: number) {
+  const res = withCors(NextResponse.json({ error: "Çok fazla istek. Lütfen biraz bekleyin." }, { status: 429 }), corsOrigin);
+  res.headers.set("Retry-After", String(retry));
+  return res;
+}
+
+function hasSessionCookie(req: NextRequest) {
+  // Admin oturumu cookie tabanli (src/lib/auth.ts COOKIE)
+  return Boolean(req.cookies.get("nm_admin")?.value);
+}
+
+export default function proxy(req: NextRequest) {
+  const origin = req.headers.get("origin");
+  const corsOrigin = allowedCorsOrigin(origin);
+  const ip = getIp(req);
+  const path = req.nextUrl.pathname;
+
+  // Orijinal upload dosyalari public degil (admin session gerekli)
+  if (path.startsWith("/uploads/originals/")) {
+    if (!hasSessionCookie(req)) {
+      return new NextResponse("Not Found", { status: 404 });
+    }
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("x-pathname", path);
+    return res;
+  }
+
+  // Sayfa rotalarında sadece pathname header'ı ekle (rate-limit/CSRF API'ye özeldir)
+  const isApi = path.startsWith("/api/");
+  if (!isApi) {
+    const res = NextResponse.next();
+    res.headers.set("x-pathname", path);
+    return res;
+  }
+
+  if (req.method === "OPTIONS" && corsOrigin) {
+    return withCors(new NextResponse(null, { status: 204 }), corsOrigin);
+  }
+
+  // Rate limits (ard arda gelen istekleri engelle)
+  const isAuth = path.startsWith("/api/auth/login");
+  const isMutating = MUTATING.has(req.method);
+  const limit = isAuth ? 15 : isMutating ? 60 : 180;
+  const windowMs = 60_000;
+  const key = `${ip}:${isAuth ? "auth" : isMutating ? "mut" : "read"}`;
+  const retry = rateLimit(key, limit, windowMs);
+  if (retry) return tooMany(corsOrigin, retry);
+
+  if (!isMutating) return withCors(NextResponse.next(), corsOrigin);
+
+  const candidate = origin ?? req.headers.get("referer");
+  const forwarded = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const sameHost = isAllowedOriginHost(candidate, [req.nextUrl.host, forwarded ?? ""]);
+  if (!sameHost && !isAllowedCorsOrigin(candidate)) return forbidden(corsOrigin);
+
+  return withCors(NextResponse.next(), corsOrigin);
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
+};

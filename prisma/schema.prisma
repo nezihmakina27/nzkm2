@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  icon        String?
+  image       String?
+  order       Int        @default(0)
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  name           String
+  slug           String      @unique
+  sku            String      @unique
+  description    String
+  price          Float
+  discountPercent Int        @default(0)
+  costPrice      Float       @default(0)
+  currency       String      @default("USD")
+  priceOriginal  Float       @default(0)
+  costOriginal   Float       @default(0)
+  stock          Int         @default(0)
+  lowStockLimit  Int         @default(5)
+  brand          String?
+  featured       Boolean     @default(false)
+  active         Boolean     @default(true)
+  imageUrl       String?
+  originalUrl    String?
+  images         String?
+  badgesJson     String      @default("[]")
+  taxRate        Float       @default(0)
+  stockType      String      @default("Adet")
+  catalogOrder   Int         @default(0)
+  barcodes       String      @default("[]")
+  categoryId     String
+  category       Category    @relation(fields: [categoryId], references: [id])
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  orderItems     OrderItem[]
+  reviews        Review[]
+
+  @@index([active, createdAt])
+  @@index([categoryId, active])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String   @unique
+  email       String?
+  company     String?
+  address     String?
+  city        String?
+  district    String?
+  iban        String?
+  cariBalance Float    @default(0)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      Order[]
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  orderNo    String      @unique
+  customerId String?
+  customer   Customer?   @relation(fields: [customerId], references: [id])
+  customerName String
+  phone      String
+  address    String?
+  city       String?
+  district   String?
+  note       String?
+  status     String      @default("beklemede") // beklemede, onaylandi, hazirlaniyor, kargoda, tamamlandi, iptal
+  subtotal   Float       @default(0)
+  discountAmount Float   @default(0)
+  couponCode String?
+  total      Float
+  costTotal  Float       @default(0)
+  dueAt      DateTime?
+  usdRate    Float       @default(0)
+  eurRate    Float       @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  items      OrderItem[]
+  logs       OrderStatusLog[]
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderStatusLog {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  type        String   @default("percent") // percent | fixed
+  value       Float
+  minTotal    Float    @default(0)
+  active      Boolean  @default(true)
+  usageLimit  Int?
+  usedCount   Int      @default(0)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  sku       String
+  price     Float
+  costPrice Float   @default(0)
+  quantity  Int
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  rating    Int
+  comment   String
+  type      String   @default("yorum") // yorum | soru
+  answer    String?
+  answeredAt DateTime?
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  title       String
+  amount      Float
+  category    String   @default("genel")
+  type        String   @default("gider") // gider | gelir
+  note        String?
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Brand {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  logo      String?
+  icon      String   @default("")
+  phone     String?
+  email     String?
+  address   String?
+  website   String?
+  notes     String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Ad {
+  id        String   @id @default(cuid())
+  title     String
+  text      String?
+  link      String?
+  placement String   @default("ust") // ust | orta
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  subject   String
+  message   String
+  status    String   @default("acik") // acik, islemde, kapandi
+  reply     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
