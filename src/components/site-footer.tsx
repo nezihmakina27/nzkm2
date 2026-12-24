@@ -33,13 +33,42 @@ const T = {
 export function SiteFooter() {
   const { lang } = useLang();
   const t = T[lang] || T.tr;
+  const ss = useStoreSettings();
+  const st = (ss.settings || {}) as Record<string, string>;
+  const rawCompany = st.footerCompany || "";
+  const company = (rawCompany && !rawCompany.includes("?H MAK") && !rawCompany.includes("T?C"))
+    ? rawCompany
+    : "NEZİH MAKİNA TEKSTİL SANAYİ TİC. LTD. ŞTİ.";
+  const rawDesc = st.footerDescription || "";
+  const desc = (rawDesc && !rawDesc.includes("d?z ?rg?") && !rawDesc.includes("par?a tedarik?isi"))
+    ? rawDesc
+    : t.desc;
+  const address = st.footerAddress || "Tekstil Kent Mahallesi 1. Sanayi Caddesi No: 124 Şahinbey / Gaziantep";
+  const mapUrl = st.footerMapUrl || "https://www.google.com/maps/search/?api=1&query=Tekstil+Kent+Mahallesi+1.+Sanayi+Caddesi+No%3A+124+%C5%9Eahinbey+%2F+Gaziantep";
+  const parseList = (raw: string | undefined, fallback: any[]) => { try { const v = JSON.parse(raw || ""); return Array.isArray(v) ? v : fallback; } catch { return fallback; } };
+  const phones: string[] = parseList(st.footerPhones, [st.footerPhone1 || "+90 532 686 11 43", st.footerPhone2 || "+90 537 597 87 51"].filter(Boolean));
+  const emails: string[] = parseList(st.footerEmails, [st.footerEmail1 || "nezihmakina2727@gmail.com", st.footerEmail2 || "nezihtriko27@gmail.com"].filter(Boolean));
+  const socials: { label: string; url: string }[] = parseList(st.footerSocials, [
+    { label: "Instagram", url: st.footerInstagram || "https://www.instagram.com/nezihmakina2727/" },
+    { label: "Facebook", url: st.footerFacebook || "https://www.facebook.com/nezihmakinaa/" },
+    { label: "YouTube", url: st.footerYoutube || "https://www.youtube.com/@NezihMakina" },
+    { label: "WhatsApp Katalog", url: st.footerWhatsappCatalog || "https://wa.me/c/905326861143" },
+  ].filter((x:any)=>x.url));
+  const rawCopyright = st.footerCopyright || "";
+  const copyright = (rawCopyright && !rawCopyright.includes("T?m haklar") && !rawCopyright.includes("?ti"))
+    ? rawCopyright
+    : (t.rights || "© 2027 Nezih Makina Triko Tekstil San. Tic. Ltd. Şti. Tüm hakları saklıdır.");
+  const bg = st.footerBg || "#00294F";
+  const textColor = st.footerTextColor || "#FFFFFF";
+  const mutedColor = st.footerMutedColor || textColor || "rgba(255,255,255,0.9)";
+  const telHref = (p:string) => "tel:" + p.replace(/[^+\d]/g, "");
 
   return (
-    <footer className="site-footer" id="iletisim">
+    <footer className="site-footer" id="iletisim" style={{ background: bg, color: textColor }}>
       <div className="container footer-grid">
         <div className="footer-box">
-          <p className="footer-head footer-head-long">
-            <span className="footer-head-icon">
+          <p className="footer-head footer-head-long" style={{ color: textColor }}>
+            <span className="footer-head-icon footer-company-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                 <path d="M3 21h18" stroke="#94A3B8" strokeWidth="1.8" strokeLinecap="round"/>
                 <path d="M5 21V8l7-4 7 4v13" fill="#F59E0B"/>
@@ -47,74 +76,54 @@ export function SiteFooter() {
                 <path d="M11 21v-3h2v3" fill="#7C4A03"/>
               </svg>
             </span>
-            <span>NEZİH MAKİNA TEKSTİL SANAYİ TİC. LTD. ŞTİ.</span>
+            <span className="footer-company-name">{company}</span>
           </p>
-          <p className="footer-value footer-value-small">{t.desc}</p>
+          <p className="footer-value footer-value-small" style={{ color: mutedColor }}>{desc}</p>
         </div>
 
         <div className="footer-box">
-          <a className="footer-head footer-head-link" href="https://www.google.com/maps/search/?api=1&query=Tekstil+Kent+Mahallesi+1.+Sanayi+Caddesi+No%3A+124+%C5%9Eahinbey+%2F+Gaziantep" target="_blank" rel="noopener noreferrer" aria-label={t.mapLabel}>
+          <a className="footer-head footer-head-link" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={t.mapLabel} style={{ color: textColor }}>
             <span className="footer-head-icon"><IconPin /></span>{t.address}
           </a>
-          <a className="footer-value footer-map-link" href="https://www.google.com/maps/search/?api=1&query=Tekstil+Kent+Mahallesi+1.+Sanayi+Caddesi+No%3A+124+%C5%9Eahinbey+%2F+Gaziantep" target="_blank" rel="noopener noreferrer">
-            Tekstil Kent Mahallesi 1. Sanayi Caddesi No: 124 Şahinbey / Gaziantep
+          <a className="footer-value footer-map-link" href={mapUrl} target="_blank" rel="noopener noreferrer" style={{ color: mutedColor }}>
+            {address}
           </a>
-          <a className="footer-map-btn" href="https://www.google.com/maps/search/?api=1&query=Tekstil+Kent+Mahallesi+1.+Sanayi+Caddesi+No%3A+124+%C5%9Eahinbey+%2F+Gaziantep" target="_blank" rel="noopener noreferrer" aria-label={t.mapLabel}>
+          <a className="footer-map-btn" href={mapUrl} target="_blank" rel="noopener noreferrer" aria-label={t.mapLabel} style={{ color: textColor, borderColor: "rgba(255,255,255,0.35)" }}>
             <span className="footer-map-btn-dot" aria-hidden="true"></span>
             <span>{t.openMap}</span>
           </a>
         </div>
 
         <div className="footer-box">
-          <p className="footer-head"><span className="footer-head-icon"><IconPhone /></span>{t.phone}</p>
+          <p className="footer-head" style={{ color: textColor }}><span className="footer-head-icon"><IconPhone /></span>{t.phone}</p>
           <div className="footer-value-stack">
-            <a className="footer-value" href="tel:+905326861143">+90 532 686 11 43</a>
-            <a className="footer-value" href="tel:+905375978751">+90 537 597 87 51</a>
+            {phones.map((p, i) => <a key={i} className="footer-value" href={telHref(p)} style={{ color: mutedColor }}>{p}</a>)}
           </div>
         </div>
 
         <div className="footer-box">
-          <p className="footer-head"><span className="footer-head-icon"><IconMail /></span>{t.email}</p>
+          <p className="footer-head" style={{ color: textColor }}><span className="footer-head-icon"><IconMail /></span>{t.email}</p>
           <div className="footer-value-stack">
-            <a className="footer-value footer-value-nowrap" href="mailto:nezihmakina2727@gmail.com">nezihmakina2727@gmail.com</a>
-            <a className="footer-value footer-value-nowrap" href="mailto:nezihtriko27@gmail.com">nezihtriko27@gmail.com</a>
+            {emails.map((em, i) => <a key={i} className="footer-value footer-value-nowrap" href={"mailto:"+em} style={{ color: mutedColor }}>{em}</a>)}
           </div>
         </div>
 
         <div className="footer-box">
-          <p className="footer-head">{t.social}</p>
+          <p className="footer-head" style={{ color: textColor }}>{t.social}</p>
           <div className="footer-socials">
-            <a className="footer-social" href="https://www.instagram.com/nezihmakina2727/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                <defs><linearGradient id="igGradFooter" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="#F58529"/><stop offset="30%" stopColor="#DD2A7B"/><stop offset="60%" stopColor="#8134AF"/><stop offset="100%" stopColor="#515BD4"/></linearGradient></defs>
-                <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGradFooter)"/>
-                <rect x="7" y="7" width="10" height="10" rx="3" fill="none" stroke="#FFFFFF" strokeWidth="1.8"/>
-                <circle cx="12" cy="12" r="2.5" fill="none" stroke="#FFFFFF" strokeWidth="1.8"/>
-                <circle cx="16.8" cy="7.2" r="1.1" fill="#FFFFFF"/>
-              </svg>
-              <span>nezihmakina2727</span>
-            </a>
-            <a className="footer-social" href="https://www.facebook.com/nezihmakina2727" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="12" r="10" fill="#1877F2"/>
-                <path d="M13.5 22v-7h2.2l.4-2.8h-2.6V10.4c0-.8.4-1.5 1.6-1.5h1.2V6.5c-.2 0-1-.1-2-.1-2 0-3.4 1.2-3.4 3.6v2.2H8.6V15h2.3v7" fill="#FFFFFF"/>
-              </svg>
-              <span>nezihmakina2727</span>
-            </a>
-            <a className="footer-social" href="https://wa.me/905326861143" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="12" cy="12" r="10" fill="#25D366"/>
-                <path d="M17.2 14.6c-.2-.1-1.2-.6-1.4-.7-.2-.1-.3-.1-.5.1l-.6.7c-.1.1-.2.1-.4 0-.2-.1-.8-.3-1.5-1-.6-.5-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.3-.4.2-.3c.1-.1.1-.2.1-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4h-.4c-.1 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.3c.1.2 1.6 2.5 3.9 3.4.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.2-.5 1.4-1 .2-.5.2-.9.1-1 0-.1-.2-.1-.4-.2Z" fill="#FFFFFF"/>
-              </svg>
-              <span>+90 532 686 11 43</span>
-            </a>
+            {socials.map((s, i) => (
+              <a key={i} className="footer-social" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} style={{ color: mutedColor }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" /><path d="M8 12h8M12 8v8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+                <span>{s.label || s.url}</span>
+              </a>
+            ))}
           </div>
         </div>
 
         <div className="footer-box">
-          <p className="footer-head">{t.catalog}</p>
+          <p className="footer-head" style={{ color: textColor }}>{t.catalog}</p>
           <div className="footer-socials">
-            <a className="footer-social" href="https://wa.me/c/905326861143" target="_blank" rel="noopener noreferrer" aria-label={t.whatsappCatalog}>
+            <a className="footer-social" href={(socials.find((x:any)=>/whatsapp/i.test(x.label||""))?.url) || "https://wa.me/c/905326861143"} target="_blank" rel="noopener noreferrer" aria-label={t.whatsappCatalog}>
               <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="12" cy="12" r="10" fill="#25D366"/>
                 <path d="M7 7.5h7l3 3V16a.5.5 0 0 1-.5.5h-9A.5.5 0 0 1 7 16V7.5Z" fill="#FFFFFF"/>
@@ -136,7 +145,7 @@ export function SiteFooter() {
 
       <div className="footer-bottom-wrap">
         <div className="container footer-bottom">
-          <p>{t.rights}</p>
+          <p>{copyright}</p>
         </div>
       </div>
 
@@ -162,8 +171,38 @@ export function SiteFooter() {
         .footer-bottom { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 20px 24px 28px; font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.82); letter-spacing: 0.01em; }
         .footer-bottom p { margin: 0; text-align: center; line-height: 1.9; max-width: 980px; }
         @media (max-width: 1300px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        @media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 14px; } }
-        @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } .site-footer { padding-top: 36px; } }
+        @media (max-width: 700px) {
+          .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+          .footer-box { padding: 18px 16px; text-align: center; }
+          .footer-head { flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 10px; font-size: 18px; min-height: auto; }
+          .footer-head-long { flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 12px; min-height: auto; padding-bottom: 14px; }
+          .footer-head-long .footer-company-icon { width: 52px; height: 52px; border-radius: 14px; margin: 0 auto; }
+          .footer-head-long .footer-company-icon svg { width: 28px; height: 28px; }
+          .footer-head-long .footer-company-name { display: block; width: 100%; max-width: 320px; margin: 0 auto; font-size: 16px; font-weight: 800; line-height: 1.45; letter-spacing: 0.01em; text-align: center; color: inherit; word-break: keep-all; overflow-wrap: normal; text-wrap: balance; }
+          .footer-head-icon { margin: 0 auto; }
+          .footer-value, .footer-value-small { text-align: center; }
+          .footer-value-stack { align-items: center; }
+          .footer-socials { align-items: center; }
+          .footer-social { justify-content: center; }
+          .footer-map-btn { margin-left: auto; margin-right: auto; }
+          .footer-bottom { justify-content: center; text-align: center; font-size: 12px; }
+        }
+        @media (max-width: 520px) {
+          .footer-grid { grid-template-columns: 1fr; gap: 12px; }
+          .site-footer { padding-top: 36px; }
+          .footer-box { text-align: center; padding: 20px 18px; }
+          .footer-head { justify-content: center; text-align: center; font-size: 19px; min-height: auto; }
+          .footer-head-long { justify-content: center; text-align: center; font-size: 14px; line-height: 1.6; min-height: auto; }
+          .footer-head-long span { text-align: center; }
+          .footer-value { text-align: center; font-size: 15px; line-height: 1.75; }
+          .footer-value-small { font-size: 15px; text-align: center; }
+          .footer-value-nowrap { white-space: normal; font-size: 14px; letter-spacing: 0; overflow-wrap: anywhere; }
+          .footer-value-stack { align-items: center; }
+          .footer-map-link { text-align: center; }
+          .footer-map-btn { margin-left: auto; margin-right: auto; font-size: 15px; }
+          .footer-socials { align-items: center; }
+          .footer-social { justify-content: center; font-size: 15px; }
+        }
 
         .footer-head-link { text-decoration: none; cursor: pointer; transition: opacity 0.2s ease, transform 0.15s ease; }
         .footer-head-link:hover { opacity: 0.88; }

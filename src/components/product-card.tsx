@@ -20,6 +20,8 @@ export type ProductCardData = {
   stock: number;
   categoryName: string;
   badgesJson?: string | null;
+  currency?: string | null;
+  priceOriginal?: number | null;
 };
 
 export function ProductCard({ product, showStock = true, showPrice = true, showCategoryBadge = true, showDiscountBadge = true, showDiscountPercent = true, discountBadgeText, imageBg = "#FFFFFF", bodyBg = "#FFFFFF", stripEnabled = true, stripHeight = 24, stripBg = "#0b2659", stripText = "", stripTextColor = "#FFFFFF", stripFontSize = 13, stripIcon = "none", stripImage = "", stripLink = "", stripScroll = false, stripSpeed = 18, stripDirection = "left", stripFontFamily = "" }: { product: ProductCardData; showStock?: boolean; showPrice?: boolean; showCategoryBadge?: boolean; showDiscountBadge?: boolean; showDiscountPercent?: boolean; discountBadgeText?: string; imageBg?: string; bodyBg?: string; stripEnabled?: boolean; stripHeight?: number; stripBg?: string; stripText?: string; stripTextColor?: string; stripFontSize?: number; stripIcon?: string; stripImage?: string; stripLink?: string; stripScroll?: boolean; stripSpeed?: number; stripDirection?: string; stripFontFamily?: string }) {
@@ -32,7 +34,15 @@ export function ProductCard({ product, showStock = true, showPrice = true, showC
   }[lang] || ({} as any);
   const inStock = product.stock > 0;
   const hasDiscount = (product.discountPercent || 0) > 0;
-  const finalPrice = hasDiscount ? product.price * (1 - (product.discountPercent || 0) / 100) : product.price;
+  const cur = (product.currency || "TL").toUpperCase();
+  const orig = Number(product.priceOriginal || 0);
+  const useOriginal = (cur === "USD" || cur === "EUR") && orig > 0;
+  const basePrice = useOriginal ? orig : product.price;
+  const finalPrice = hasDiscount ? basePrice * (1 - (product.discountPercent || 0) / 100) : basePrice;
+  const fmtMoney = (amount: number) => {
+    if (useOriginal) return new Intl.NumberFormat("tr-TR", { style: "currency", currency: cur, maximumFractionDigits: 2 }).format(amount);
+    return formatPrice(amount);
+  };
   const maxQty = Math.max(product.stock, 1);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -97,8 +107,8 @@ export function ProductCard({ product, showStock = true, showPrice = true, showC
           <div className="product-price-wrap">
             {showPrice ? (
               <>
-                <p className="product-price">{formatPrice(finalPrice)}</p>
-                {hasDiscount && <p className="product-old-price">{formatPrice(product.price)}</p>}
+                <p className="product-price">{fmtMoney(finalPrice)}</p>
+                {hasDiscount && <p className="product-old-price">{fmtMoney(basePrice)}</p>}
               </>
             ) : (
               <p className="product-price product-price-ask">{L.askPrice}</p>

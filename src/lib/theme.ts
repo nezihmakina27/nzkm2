@@ -799,6 +799,27 @@ export const DEFAULT_WORK_BRANDS: WorkBrandDef[] = [
   { name: "", sub: "", icon: "sparkles", image: "", href: "" },
 ];
 
+export const DEFAULT_BRANDS_YEDEK_IMAGES: string[] = [
+  "/uploads/1797599990297-gemini_generated_image_5e2cc923cf3c5574.webp",
+  "/uploads/1797600873975-gemini_generated_image_dba9fb47d16df94d.webp",
+  "/uploads/1797601713459-gemini_generated_image_7e2a8aeb4e8ec909.webp",
+  "/uploads/1797602539850-gemini_generated_image_1e56ddac358dbf91.webp",
+  "/uploads/1797604531116-gemini_generated_image_4b6e17b2338b7db1.webp",
+  "/uploads/1797604640942-gemini_generated_image_2498b6815f0658bb.webp",
+  "/uploads/1797604867423-gemini_generated_image_849f1ff6ba85e4cb.webp",
+  "/uploads/1797605080557-gemini_generated_image_b967a02ab247a1c2.webp",
+  "/uploads/1797605819237-gemini_generated_image_3a3b6f7cd05af967.webp",
+  "/uploads/1797606559873-gemini_generated_image_4e7234e9ff449ddb.webp",
+  "/uploads/1797606832805-gemini_generated_image_95d99eba09a8e50b.webp",
+  "/uploads/1797607315710-gemini_generated_image_c070b147b9c9635e.webp",
+  "/uploads/1797608082841-gemini_generated_image_c24983c137587204.webp",
+  "/uploads/1797608374385-gemini_generated_image_c0031f0cda18d019.webp",
+  "/uploads/1797851852893-71ed49f23e6a6b56.webp",
+  "/uploads/1797853668076-ba37fdba5081ca11.webp",
+  "/uploads/Gemini_Generated_Image_a4a1ca072061361a.png",
+  "/uploads/Gemini_Generated_Image_bd75414fd546f3a9 (1).png",
+];
+
 export const DEFAULT_CARGO_BRANDS: WorkBrandDef[] = [
   { name: "Aras Kargo", sub: "", icon: "truck", image: "", href: "" },
   { name: "Yurtiçi Kargo", sub: "", icon: "truck", image: "", href: "" },

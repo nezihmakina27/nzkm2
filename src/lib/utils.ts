@@ -10,6 +10,19 @@ export function formatPrice(value: number, locale = "tr-TR") {
   }).format(value);
 }
 
+export function formatProductPrice(priceTl: number, currency?: string | null, priceOriginal?: number | null, locale = "tr-TR") {
+  const cur = (currency || "TL").toUpperCase();
+  const original = Number(priceOriginal || 0);
+  if ((cur === "USD" || cur === "EUR") && original > 0) {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: cur,
+      maximumFractionDigits: 2,
+    }).format(original);
+  }
+  return formatPrice(priceTl, locale);
+}
+
 export function formatDate(value: Date | string, locale = "tr-TR") {
   const d = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(d);

@@ -119,6 +119,8 @@ export default async function UrunDetayPage({ params }: Props) {
                   eurRate={eurRate}
                   showPrice={showPrice}
                   discountPercent={hasDiscount ? (product.discountPercent || 0) : 0}
+                  productCurrency={(product as any).currency || "TL"}
+                  productPriceOriginal={Number((product as any).priceOriginal || 0)}
                 />
               </div>
               <p className="detail-desc">{product.description}</p>

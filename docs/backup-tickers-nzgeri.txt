@@ -1,0 +1,1 @@
+        <HaremAltinTicker source="harem" speed={90} />

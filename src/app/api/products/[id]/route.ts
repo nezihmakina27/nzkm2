@@ -23,6 +23,10 @@ export async function PUT(req: Request, { params: paramsPromise }: Ctx) {
     const b = await req.json();
     const name = String(b.name || "").trim();
     const images = Array.isArray(b.images) ? b.images.filter(Boolean) : [];
+
+    const existing = await prisma.product.findUnique({ where: { id: params.id }, select: { id: true } });
+    if (!existing) return NextResponse.json({ error: "Ürün bulunamadı. Sayfayı yenileyin." }, { status: 404 });
+
     const product = await prisma.product.update({
       where: { id: params.id },
       data: {
@@ -54,6 +58,7 @@ export async function PUT(req: Request, { params: paramsPromise }: Ctx) {
     });
     return NextResponse.json(product);
   } catch (e: any) {
+    if (e?.code === "P2025") return NextResponse.json({ error: "Ürün bulunamadı. Sayfayı yenileyin." }, { status: 404 });
     return NextResponse.json({ error: e.message || "Güncellenemedi." }, { status: 500 });
   }
 }

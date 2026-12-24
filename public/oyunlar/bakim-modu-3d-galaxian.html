@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover">
+  <title>Nezih Makina | Sistem Bakım Modu & 3D Shima Seiki Arcade</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0b2659',
+              blue: '#007dc0',
+              deep: '#005099',
+              dark: '#06132b',
+              cyan: '#38bdf8'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 18% 12%, #0f3880 0%, #0b2659 42%, #06132b 100%);
+      --card-bg: rgba(11, 38, 89, 0.62);
+      --card-border: rgba(56, 189, 248, 0.24);
+      --text-primary: #ffffff;
+      --text-secondary: #cbd5e1;
+      --grid-line: rgba(56, 189, 248, 0.06);
+    }
+
+    html:not(.dark) {
+      --bg-page: radial-gradient(circle at 18% 12%, #f0f7ff 0%, #dcebff 48%, #c6ddf8 100%);
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(11, 38, 89, 0.16);
+      --text-primary: #0b2659;
+      --text-secondary: #334155;
+      --grid-line: rgba(11, 38, 89, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Teknik Arka Plan Izgarası */
+    .tech-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 24px 60px rgba(3, 10, 24, 0.32);
+    }
+
+    /* Status Badge Pulse */
+    .status-dot {
+      box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75);
+      animation: statusPulse 2s infinite;
+    }
+    @keyframes statusPulse {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      70% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    /* İlerleme Çubuğu Shimmer */
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #005099 0%, #007dc0 55%, #38bdf8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 2.2s infinite;
+    }
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    /* Marka Şeridi Marquee */
+    .marquee-wrap {
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 2.5rem;
+      width: max-content;
+      animation: marqueeScroll 26s linear infinite;
+    }
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Oyun Overlay Canvas */
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+
+<style id="nm-mobile-fit">
+  html,body{max-width:100%;overflow-x:hidden;}
+  canvas{max-width:100% !important;height:auto !important;display:block;}
+  @media (max-width:700px){
+    body{padding-left:6px !important;padding-right:6px !important;box-sizing:border-box;}
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-sky-500/30">
+
+  <div class="tech-grid"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. KURUMSAL BAKIM SAYFASI (ANA GÖRÜNÜM)                               -->
+  <!-- ===================================================================== -->
+  <div id="maintenanceView" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Üst Bar -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3">
+      <div class="glass-card rounded-2xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#007dc0] to-[#0b2659] border border-sky-300/40 flex items-center justify-center shadow-lg shrink-0">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
+              <path d="M6 26L26 6M10 6L26 22M6 10L22 26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="2.5" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-base sm:text-lg font-extrabold tracking-wide leading-none">
+              NEZİH <span class="text-[#007dc0] dark:text-sky-400">MAKİNA</span>
+            </div>
+            <div class="text-[10px] font-semibold tracking-[0.15em] uppercase opacity-75 mt-1">
+              TRİKO TEKSTİL SAN. VE TİC. LTD. ŞTİ.
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-400/15 text-amber-700 dark:text-amber-300 border border-amber-400/40">
+            <span class="w-2 h-2 rounded-full bg-amber-400 status-dot"></span>
+            Sistem Bakım Çalışması
+          </span>
+
+          <!-- Dark / Light Mod Butonu -->
+          <button type="button" onclick="toggleTheme()" title="Tema Değiştir" class="p-2.5 rounded-xl border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/10 transition">
+            <svg class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden text-[#0b2659]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ana İçerik Kartı -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden">
+        <!-- Mobile Status Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-amber-400/15 text-amber-700 dark:text-amber-300 border border-amber-400/40 mb-6">
+          <span class="w-2 h-2 rounded-full bg-amber-400 status-dot"></span>
+          Sistem Bakım Çalışması
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-5">
+          Nezih Makina <span class="text-[#007dc0] dark:text-sky-400">Triko Tekstil</span>
+        </h1>
+
+        <p class="text-sm sm:text-base md:text-lg leading-relaxed max-w-3xl mx-auto opacity-85 mb-8">
+          Düz örme makineleri ve yedek parça e-ticaret / stok platformumuz, sizlere daha hızlı, kesintisiz ve yüksek performanslı bir deneyim sunmak amacıyla kısa süreli bakım çalışmasındadır. Bu süreçte sipariş, fiyat teklifi ve yedek parça talepleriniz için aşağıdaki kanallardan bize anında ulaşabilirsiniz.
+        </p>
+
+        <!-- Geri Sayım Sayacı -->
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-lg mx-auto mb-7">
+          <div class="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 p-3 sm:p-4">
+            <div id="cdDays" class="font-mono text-2xl sm:text-4xl font-extrabold text-[#007dc0] dark:text-sky-400">00</div>
+            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-65 mt-1">Gün</div>
+          </div>
+          <div class="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 p-3 sm:p-4">
+            <div id="cdHours" class="font-mono text-2xl sm:text-4xl font-extrabold text-[#007dc0] dark:text-sky-400">00</div>
+            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-65 mt-1">Saat</div>
+          </div>
+          <div class="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 p-3 sm:p-4">
+            <div id="cdMinutes" class="font-mono text-2xl sm:text-4xl font-extrabold text-[#007dc0] dark:text-sky-400">00</div>
+            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-65 mt-1">Dakika</div>
+          </div>
+          <div class="rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 p-3 sm:p-4">
+            <div id="cdSeconds" class="font-mono text-2xl sm:text-4xl font-extrabold text-[#005099] dark:text-white">00</div>
+            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-65 mt-1">Saniye</div>
+          </div>
+        </div>
+
+        <!-- İlerleme Çubuğu -->
+        <div class="max-w-lg mx-auto mb-9">
+          <div class="flex justify-between items-center text-xs font-bold mb-2">
+            <span class="opacity-75">Platform Güncelleme İlerlemesi</span>
+            <span id="progressText" class="font-mono text-[#007dc0] dark:text-sky-400">%84</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/15 dark:bg-white/10 overflow-hidden">
+            <div id="progressFill" class="progress-bar-fill h-full rounded-full transition-all duration-500" style="width: 84%;"></div>
+          </div>
+        </div>
+
+        <!-- Aksiyon Butonları -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-10">
+          <!-- Prominent 3D Game Launch Button -->
+          <button type="button" onclick="openGame()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-[#007dc0] via-[#005099] to-[#0b2659] hover:from-[#0092e0] hover:to-[#007dc0] text-white font-extrabold text-sm sm:text-base shadow-xl shadow-sky-500/25 border border-sky-300/40 transition transform hover:-translate-y-0.5 inline-flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            3D Shima Seiki Oyna (Mola Ver)
+          </button>
+
+          <a id="btnWhatsappCatalog" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg transition inline-flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.24-1.64a11.93 11.93 0 005.82 1.48h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.24-6.2-3.51-8.4z"/>
+            </svg>
+            WhatsApp Katalog
+          </a>
+
+          <button type="button" onclick="openContactModal()" class="w-full sm:w-auto px-6 py-4 rounded-2xl border border-black/20 dark:border-white/25 hover:bg-black/5 dark:hover:bg-white/10 font-bold text-sm sm:text-base transition inline-flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 text-[#007dc0] dark:text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            Hızlı İletişim / Teklif
+          </button>
+        </div>
+
+        <!-- Marka Şeridi -->
+        <div class="pt-6 border-t border-black/10 dark:border-white/10">
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60 mb-4">
+            Tedarik & Yedek Parça Uzmanlık Markalarımız
+          </div>
+          <div class="marquee-wrap">
+            <div class="marquee-track text-xs sm:text-sm font-extrabold tracking-widest uppercase opacity-75">
+              <span>Shima Seiki</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Stoll</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Groz-Beckert</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Kern-Liebers</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Sugiura</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Miller Knitting Needles</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <!-- Loop Repeat -->
+              <span>Shima Seiki</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Stoll</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Groz-Beckert</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Kern-Liebers</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Sugiura</span>
+              <span class="text-[#007dc0] dark:text-sky-400">•</span>
+              <span>Miller Knitting Needles</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 text-center text-xs opacity-65 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 <strong>NEZİH MAKİNA TRİKO TEKSTİL SAN. VE TİC. LTD. ŞTİ.</strong></span>
+      <span>Gaziantep / Türkiye • Shima Seiki & Stoll Yedek Parça</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HIZLI İLETİŞİM / TEKLİF MODALI                                     -->
+  <!-- ===================================================================== -->
+  <div id="contactModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 border border-sky-400/30">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold">Hızlı İletişim & Teklif</h3>
+        <button type="button" onclick="closeContactModal()" class="text-2xl leading-none opacity-70 hover:opacity-100">&times;</button>
+      </div>
+      <p class="text-xs sm:text-sm opacity-80 mb-5">
+        Acil yedek parça, iğne ve platin talepleriniz için doğrudan ekibimize ulaşabilirsiniz.
+      </p>
+      <div class="space-y-3 text-sm mb-6">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">
+          <span class="opacity-70">Telefon</span>
+          <a id="modalPhone" href="#" class="font-mono font-bold text-[#007dc0] dark:text-sky-300">+90 5XX XXX XX XX</a>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10">
+          <span class="opacity-70">E-Posta</span>
+          <a id="modalEmail" href="#" class="font-mono font-bold text-[#007dc0] dark:text-sky-300">info@nezihmakina.com</a>
+        </div>
+      </div>
+      <div class="flex gap-2.5">
+        <a id="modalWaDirect" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+          WhatsApp'tan Yaz
+        </a>
+        <button type="button" onclick="closeContactModal()" class="flex-1 py-3 rounded-xl bg-[#005099] hover:bg-[#007dc0] text-white text-xs font-bold transition">
+          Kapat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. 3D PERSPECTIVE SHIMA SEIKI / STOLL ARCADE OYUN OVERLAY             -->
+  <!-- ===================================================================== -->
+  <div id="gameOverlay" class="hidden fixed inset-0 z-50 bg-[#040c1e] text-white flex flex-col">
+
+    <!-- Üst HUD Bar -->
+    <div class="w-full px-3 sm:px-5 py-2.5 bg-[#06132b]/95 border-b border-sky-400/25 flex flex-wrap items-center justify-between gap-2 z-20">
+      <!-- Skor Bilgileri -->
+      <div class="flex items-center gap-3 sm:gap-5 font-mono text-xs sm:text-sm">
+        <div>
+          <span class="text-[10px] text-sky-300/70 uppercase block leading-none">Skor</span>
+          <span id="hudScore" class="font-extrabold text-white text-sm sm:text-base">0</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-amber-300/70 uppercase block leading-none">Rekor</span>
+          <span id="hudHigh" class="font-extrabold text-amber-400 text-sm sm:text-base">0</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-sky-300/70 uppercase block leading-none">Dalga</span>
+          <span id="hudWave" class="font-extrabold text-sky-400 text-sm sm:text-base">1</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-rose-300/70 uppercase block leading-none">Can</span>
+          <span id="hudLives" class="text-sm leading-none">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <!-- Kontroller & Çıkış -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Makine Seçici -->
+        <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-[11px] font-bold">
+          <button type="button" id="selShima" onclick="setMachine('shima')" class="px-2.5 py-1 rounded-md bg-[#007dc0] text-white transition">Shima Seiki</button>
+          <button type="button" id="selStoll" onclick="setMachine('stoll')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition">Stoll</button>
+        </div>
+
+        <!-- Oto-Ateş -->
+        <button type="button" id="btnAutoFire" onclick="toggleAutoFire()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-white/10 hover:bg-white/20 transition">
+          Oto-Ateş: KAPALI
+        </button>
+
+        <!-- Ses Aç/Kapat -->
+        <button type="button" id="btnMute" onclick="toggleMute()" title="Ses Aç/Kapat" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-white/10 hover:bg-white/20 transition">
+          🔊 Ses
+        </button>
+
+        <!-- ÇIKIŞ / BAKIM SAYFASINA DÖN (Her Zaman Görünür) -->
+        <button type="button" onclick="closeGame()" class="px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow-lg border border-rose-400/50 transition inline-flex items-center gap-1.5">
+          ✕ Çıkış / Bakım Sayfasına Dön
+        </button>
+      </div>
+    </div>
+
+    <!-- 3D Canvas Alanı -->
+    <div class="relative flex-1 w-full overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Game Over Ekranı -->
+      <div id="gameOverPanel" class="hidden absolute inset-0 bg-[#040c1e]/82 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+        <div class="bg-[#0b2659]/95 border border-sky-400/40 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl">
+          <div class="text-4xl mb-2">⚠️</div>
+          <h2 class="text-2xl font-black tracking-tight mb-1">HAT DURDU</h2>
+          <p class="text-xs text-sky-200/80 mb-5">Düz örme hattında arıza limiti aşıldı.</p>
+          <div class="grid grid-cols-2 gap-3 mb-6 font-mono">
+            <div class="rounded-xl bg-white/10 p-3">
+              <div class="text-[10px] text-sky-200/70 uppercase">Skor</div>
+              <div id="goScore" class="text-2xl font-extrabold text-sky-300">0</div>
+            </div>
+            <div class="rounded-xl bg-white/10 p-3">
+              <div class="text-[10px] text-amber-200/70 uppercase">Dalga</div>
+              <div id="goWave" class="text-2xl font-extrabold text-amber-300">1</div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <button type="button" onclick="restartGame()" class="w-full py-3 rounded-xl bg-[#007dc0] hover:bg-[#0092e0] text-white font-extrabold text-sm shadow-lg transition">
+              Yeniden Başlat
+            </button>
+            <button type="button" onclick="closeGame()" class="w-full py-2.5 rounded-xl border border-white/25 hover:bg-white/10 text-white font-bold text-xs transition">
+              Çıkış / Bakım Sayfasına Dön (ESC)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Kontrol İpucu -->
+      <div class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/45 border border-white/10 text-[10px] sm:text-xs text-sky-100/80 whitespace-nowrap">
+        Hareket: <strong class="text-white">Fare / Dokunmatik</strong> veya <strong class="text-white">← → / A D</strong> • Ateş: <strong class="text-white">Tıkla / Space</strong> • Çıkış: <strong class="text-rose-300">ESC</strong>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KURUMSAL YAPILANDIRMA (CONFIG)
+    // =========================================================================
+    const CONFIG = {
+      TARGET_DATE: "2026-12-26T18:00:00",
+      PROGRESS_PERCENT: 84,
+      WHATSAPP_NO: "905320000000",
+      PHONE_DISPLAY: "+90 5XX XXX XX XX",
+      EMAIL: "info@nezihmakina.com"
+    };
+
+    // İletişim linklerini bağla
+    document.getElementById("btnWhatsappCatalog").href = `https://wa.me/c/${CONFIG.WHATSAPP_NO}`;
+    document.getElementById("modalWaDirect").href = `https://wa.me/${CONFIG.WHATSAPP_NO}`;
+    document.getElementById("modalPhone").textContent = CONFIG.PHONE_DISPLAY;
+    document.getElementById("modalPhone").href = `tel:+${CONFIG.WHATSAPP_NO}`;
+    document.getElementById("modalEmail").textContent = CONFIG.EMAIL;
+    document.getElementById("modalEmail").href = `mailto:${CONFIG.EMAIL}`;
+    document.getElementById("progressText").textContent = `%${CONFIG.PROGRESS_PERCENT}`;
+    document.getElementById("progressFill").style.width = `${CONFIG.PROGRESS_PERCENT}%`;
+
+    // Dark / Light Mod
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle("dark");
+      try {
+        localStorage.setItem("nezih_theme", html.classList.contains("dark") ? "dark" : "light");
+      } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem("nezih_theme") === "light") {
+        document.documentElement.classList.remove("dark");
+      }
+    } catch (e) {}
+
+    // Geri Sayım Sayacı
+    let targetTime = new Date(CONFIG.TARGET_DATE).getTime();
+    if (isNaN(targetTime) || targetTime <= Date.now()) {
+      targetTime = Date.now() + 3 * 86400000;
+    }
+    function updateCountdown() {
+      const diff = Math.max(0, targetTime - Date.now());
+      const pad = (n) => String(n).padStart(2, "0");
+      document.getElementById("cdDays").textContent = pad(Math.floor(diff / 86400000));
+      document.getElementById("cdHours").textContent = pad(Math.floor((diff / 3600000) % 24));
+      document.getElementById("cdMinutes").textContent = pad(Math.floor((diff / 60000) % 60));
+      document.getElementById("cdSeconds").textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    function openContactModal() { document.getElementById("contactModal").classList.remove("hidden"); }
+    function closeContactModal() { document.getElementById("contactModal").classList.add("hidden"); }
+
+    // =========================================================================
+    // 2. WEB AUDIO API SENTETİK SES EFEKTLERİ
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (isMuted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "laser") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === "hit") {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === "dive") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(260, now + 0.22);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else if (type === "playerHit") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.35);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.start(now);
+        osc.stop(now + 0.37);
+      } else if (type === "levelup") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(554, now + 0.09);
+        osc.frequency.setValueAtTime(659, now + 0.18);
+        osc.frequency.setValueAtTime(880, now + 0.27);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.43);
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("btnMute").textContent = isMuted ? "🔇 Sessiz" : "🔊 Ses";
+    }
+
+    // =========================================================================
+    // 3. 3D PERSPECTIVE SHIMA SEIKI / STOLL SPACE INVADERS + GALAXIAN ENGINE
+    // =========================================================================
+    const overlay = document.getElementById("gameOverlay");
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let W = 0, H = 0;
+    function resizeCanvas() {
+      W = canvas.parentElement.clientWidth || window.innerWidth;
+      H = canvas.parentElement.clientHeight || (window.innerHeight - 60);
+      canvas.width = W;
+      canvas.height = H;
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    // Oyun Durumu
+    const gState = {
+      active: false,
+      gameOver: false,
+      machine: "shima", // 'shima' | 'stoll'
+      autoFire: false,
+      score: 0,
+      highScore: 0,
+      wave: 1,
+      lives: 3,
+      playerX: 0, // -1 (sol) ... +1 (sağ)
+      playerVx: 0,
+      fireCooldown: 0,
+      hitFlash: 0,
+      scrollOffset: 0,
+      bullets: [],
+      enemyBullets: [],
+      enemies: [],
+      particles: [],
+      formationX: 0,
+      formationDir: 1,
+      diveTimer: 2.2,
+      lastTime: 0,
+      rafId: null
+    };
+
+    try {
+      gState.highScore = parseInt(localStorage.getItem("nezih_galaxian_high") || "0", 10) || 0;
+    } catch (e) {}
+
+    // 3D Perspektif Projeksiyonu (nx: -1..1, nz: 0=en yakın/alt, 1=en uzak/üst)
+    function project3D(nx, nz) {
+      const horizonY = H * 0.14;
+      const bottomY = H * 0.88;
+      // Perspektif eğrisi
+      const depth = 1 / (1 + nz * 2.1); // 1.0 (yakın) -> 0.32 (uzak)
+      const y = bottomY - (bottomY - horizonY) * (1 - (depth - 0.322) / (1 - 0.322));
+      const halfWidth = (W * 0.44) * depth;
+      const x = W / 2 + nx * halfWidth;
+      return { x, y, scale: depth };
+    }
+
+    function setMachine(m) {
+      gState.machine = m;
+      const sBtn = document.getElementById("selShima");
+      const tBtn = document.getElementById("selStoll");
+      if (m === "shima") {
+        sBtn.className = "px-2.5 py-1 rounded-md bg-[#007dc0] text-white transition";
+        tBtn.className = "px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition";
+      } else {
+        tBtn.className = "px-2.5 py-1 rounded-md bg-emerald-600 text-white transition";
+        sBtn.className = "px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition";
+      }
+    }
+
+    function toggleAutoFire() {
+      gState.autoFire = !gState.autoFire;
+      const btn = document.getElementById("btnAutoFire");
+      btn.textContent = gState.autoFire ? "Oto-Ateş: AÇIK" : "Oto-Ateş: KAPALI";
+      btn.className = gState.autoFire
+        ? "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-emerald-400/60 bg-emerald-600/80 text-white transition"
+        : "px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-white/20 bg-white/10 hover:bg-white/20 transition";
+    }
+
+    function updateHUD() {
+      document.getElementById("hudScore").textContent = gState.score;
+      document.getElementById("hudWave").textContent = gState.wave;
+      document.getElementById("hudLives").textContent = "❤️".repeat(Math.max(0, gState.lives)) + "🖤".repeat(Math.max(0, 3 - gState.lives));
+      if (gState.score > gState.highScore) {
+        gState.highScore = gState.score;
+        try { localStorage.setItem("nezih_galaxian_high", String(gState.highScore)); } catch (e) {}
+      }
+      document.getElementById("hudHigh").textContent = gState.highScore;
+    }
+
+    function spawnWave() {
+      gState.enemies = [];
+      gState.formationX = 0;
+      gState.formationDir = 1;
+      const rows = Math.min(4, 2 + Math.floor((gState.wave + 1) / 2));
+      const cols = 7;
+      // türler: 0=red broken needle, 1=yellow yarn knot, 2=purple drop-stitch
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseNx = -0.78 + (c / (cols - 1)) * 1.56;
+          const baseNz = 0.88 - r * 0.14;
+          const type = r === 0 ? "needle" : (r === 1 ? "knot" : "block");
+          gState.enemies.push({
+            baseNx,
+            baseNz,
+            nx: baseNx,
+            nz: baseNz,
+            type,
+            hp: type === "block" && gState.wave >= 2 ? 2 : 1,
+            diving: false,
+            diveT: 0,
+            diveStartNx: 0,
+            diveStartNz: 0,
+            diveTargetNx: 0,
+            points: type === "needle" ? 150 : (type === "knot" ? 100 : 80)
+          });
+        }
+      }
+      gState.diveTimer = Math.max(1.0, 2.4 - gState.wave * 0.18);
+    }
+
+    function openGame() {
+      ensureAudio();
+      overlay.classList.remove("hidden");
+      resizeCanvas();
+      restartGame();
+    }
+
+    function closeGame() {
+      gState.active = false;
+      if (gState.rafId) cancelAnimationFrame(gState.rafId);
+      overlay.classList.add("hidden");
+    }
+
+    function restartGame() {
+      ensureAudio();
+      gState.active = true;
+      gState.gameOver = false;
+      gState.score = 0;
+      gState.wave = 1;
+      gState.lives = 3;
+      gState.playerX = 0;
+      gState.bullets = [];
+      gState.enemyBullets = [];
+      gState.particles = [];
+      gState.fireCooldown = 0;
+      gState.hitFlash = 0;
+      document.getElementById("gameOverPanel").classList.add("hidden");
+      spawnWave();
+      updateHUD();
+      gState.lastTime = performance.now();
+      if (gState.rafId) cancelAnimationFrame(gState.rafId);
+      gState.rafId = requestAnimationFrame(loop);
+    }
+
+    function fireBullet() {
+      if (!gState.active || gState.gameOver || gState.fireCooldown > 0) return;
+      gState.bullets.push({
+        nx: gState.playerX,
+        nz: 0.04,
+        speed: gState.machine === "shima" ? 1.85 : 1.55
+      });
+      if (gState.machine === "stoll") {
+        // Stoll hafif çift ışın
+        gState.bullets.push({ nx: gState.playerX - 0.045, nz: 0.04, speed: 1.55 });
+        gState.bullets.push({ nx: gState.playerX + 0.045, nz: 0.04, speed: 1.55 });
+      }
+      gState.fireCooldown = gState.machine === "shima" ? 0.16 : 0.24;
+      playSound("laser");
+    }
+
+    function spawnExplosion(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 200;
+        gState.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          size: 2 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    // Giriş Kontrolleri
+    const keys = { left: false, right: false, space: false };
+    window.addEventListener("keydown", (e) => {
+      if (!gState.active) return;
+      if (e.code === "Escape") {
+        e.preventDefault();
+        closeGame();
+        return;
+      }
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "Space") {
+        e.preventDefault();
+        keys.space = true;
+        fireBullet();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      if (e.code === "Space") keys.space = false;
+    });
+
+    // Fare & Dokunmatik Sürükleme
+    let pointerDown = false;
+    function updatePointerX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const rel = (clientX - rect.left) / rect.width;
+      gState.playerX = Math.max(-0.92, Math.min(0.92, (rel - 0.5) * 2.1));
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      ensureAudio();
+      pointerDown = true;
+      updatePointerX(e.clientX);
+      fireBullet();
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!gState.active) return;
+      if (pointerDown || e.pointerType === "mouse") {
+        updatePointerX(e.clientX);
+      }
+    });
+    window.addEventListener("pointerup", () => { pointerDown = false; });
+
+    // =========================================================================
+    // 4. ÇİZİM FONKSİYONLARI (3D İĞNE YATAĞI, ARABA VE HATALAR)
+    // =========================================================================
+    function drawNeedleBed() {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#030916");
+      bgGrad.addColorStop(0.2, "#06142e");
+      bgGrad.addColorStop(1, "#0b2659");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Çelik İğne Yatağı Yan Sınırları
+      const bl = project3D(-1.05, 0);
+      const br = project3D(1.05, 0);
+      const tl = project3D(-1.05, 1.0);
+      const tr = project3D(1.05, 1.0);
+
+      const bedGrad = ctx.createLinearGradient(0, tl.y, 0, bl.y);
+      bedGrad.addColorStop(0, "#0f1e3a");
+      bedGrad.addColorStop(0.5, "#1a2f52");
+      bedGrad.addColorStop(1, "#263f66");
+
+      ctx.beginPath();
+      ctx.moveTo(tl.x, tl.y);
+      ctx.lineTo(tr.x, tr.y);
+      ctx.lineTo(br.x, br.y);
+      ctx.lineTo(bl.x, bl.y);
+      ctx.closePath();
+      ctx.fillStyle = bedGrad;
+      ctx.fill();
+
+      // Dikey İğne Kanalları (Perspektif Çizgileri)
+      const slots = 22;
+      ctx.strokeStyle = "rgba(148, 197, 255, 0.22)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i <= slots; i++) {
+        const nx = -1.0 + (i / slots) * 2.0;
+        const p0 = project3D(nx, 0);
+        const p1 = project3D(nx, 1.0);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
+
+      // Parlayan Yatay Kılavuz Raylar (Hareketli)
+      for (let i = 0; i < 8; i++) {
+        const nz = (i / 8 + gState.scrollOffset) % 1;
+        const pL = project3D(-1.05, nz);
+        const pR = project3D(1.05, nz);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 + (1 - nz) * 0.25})`;
+        ctx.lineWidth = 1 + (1 - nz) * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pL.x, pL.y);
+        ctx.lineTo(pR.x, pR.y);
+        ctx.stroke();
+      }
+
+      // Yan Çelik Ray Parlaması
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(tl.x, tl.y); ctx.lineTo(bl.x, bl.y);
+      ctx.moveTo(tr.x, tr.y); ctx.lineTo(br.x, br.y);
+      ctx.stroke();
+    }
+
+    function drawPlayerCarriage() {
+      const p = project3D(gState.playerX, 0.02);
+      const w = 92 * (W < 640 ? 0.72 : 1);
+      const h = 36 * (W < 640 ? 0.75 : 1);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      // Gölge
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, h * 0.52, w * 0.62, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Metalik Gövde
+      const isShima = gState.machine === "shima";
+      const bodyGrad = ctx.createLinearGradient(-w / 2, -h, w / 2, h / 2);
+      if (isShima) {
+        bodyGrad.addColorStop(0, "#38bdf8");
+        bodyGrad.addColorStop(0.5, "#007dc0");
+        bodyGrad.addColorStop(1, "#0b2659");
+      } else {
+        bodyGrad.addColorStop(0, "#6ee7b7");
+        bodyGrad.addColorStop(0.5, "#059669");
+        bodyGrad.addColorStop(1, "#064e3b");
+      }
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.55, h * 0.25);
+      ctx.lineTo(-w * 0.36, -h * 0.55);
+      ctx.lineTo(w * 0.36, -h * 0.55);
+      ctx.lineTo(w * 0.55, h * 0.25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Namlu (İğne Ateşleyici)
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(-5, -h * 0.92, 10, h * 0.42);
+      ctx.fillStyle = isShima ? "#38bdf8" : "#34d399";
+      ctx.fillRect(-3, -h * 0.98, 6, 6);
+
+      // Etiket
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 9px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(isShima ? "SHIMA SSR" : "STOLL CMS", 0, 4);
+
+      ctx.restore();
+    }
+
+    function drawEnemy(e) {
+      const p = project3D(e.nx, e.nz);
+      const sz = 44 * p.scale * (W < 640 ? 0.78 : 1);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      // Alt gölge
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, sz * 0.65, sz * 0.55, sz * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (e.type === "needle") {
+        // Kırmızı Kırık İğne
+        ctx.fillStyle = "#ef4444";
+        ctx.strokeStyle = "#fecaca";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.65);
+        ctx.lineTo(sz * 0.52, sz * 0.35);
+        ctx.lineTo(0, sz * 0.15);
+        ctx.lineTo(-sz * 0.52, sz * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (e.type === "knot") {
+        // Sarı İplik Düğümü
+        ctx.fillStyle = "#f59e0b";
+        ctx.strokeStyle = "#fef3c7";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#78350f";
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Mor İlmek Kaçığı Bloğu
+        ctx.fillStyle = e.hp > 1 ? "#7e22ce" : "#a855f7";
+        ctx.strokeStyle = "#f3e8ff";
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(-sz * 0.46, -sz * 0.38, sz * 0.92, sz * 0.76);
+        ctx.strokeRect(-sz * 0.46, -sz * 0.38, sz * 0.92, sz * 0.76);
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. ANA OYUN DÖNGÜSÜ
+    // =========================================================================
+    function loop(now) {
+      if (!gState.active) return;
+      const dt = Math.min(0.05, (now - gState.lastTime) / 1000);
+      gState.lastTime = now;
+
+      if (!gState.gameOver) {
+        gState.scrollOffset = (gState.scrollOffset + dt * 0.45) % 1;
+        gState.fireCooldown = Math.max(0, gState.fireCooldown - dt);
+        gState.hitFlash = Math.max(0, gState.hitFlash - dt * 2.5);
+
+        // Klavye hareketi
+        const moveSpeed = 1.55;
+        if (keys.left) gState.playerX = Math.max(-0.92, gState.playerX - moveSpeed * dt);
+        if (keys.right) gState.playerX = Math.min(0.92, gState.playerX + moveSpeed * dt);
+        if (gState.autoFire || keys.space) fireBullet();
+
+        // Formasyon yatay hareketi
+        const formSpeed = 0.28 + gState.wave * 0.04;
+        gState.formationX += gState.formationDir * formSpeed * dt;
+        if (Math.abs(gState.formationX) > 0.22) gState.formationDir *= -1;
+
+        // Galaxian dalış zamanlayıcı
+        gState.diveTimer -= dt;
+        if (gState.diveTimer <= 0 && gState.enemies.length > 0) {
+          const candidates = gState.enemies.filter((e) => !e.diving);
+          if (candidates.length > 0) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            pick.diving = true;
+            pick.diveT = 0;
+            pick.diveStartNx = pick.nx;
+            pick.diveStartNz = pick.nz;
+            pick.diveTargetNx = gState.playerX;
+            playSound("dive");
+          }
+          gState.diveTimer = Math.max(0.85, 2.2 - gState.wave * 0.16);
+        }
+
+        // Mermileri güncelle
+        for (let i = gState.bullets.length - 1; i >= 0; i--) {
+          const b = gState.bullets[i];
+          b.nz += b.speed * dt;
+          if (b.nz > 1.05) gState.bullets.splice(i, 1);
+        }
+
+        // Düşmanları güncelle & çarpışma
+        for (let i = gState.enemies.length - 1; i >= 0; i--) {
+          const e = gState.enemies[i];
+          if (e.diving) {
+            e.diveT += dt * (0.48 + gState.wave * 0.03);
+            const t = e.diveT;
+            e.nz = e.diveStartNz - t * 1.15;
+            e.nx = e.diveStartNx + (e.diveTargetNx - e.diveStartNx) * t + Math.sin(t * Math.PI * 2) * 0.18;
+            if (e.nz < -0.06) {
+              e.diving = false;
+              e.nz = e.baseNz;
+            }
+          } else {
+            e.nx = e.baseNx + gState.formationX;
+            e.nz = e.baseNz;
+          }
+
+          // Oyuncu mermisi çarpması
+          let hit = false;
+          for (let j = gState.bullets.length - 1; j >= 0; j--) {
+            const b = gState.bullets[j];
+            if (Math.abs(b.nx - e.nx) < 0.095 && Math.abs(b.nz - e.nz) < 0.085) {
+              gState.bullets.splice(j, 1);
+              e.hp--;
+              const p = project3D(e.nx, e.nz);
+              if (e.hp <= 0) {
+                gState.score += e.points;
+                spawnExplosion(p.x, p.y, e.type === "needle" ? "#ef4444" : (e.type === "knot" ? "#fbbf24" : "#c084fc"));
+                gState.enemies.splice(i, 1);
+                playSound("hit");
+                updateHUD();
+              } else {
+                spawnExplosion(p.x, p.y, "#ffffff", 6);
+              }
+              hit = true;
+              break;
+            }
+          }
+          if (hit) continue;
+
+          // Oyuncuya çarpma
+          if (e.nz <= 0.09 && e.nz >= -0.02 && Math.abs(e.nx - gState.playerX) < 0.13) {
+            const p = project3D(gState.playerX, 0.02);
+            spawnExplosion(p.x, p.y, "#f43f5e", 24);
+            gState.enemies.splice(i, 1);
+            gState.lives--;
+            gState.hitFlash = 1;
+            playSound("playerHit");
+            updateHUD();
+            if (gState.lives <= 0) {
+              gState.gameOver = true;
+              document.getElementById("goScore").textContent = gState.score;
+              document.getElementById("goWave").textContent = gState.wave;
+              document.getElementById("gameOverPanel").classList.remove("hidden");
+            }
+          }
+        }
+
+        // Dalga bittiyse sonraki dalga
+        if (gState.enemies.length === 0) {
+          gState.wave++;
+          gState.score += 250;
+          playSound("levelup");
+          spawnWave();
+          updateHUD();
+        }
+      }
+
+      // Çizim
+      drawNeedleBed();
+
+      // Düşmanları uzaktan yakına çiz (derinlik sıralaması)
+      gState.enemies.slice().sort((a, b) => b.nz - a.nz).forEach(drawEnemy);
+
+      // Lazer/İğne mermilerini çiz
+      for (const b of gState.bullets) {
+        const p1 = project3D(b.nx, b.nz);
+        const p2 = project3D(b.nx, Math.max(0, b.nz - 0.07));
+        ctx.strokeStyle = gState.machine === "shima" ? "#38bdf8" : "#34d399";
+        ctx.lineWidth = Math.max(2, 5 * p1.scale);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Oyuncu arabasını çiz
+      if (!gState.gameOver) drawPlayerCarriage();
+
+      // Parçacıklar
+      for (let i = gState.particles.length - 1; i >= 0; i--) {
+        const pt = gState.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt * 2.2;
+        if (pt.life <= 0) {
+          gState.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Hasar flaşı
+      if (gState.hitFlash > 0) {
+        ctx.fillStyle = `rgba(239, 68, 68, ${gState.hitFlash * 0.35})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      gState.rafId = requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>

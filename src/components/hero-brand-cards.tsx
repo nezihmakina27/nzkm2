@@ -46,9 +46,9 @@ export type HeroBrandCardSettings = {
   mediaBg?: string;
   bodyBg?: string;
   shimaImage?: string; shimaBg?: string; shimaScale?: string; shimaOffsetX?: string; shimaOffsetY?: string; shimaFilter?: string;
-  shimaBtnText?: string; shimaBtnColor?: string; shimaBtnBg?: string; shimaBodyBg?: string;
+  shimaBtnText?: string; shimaBtnColor?: string; shimaBtnBg?: string; shimaBodyBg?: string; shimaBodyImage?: string;
   stollImage?: string; stollBg?: string; stollScale?: string; stollOffsetX?: string; stollOffsetY?: string; stollFilter?: string;
-  stollBtnText?: string; stollBtnColor?: string; stollBtnBg?: string; stollBodyBg?: string;
+  stollBtnText?: string; stollBtnColor?: string; stollBtnBg?: string; stollBodyBg?: string; stollBodyImage?: string;
 };
 
 function num(v: string | undefined, fallback: number) {
@@ -57,12 +57,14 @@ function num(v: string | undefined, fallback: number) {
 }
 
 export function HeroBrandCards({ mediaBg = "", bodyBg = "", cfg }: { mediaBg?: string; bodyBg?: string; cfg?: HeroBrandCardSettings }) {
+  const sectionBg = ""; // global container bg disabled (per-card controls used)
   const cards = DEFAULTS.map((card) => {
     const c = cfg || {};
     const isShima = card.key === "shima";
     const image = (isShima ? c.shimaImage : c.stollImage)?.trim() || card.image;
     const bgRaw = (isShima ? c.shimaBg : c.stollBg);
-    const bg = bgRaw === undefined ? (mediaBg || "") : bgRaw.trim(); // empty string => transparent/remove
+    // per-card bg wins when explicitly set (empty string = transparent); else default
+    const bg = (bgRaw !== undefined) ? bgRaw.trim() : "#005099";
     const scale = num(isShima ? c.shimaScale : c.stollScale, card.scale);
     const offsetX = num(isShima ? c.shimaOffsetX : c.stollOffsetX, card.offsetX ?? 0);
     const offsetY = num(isShima ? c.shimaOffsetY : c.stollOffsetY, card.offsetY ?? 0);
@@ -72,9 +74,10 @@ export function HeroBrandCards({ mediaBg = "", bodyBg = "", cfg }: { mediaBg?: s
     const btnBg = (isShima ? c.shimaBtnBg : c.stollBtnBg) ?? "#FFFFFF";
     const bodyBgRaw = (isShima ? c.shimaBodyBg : c.stollBodyBg);
     const globalBody = (bodyBg || cfg?.bodyBg || "").trim();
-    // global Ana Ekran control wins when set; else per-card; empty string = transparent
-    const bodyBgVal = globalBody ? globalBody : (bodyBgRaw !== undefined ? bodyBgRaw.trim() : "#005099");
-    return { ...card, image, bg, scale, offsetX, offsetY, filter, btnText, btnColor, btnBg: btnBg.trim(), bodyBg: bodyBgVal };
+    // per-card wins when explicitly set; else global; else default
+    const bodyBgVal = (bodyBgRaw !== undefined && bodyBgRaw !== "__default__") ? bodyBgRaw.trim() : (globalBody || "#005099");
+    const bodyImage = ((isShima ? c.shimaBodyImage : c.stollBodyImage) || "").trim();
+    return { ...card, image, bg, scale, offsetX, offsetY, filter, btnText, btnColor, btnBg: btnBg.trim(), bodyBg: bodyBgVal, bodyImage };
   });
 
   return (
@@ -98,6 +101,7 @@ export function HeroBrandCards({ mediaBg = "", bodyBg = "", cfg }: { mediaBg?: s
             />
           </div>
           <div className="brand-card-body" style={{ background: card.bodyBg || "transparent" }}>
+            {card.bodyImage ? <img src={card.bodyImage} alt="" style={{ maxWidth: "100%", maxHeight: 64, objectFit: "contain", display: "block", margin: "0 auto 8px" }} /> : null}
             <span className="brand-card-btn" style={{ background: card.btnBg || "transparent", color: card.btnColor, borderColor: card.btnBg || "transparent" }}>{card.btnText}</span>
           </div>
         </Link>

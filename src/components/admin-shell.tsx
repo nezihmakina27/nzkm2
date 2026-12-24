@@ -103,12 +103,14 @@ function AdminCatalogTree() {
 export function AdminShell({ children, adminName }: { children: React.ReactNode; adminName: string }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [counts, setCounts] = useState<{pendingOrders:number;openTickets:number}>({pendingOrders:0,openTickets:0});
   const [notifGranted, setNotifGranted] = useState(false);
   const prevCountsRef = useRef<{pendingOrders:number;openTickets:number} | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [refreshSec, setRefreshSec] = useState(5);
   const [refreshIn, setRefreshIn] = useState(5);
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
   useEffect(() => {
     if (!autoRefresh) { setRefreshIn(refreshSec || 5); return; }
     const sec = Math.max(2, Number(refreshSec) || 5);
@@ -158,27 +160,12 @@ export function AdminShell({ children, adminName }: { children: React.ReactNode;
   const current = nav.find((n) => n.href === "/webnezihadmin" ? pathname === "/webnezihadmin" : pathname.startsWith(n.href));
 
   return (
-    <div className="admin">
+    <div className={"admin" + (mobileOpen ? " admin-mobile-open" : "")}>
       <aside className="admin-side">
         <div className="admin-side-inner">
-        <div className="admin-brand">
-          <div className="admin-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="64" height="64" rx="16" fill="#005099"/>
-              <path d="M18 44V20h5.2l14.2 16.4V20H42v24h-4.8L22.8 27.2V44H18z" fill="#F6F5F1"/>
-              <rect x="18" y="46.5" width="24" height="2.5" rx="1.25" fill="#D7B06A"/>
-            </svg>
-          </div>
-          <div style={{minWidth:0}}>
-            <div style={{display:'flex', alignItems:'center', gap:8}}>
-              <span className="admin-brand-main">NEZİH</span>
-              <div style={{display:'inline-flex', alignItems:'center', gap:4, marginLeft:4, padding:'2px 6px', borderRadius:8, background:'rgba(255,255,255,0.10)', border:'1px solid rgba(255,255,255,0.18)'}} title="Otomatik yenileme">
-                <button type="button" onClick={()=>setAutoRefresh(v=>!v)} style={{width:20,height:20,border:'none',borderRadius:6,background:autoRefresh?'#FFFFFF':'transparent',color:autoRefresh?'#005099':'#FFFFFF',fontSize:10,fontWeight:800,cursor:'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0,lineHeight:1}} aria-label={autoRefresh?'Yenilemeyi durdur':'Yenilemeyi başlat'}>{autoRefresh ? '||' : '>'}</button>
-                <input type="number" min={2} max={300} value={refreshSec} onChange={(e)=>setRefreshSec(Math.max(2, Number(e.target.value)||5))} style={{width:34,height:20,border:'none',background:'transparent',color:'#FFFFFF',fontSize:10,fontWeight:700,textAlign:'center',outline:'none',padding:0}} />
-                <span style={{fontSize:9,color:'rgba(255,255,255,0.85)',fontWeight:700,minWidth:18}}>{autoRefresh ? refreshIn+'s' : 'sn'}</span>
-              </div>
-            </div>
-            <span className="admin-brand-sub">MAKİNA PANEL</span>
+        <div className="admin-brand" style={{ padding: 0, margin: "-28px -18px 14px -18px", justifyContent: "center", borderBottom: "none" }}>
+          <div className="admin-brand-mark" aria-hidden="true" style={{ width: "100%", display: "block" }}>
+            <img src="/uploads/admin-logo-wa.jpg?v=1" alt="Nezih Makina" style={{ width: "100%", height: "auto", display: "block" }} />
           </div>
         </div>
 
@@ -226,8 +213,32 @@ export function AdminShell({ children, adminName }: { children: React.ReactNode;
         </div>
       </aside>
 
+      {mobileOpen ? <button type="button" className="admin-mobile-overlay" aria-label="Men?y? kapat" onClick={() => setMobileOpen(false)} /> : null}
       <div className="admin-main">
-        <div style={{padding:'16px 22px', borderBottom:'1px solid #005099', background:'#005099', display:'flex', justifyContent:'center'}}>
+        <div className="admin-mobile-bar">
+          <button type="button" className="admin-mobile-toggle" onClick={() => setMobileOpen((v) => !v)} aria-label="Men?y? a?/kapat" aria-expanded={mobileOpen}>
+            <span />
+            <span />
+            <span />
+          </button>
+          <span className="admin-mobile-title">Nezih Makina Y?netim</span>
+        </div>
+        <style data-admin-mobile-fallback-style="1" dangerouslySetInnerHTML={{__html: `
+          .admin-mobile-bar{display:none}
+          .admin-mobile-overlay{display:none}
+          @media (max-width:900px){
+            .admin-mobile-bar{display:flex!important;align-items:center;gap:12px;padding:12px 16px;background:#141514;color:#fff;position:sticky;top:0;z-index:1100;border-bottom:1px solid #232423}
+            .admin-mobile-toggle{width:42px;height:42px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.04);border-radius:10px;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer;padding:0;flex-shrink:0}
+            .admin-mobile-toggle span{width:18px;height:2px;background:#fff;border-radius:2px;display:block}
+            .admin-mobile-title{font-size:14px;font-weight:700;letter-spacing:0.02em;color:#F3F2EE}
+            .admin-mobile-overlay{display:block!important;position:fixed;inset:0;background:rgba(0,0,0,0.38);border:0;z-index:1150}
+            .admin-side{position:fixed!important;top:0;left:0;bottom:0;width:min(86vw,320px)!important;z-index:1200;transform:translateX(-105%);transition:transform 180ms ease;box-shadow:none}
+            .admin.admin-mobile-open .admin-side{transform:translateX(0)!important;box-shadow:8px 0 30px rgba(0,0,0,0.28)}
+            .admin-side-inner{position:relative!important;height:100vh!important;max-height:100vh!important;overflow-y:auto!important}
+            .admin-main{min-width:0!important;width:100%!important}
+          }
+        `}} />
+        <div className="admin-brand-banner" style={{padding:'16px 22px', borderBottom:'1px solid #005099', background:'#005099', display:'flex', justifyContent:'center'}}>
           <div style={{display:'inline-flex', alignItems:'center', justifyContent:'center', padding:'14px 28px', border:'1px solid #005099', borderRadius:'10px', background:'#005099', color:'#FFFFFF', fontWeight:800, fontSize:'20px', letterSpacing:'0.6px', textAlign:'center'}}>
             NEZİH MAKİNA TRİKO TEKSTİL SAN. TİC.LTD. ŞTİ.
           </div>

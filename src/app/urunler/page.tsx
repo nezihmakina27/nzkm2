@@ -10,6 +10,19 @@ import { getSiteLang } from "@/lib/i18n-server";
 import { DICTS, t as tt, getLocale } from "@/lib/i18n";
 import { ProductCard } from "@/components/product-card";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Yedek Parçalar | Shima Seiki & Stoll Triko Makina Parçaları",
+  description: "Nezih Makina yedek parça kataloğu: Shima Seiki ve Stoll triko makineleri için yedek parçaları inceleyin. Stoktan hızlı teslimat, güvenilir tedarik.",
+  alternates: { canonical: "/urunler" },
+  openGraph: {
+    title: "Nezih Makina Yedek Parçalar | Shima Seiki & Stoll",
+    description: "Shima Seiki ve Stoll triko makineleri için yedek parçalar. Nezih Makina güvencesiyle stoktan hızlı teslimat.",
+    url: "/urunler",
+  },
+};
+
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ q?: string; kategori?: string; grup?: string; marka?: string }> };
@@ -184,6 +197,7 @@ export default async function UrunlerPage({ searchParams }: Props) {
                       <ProductCard key={p.id} showStock={showStock} showPrice={showPrice} showCategoryBadge={showCategoryBadge} showDiscountBadge={showDiscountBadge} showDiscountPercent={showDiscountPercent} discountBadgeText={discountBadgeText} imageBg={productImageBg} bodyBg={productBodyBg} stripEnabled={se} stripHeight={Math.max(4, Math.min(80, parseInt(ov.height || "", 10) || productStripHeight))} stripBg={ov.bg || productStripBg} stripText={(ov.text ?? productStripText)} stripTextColor={ov.textColor || productStripTextColor} stripFontSize={Math.max(10, Math.min(28, parseInt(ov.fontSize || "", 10) || productStripFontSize))} stripIcon={ov.icon || productStripIcon} stripImage={(ov.image ?? productStripImage)} stripLink={(ov.link ?? productStripLink)} stripScroll={ov.scroll === "1" ? true : ov.scroll === "0" ? false : productStripScroll} stripSpeed={Math.max(6, Math.min(60, parseInt(ov.speed || "", 10) || productStripSpeed))} stripDirection={(ov.direction === "right" ? "right" : ov.direction === "left" ? "left" : productStripDirection)} stripFontFamily={(ov.fontFamily ?? productStripFontFamily)} product={{
                         id: p.id, slug: p.slug, name: p.name, sku: p.sku, brand: p.brand, price: p.price, discountPercent: (p as any).discountPercent || 0,
                         imageUrl: p.imageUrl, stock: p.stock, categoryName: p.category.name,
+                        currency: (p as any).currency || "TL", priceOriginal: Number((p as any).priceOriginal || 0),
                       }} />
                     );
                   })}

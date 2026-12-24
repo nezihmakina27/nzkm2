@@ -106,7 +106,8 @@ export default async function UrunlerPage({ searchParams }: Props) {
                   {products.map((p) => (
                     <ProductCard key={p.id} showStock={showStock} showPrice={showPrice} showCategoryBadge={showCategoryBadge} showDiscountBadge={showDiscountBadge} showDiscountPercent={showDiscountPercent} discountBadgeText={discountBadgeText} product={{
                       id: p.id, slug: p.slug, name: p.name, sku: p.sku, brand: p.brand, price: p.price, discountPercent: p.discountPercent,
-                      imageUrl: p.imageUrl, stock: p.stock, categoryName: p.category.name, badgesJson: (p as any).badgesJson || "[]",
+                      imageUrl: p.imageUrl, stock: p.stock, categoryName: p.category.name,
+                        currency: (p as any).currency || "TL", priceOriginal: Number((p as any).priceOriginal || 0), badgesJson: (p as any).badgesJson || "[]",
                     }} />
                   ))}
                 </div>

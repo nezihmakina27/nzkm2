@@ -90,10 +90,11 @@ export default function proxy(req: NextRequest) {
 
   // Rate limits (ard arda gelen istekleri engelle)
   const isAuth = path.startsWith("/api/auth/login");
+  const isMarket = path.startsWith("/api/market-rates") || path.startsWith("/api/binance-markets") || path.startsWith("/api/harem-altin");
   const isMutating = MUTATING.has(req.method);
-  const limit = isAuth ? 15 : isMutating ? 60 : 180;
+  const limit = isAuth ? 15 : isMutating ? 60 : isMarket ? 600 : 180;
   const windowMs = 60_000;
-  const key = `${ip}:${isAuth ? "auth" : isMutating ? "mut" : "read"}`;
+  const key = `${ip}:${isAuth ? "auth" : isMutating ? "mut" : isMarket ? "market" : "read"}`;
   const retry = rateLimit(key, limit, windowMs);
   if (retry) return tooMany(corsOrigin, retry);
 

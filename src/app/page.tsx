@@ -3,6 +3,10 @@ import { ArrowRight, Search, MessageCircle, Wrench, ShoppingCart, Banknote } fro
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StoreTheme } from "@/components/store-theme";
+import { HaremAltinTicker } from "@/components/harem-altin-ticker";
+import { MarketTicker } from "@/components/market-ticker";
+import { NezihBroadcastDock } from "@/components/nezih-broadcast-dock";
+import { BinanceTicker } from "@/components/binance-ticker";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { ProductCard } from "@/components/product-card";
@@ -43,18 +47,6 @@ export default async function HomePage() {
   const lang = normalizeLang(cookieStore.get("lang")?.value || (settings as any).siteLanguage || "tr");
   const loc = getLocale(lang);
 
-  const workBrandList: Array<{name?:string; image?:string; bg?:string; imgWidth?:string; imgHeight?:string; imgScale?:string; imgShiftX?:string; imgShiftY?:string; imgColor?:string; url?:string}> = (() => {
-    const defaults = Array.from({ length: 18 }, () => ({ name: "", image: "", bg: "", imgWidth: "", imgHeight: "", imgScale: "", imgShiftX: "", imgShiftY: "", imgColor: "", url: "" }));
-    try {
-      const v = JSON.parse(((settings as any).workBrands) || "[]");
-      const arr = Array.isArray(v) ? v : [];
-      const base = arr.length ? arr : defaults;
-      return Array.from({ length: 18 }, (_, i) => {
-        const x: any = base[i] || defaults[i] || {};
-        return { name: String(x?.name || x?.main || ""), image: String(x?.image || ""), bg: String(x?.bg || ""), imgWidth: String(x?.imgWidth || ""), imgHeight: String(x?.imgHeight || ""), imgScale: String(x?.imgScale || ""), imgShiftX: String(x?.imgShiftX || ""), imgShiftY: String(x?.imgShiftY || ""), imgColor: String(x?.imgColor || ""), url: String(x?.url || "") };
-      });
-    } catch { return defaults; }
-  })();
   const cargoList: Array<{name?:string; image?:string; bg?:string; imgWidth?:string; imgHeight?:string; imgScale?:string; imgShiftX?:string; imgShiftY?:string; url?:string}> = (() => {
     const defaults = [
       { name: "Aras Kargo", image: "", bg: "", imgWidth: "", imgHeight: "", imgScale: "", imgShiftX: "", imgShiftY: "", url: "" },
@@ -75,7 +67,6 @@ export default async function HomePage() {
     } catch { return defaults as any; }
   })();
 
-  const brandLogoBg = ((settings as any).brandLogoBg || "").trim();
   const cargoLogoBg = ((settings as any).cargoLogoBg || "").trim();
   const showStock = (settings as any).showStock !== "0";
   const showPrice = (settings as any).showPrice !== "0";
@@ -113,123 +104,155 @@ export default async function HomePage() {
       <a href="#icerik" className="skip-link">İçeriğe atla</a>
       <SiteHeader />
       <main id="icerik">
-        <style>{`@media(min-width:901px){.hero-slider-section{margin-top:calc(-10px - 2cm) !important;}} @media(max-width:900px){.hero-slider-section{margin-top:0 !important;padding-top:0 !important;overflow:clip;}}`}</style>
-        <section className="hero hero--slider hero-slider-section" aria-label={t(loc,'home.heroTitle')}>
-          <HeroSlider bg={(settings as any).heroSliderBg || ""} slides={(() => { try { const v = JSON.parse((settings as any).heroSlides || "[]"); if (Array.isArray(v) && v.length) return v; } catch {} return undefined; })()} />
+        <style>{`@media(min-width:901px){.hero-slider-section{margin-top:calc(-10px - 1.2cm) !important;}} @media(max-width:900px){.hero-slider-section{margin-top:0.3cm !important;padding-top:0 !important;overflow:clip;}}`}</style>
+        <section className="hero hero--slider hero-slider-section" aria-label={t(loc,'home.heroTitle')} style={{ borderRadius: 16, overflow: 'hidden', background: ((settings as any).heroSliderBg || '#005099') }}>
+          <HeroSlider bg={(settings as any).heroSliderBg || ""} titleColor={(settings as any).heroSlideTitleColor || ""} textColor={(settings as any).heroSlideTextColor || ""} eyebrowColor={(settings as any).heroSlideEyebrowColor || ""} slides={(() => { try { const v = JSON.parse((settings as any).heroSlides || "[]"); if (Array.isArray(v) && v.length) return v; } catch {} return undefined; })()} />
         </section>
 
-        <section className="hero-search" aria-label="Ürün arama">
-          <div className="container">
-            <MarketRatesLive />
-            <div className="hero-brand-links" style={{ marginTop: '16px' }}>
-              <HeroBrandCards
-                mediaBg={(settings as any).heroBrandCardsBg || ""}
-                bodyBg={(settings as any).heroBrandCardsBodyBg || ""}
-                cfg={{
-                  shimaImage: (settings as any).heroCardShimaImage || "",
-                  shimaBg: (settings as any).heroCardShimaBg ?? "",
-                  shimaScale: (settings as any).heroCardShimaScale || "2.3",
-                  shimaOffsetX: (settings as any).heroCardShimaOffsetX || "0",
-                  shimaOffsetY: (settings as any).heroCardShimaOffsetY || "0",
-                  shimaFilter: (settings as any).heroCardShimaFilter || "none",
-                  shimaBtnText: (settings as any).heroCardShimaBtnText || "",
-                  shimaBtnColor: (settings as any).heroCardShimaBtnColor || "#111827",
-                  shimaBtnBg: (settings as any).heroCardShimaBtnBg ?? "#FFFFFF",
-                  shimaBodyBg: (settings as any).heroCardShimaBodyBg ?? "#005099",
-                  stollImage: (settings as any).heroCardStollImage || "",
-                  stollBg: (settings as any).heroCardStollBg ?? "",
-                  stollScale: (settings as any).heroCardStollScale || "2",
-                  stollOffsetX: (settings as any).heroCardStollOffsetX || "0",
-                  stollOffsetY: (settings as any).heroCardStollOffsetY || "4",
-                  stollFilter: (settings as any).heroCardStollFilter || "none",
-                  stollBtnText: (settings as any).heroCardStollBtnText || "",
-                  stollBtnColor: (settings as any).heroCardStollBtnColor || "#111827",
-                  stollBtnBg: (settings as any).heroCardStollBtnBg ?? "#FFFFFF",
-                  stollBodyBg: (settings as any).heroCardStollBodyBg ?? "#005099",
-                }}
-              />
-            </div>
-          </div>
-        </section>
-        <div className="container" style={{ marginTop: 16 }}>
-          <div className="brand-note-box" role="note" aria-label="Teknik Destek" style={(settings as any).brandNoteBoxBg ? { background: (settings as any).brandNoteBoxBg, borderColor: (settings as any).brandNoteBoxBg } : undefined}>
-            <Link href="/urunler?grup=shima-makinalari" className="brand-note-btn" style={((settings as any).brandNoteBtnBg || (settings as any).brandNoteBtnColor) ? { background: (settings as any).brandNoteBtnBg || undefined, color: (settings as any).brandNoteBtnColor || undefined, borderColor: (settings as any).brandNoteBtnBg || undefined } : undefined}>SHIMA Makineleri Gör</Link>
-            <p className="brand-note-text">
-              <span className="brand-note-line">TÜM SHIMA SEIKI VE STOLL DÜZ ÖRGÜ TRİKO MAKİNALARININ</span>
-              <span className="brand-note-line">İKİNCİ EL ALIM SATIMI VE YEDEK PARÇALARI STOKLARIMIZDA MEVCUTTUR...</span>
-            </p>
-            <Link href="/urunler?grup=stoll-makinalari" className="brand-note-btn" style={((settings as any).brandNoteBtnBg || (settings as any).brandNoteBtnColor) ? { background: (settings as any).brandNoteBtnBg || undefined, color: (settings as any).brandNoteBtnColor || undefined, borderColor: (settings as any).brandNoteBtnBg || undefined } : undefined}>STOLL Makineleri Gör</Link>
-          </div>
+
+
+        <div style={{ marginTop: "calc(12px + 0.5cm)", marginBottom: 12 }}>
+          <NezihBroadcastDock />
         </div>
-        <section style={{ background: "#FFFFFF" }} className="section sponsor-section brands-section" aria-label="Markalarımız">
+
+        <section className="machine-promo promo-yedek" aria-label="Yedek Par?a Tan?t?m" style={{ background: (settings as any).promoYedekSectionBg || "#FFFFFF" }}>
           <div className="container">
-            <div className="section-head sponsor-head brands-head" style={{ textAlign: 'center', justifyContent: 'center' }}>
-              <div style={{ width: '100%' }}>
-                <h2 className="section-title section-title-lg brands-title-centered" style={{ textAlign: 'center', width: '100%', whiteSpace: 'nowrap' }}>{lang === "tr" ? "Çalıştığımız markalar" : lang === "en" ? "Brands we work with" : lang === "ar" ? "العلامات التي نعمل معها" : "Marcas com as quais trabalhamos"}</h2>
-              </div>
+            <div className="machine-promo-grid">
+              {[
+                {
+                  key: "shima",
+                  href: "/urunler?grup=shima-yedek-parcalari",
+                  img: (settings as any).promoYedekShimaImage || "/uploads/promo-shima-yedek.png",
+                  scale: (settings as any).promoYedekShimaScale || "1",
+                  x: (settings as any).promoYedekShimaX || "0",
+                  y: (settings as any).promoYedekShimaY || "0",
+                  rotate: (settings as any).promoYedekShimaRotate || "0",
+                  bg: (settings as any).promoYedekShimaBg || "#FFFFFF",
+                  text: (settings as any).promoYedekShimaBtnText || "YEDEK PARÇA LİSTESİ",
+                  alt: "SHIMA Yedek Par?alar?",
+                },
+                {
+                  key: "stoll",
+                  href: "/urunler?grup=stoll-yedek-parcalari",
+                  img: (settings as any).promoYedekStollImage || "/uploads/promo-stoll-yedek.png",
+                  scale: (settings as any).promoYedekStollScale || "1",
+                  x: (settings as any).promoYedekStollX || "0",
+                  y: (settings as any).promoYedekStollY || "0",
+                  rotate: (settings as any).promoYedekStollRotate || "0",
+                  bg: (settings as any).promoYedekStollBg || "#FFFFFF",
+                  text: (settings as any).promoYedekStollBtnText || "YEDEK PARÇA LİSTESİ",
+                  alt: "STOLL Yedek Par?alar?",
+                },
+              ].map((c) => (
+                <div key={c.key} className={"machine-promo-card" + (c.key === 'shima' ? " promo-yedek-shima-shift" : "") + (c.key === 'stoll' ? " promo-yedek-stoll-shift" : "")} style={{ background: c.bg }}>
+                  <div className="machine-promo-media" style={{ background: c.bg }}>
+                    <img
+                      src={c.img}
+                      alt={c.alt}
+                      className="machine-promo-img"
+                      loading="lazy"
+                      style={{ transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
+                    />
+                  </div>
+                  <Link
+                    href={c.href}
+                    className="machine-promo-btn"
+                    style={{ background: (settings as any).promoYedekBtnBg || "#0b2659", color: (settings as any).promoYedekBtnColor || "#FFFFFF", fontSize: `${(settings as any).promoYedekBtnFontSize || "17"}px` }}
+                  >
+                    {c.text}
+                  </Link>
+                </div>
+              ))}
             </div>
-            <div className="brand-logo-grid" id="brand-logo-grid">
-              {workBrandList.map((b, i) => {
-                const bg = (b.bg || "").trim() || brandLogoBg || "#FFFFFF";
-                const extraScale: Record<number, number> = { 0: 1.55, 1: 1.35, 4: 1.35 };
-                const defaultShift: Record<number, { x: number; y: number }> = { 7: { x: 0, y: -4 } };
-                const s = extraScale[i] ?? 1;
-                const shiftX = b.imgShiftX !== "" && b.imgShiftX !== undefined ? (parseInt(String(b.imgShiftX), 10) || 0) : (defaultShift[i]?.x ?? 0);
-                const shiftY = b.imgShiftY !== "" && b.imgShiftY !== undefined ? (parseInt(String(b.imgShiftY), 10) || 0) : (defaultShift[i]?.y ?? 0);
-                const customW = b.imgWidth ? (parseInt(String(b.imgWidth), 10) || undefined) : undefined;
-                const customH = b.imgHeight ? (parseInt(String(b.imgHeight), 10) || undefined) : undefined;
-                const customScale = b.imgScale ? (parseFloat(String(b.imgScale)) || undefined) : undefined;
-                const imgColor = String((b as any).imgColor || "").trim();
-                const hasCustomSize = !!(customW || customH);
-                const finalScale = (customScale ?? (1.18 * s));
-                const transforms = [
-                  (shiftX !== 0 || shiftY !== 0) ? `translate(${shiftX}px, ${shiftY}px)` : "",
-                  finalScale !== 1 ? `scale(${finalScale})` : "",
-                ].filter(Boolean).join(" ");
-                const common: any = {
-                  width: customW ?? (hasCustomSize ? "auto" : "100%"),
-                  height: customH ?? (hasCustomSize ? "auto" : "100%"),
-                  maxWidth: hasCustomSize ? "none" : "100%",
-                  maxHeight: hasCustomSize ? "none" : "100%",
-                  transform: transforms || undefined,
-                };
-                const href = b.name ? `/urunler?marka=${encodeURIComponent(b.name)}` : (b.url || "");
-                const CardTag: any = href ? Link : "div";
-                const cardProps: any = href ? { href } : {};
-                return (
-                  <CardTag key={i} className="brand-logo-card brand-logo-card-link" style={{ background: bg, textDecoration: "none" }} {...cardProps}>
-                    {b.image ? (
-                      imgColor ? (
-                        <div aria-label={b.name || "Marka"} role="img" className="brand-logo-card__img" style={{ ...common, backgroundColor: imgColor, WebkitMaskImage: `url(${b.image})`, WebkitMaskRepeat: "no-repeat", WebkitMaskPosition: "center", WebkitMaskSize: "contain", maskImage: `url(${b.image})`, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain" } as any} />
-                      ) : (
-                        <img
-                          src={b.image}
-                          alt={b.name || "Marka"}
-                          className="brand-logo-card__img"
-                          style={{ ...common, objectFit: "contain", objectPosition: "center" }}
-                          loading="lazy"
-                        />
-                      )
-                    ) : null}
-                  </CardTag>
-                );
-              })}
-            </div>
-            <style>{`
-              .brand-logo-grid{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px;align-items:stretch;justify-content:center}
-              .brands-title-centered{padding-left:0;}
-              @media (min-width: 1100px){.brands-title-centered{padding-left:30%;}}
-              .brand-logo-card{width:176px;height:76px;border:1.5px solid #111111;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px 14px;box-shadow:0 1px 2px rgba(15,23,42,0.04)}
-              .brand-logo-card-link{cursor:pointer;transition:transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;}
-              .brand-logo-card-link:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,0.10);border-color:#111111;}
-              .brand-logo-card__img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;transform:scale(1.18);transform-origin:center}
-              .brand-logo-card--media{padding:0}
-              .brand-logo-card--media .brand-logo-card__img{width:100%;height:100%;object-fit:cover}
-              @media (max-width: 700px){.brand-logo-grid{gap:10px;justify-content:center}.brand-logo-card{width:calc(50% - 5px);height:72px;padding:12px 14px}.brands-title-centered{padding-left:0 !important;white-space:normal !important;}}
-            `}</style>
           </div>
         </section>
-        <section className="section sponsor-section cargo-section" style={{ marginTop: '1cm' }} aria-label={lang==='tr' ? 'Kargo ve Para Transferi' : lang==='en' ? 'Cargo and Money Transfer' : lang==='ar' ? 'الشحن وتحويل الأموال' : 'Envio e Transferência'}>
+
+        
+        <section className="machine-promo" aria-label="Makina Tan?t?m" style={{ background: (settings as any).promoSectionBg || "#FFFFFF" }}>
+          <div className="container">
+            <div className="machine-promo-grid">
+              {[
+                {
+                  key: "shima",
+                  href: "/urunler?grup=shima-makinalari",
+                  img: (settings as any).promoShimaImage || "/uploads/promo-shima.png",
+                  scale: (settings as any).promoShimaScale || "1",
+                  x: (settings as any).promoShimaX || "0",
+                  y: (settings as any).promoShimaY || "0",
+                  rotate: (settings as any).promoShimaRotate || "0",
+                  bg: (settings as any).promoShimaBg || "#FFFFFF",
+                  text: (settings as any).promoShimaBtnText || "İKİNCİ EL MAKİNA LİSTESİ",
+                  alt: "SHIMA Makinalar?",
+                },
+                {
+                  key: "stoll",
+                  href: "/urunler?grup=stoll-makinalari",
+                  img: (settings as any).promoStollImage || "/uploads/promo-stoll.png",
+                  scale: (settings as any).promoStollScale || "1",
+                  x: (settings as any).promoStollX || "0",
+                  y: (settings as any).promoStollY || "0",
+                  rotate: (settings as any).promoStollRotate || "0",
+                  bg: (settings as any).promoStollBg || "#FFFFFF",
+                  text: (settings as any).promoStollBtnText || "İKİNCİ EL MAKİNA LİSTESİ",
+                  alt: "STOLL Makinalar?",
+                },
+              ].map((c) => (
+                <div key={c.key} className={"machine-promo-card" + (c.key === 'shima' ? " promo-yedek-shima-shift" : "") + (c.key === 'stoll' ? " promo-yedek-stoll-shift" : "")} style={{ background: c.bg }}>
+                  <div className="machine-promo-media" style={{ background: c.bg }}>
+                    <img
+                      src={c.img}
+                      alt={c.alt}
+                      className="machine-promo-img"
+                      loading="lazy"
+                      style={{ transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
+                    />
+                  </div>
+                  <Link
+                    href={c.href}
+                    className="machine-promo-btn"
+                    style={{ background: (settings as any).promoBtnBg || "#0b2659", color: (settings as any).promoBtnColor || "#FFFFFF", fontSize: `${(settings as any).promoBtnFontSize || "16"}px` }}
+                  >
+                    {c.text}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {((settings as any).homeBannerImage !== '') && (
+        <section className="section home-banner-section" aria-label="Tanıtım" style={{ padding: '24px 0', marginTop: '0.9cm', background: ((settings as any).homeBannerBg || '#FFFFFF') }}>
+          <div className="container" style={{ display: 'flex', justifyContent: 'center' }}>
+            <img
+              className="home-banner-img"
+              src={String((settings as any).homeBannerImage || '/uploads/home-banner-2df4f1.jpeg')}
+              alt="Nezih Makina tanıtım"
+              loading="lazy"
+              style={{ width: 'calc(100% + 46px)', minWidth: 'calc(100% + 46px)', maxWidth: '1261px', height: '659px', objectFit: 'cover', objectPosition: 'center', borderRadius: '12px', display: 'block', flexShrink: 0, transform: 'translateX(-11px)' }}
+            />
+          </div>
+          <style>{`
+            @media (max-width: 700px) {
+              .home-banner-section { padding: 16px 0 !important; margin-top: 0.4cm !important; }
+              .home-banner-section .container { padding-left: 12px; padding-right: 12px; }
+              .home-banner-img {
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                min-height: 0 !important;
+                transform: none !important;
+                border-radius: 10px !important;
+                object-fit: contain !important;
+              }
+            }
+          `}</style>
+        
+        </section>
+        )}
+
+        <section className="section sponsor-section cargo-section" style={{ marginTop: '0.5cm' }} aria-label={lang==='tr' ? 'Kargo ve Para Transferi' : lang==='en' ? 'Cargo and Money Transfer' : lang==='ar' ? 'الشحن وتحويل الأموال' : 'Envio e Transferência'}>
           <div className="container">
 
             <style>{`
@@ -241,7 +264,7 @@ export default async function HomePage() {
               @media(max-width:700px){.transfer-box{margin-left:0 !important;width:calc(50% - 6px) !important;max-width:100% !important;height:110px !important;align-items:center !important;padding:6px !important;}.transfer-box--left img{transform:none !important;max-width:none !important;max-height:none !important;width:100% !important;height:100% !important;object-fit:cover !important;object-position:center !important;} .transfer-box--right img{transform:none !important;max-width:100% !important;max-height:100% !important;width:100% !important;height:100% !important;object-fit:contain !important;object-position:center !important;} .transfer-boxes-row{gap:12px !important;margin-top:-60px !important;flex-wrap:nowrap !important;}}
               @media(max-width:420px){.transfer-box{width:calc(50% - 5px) !important;height:100px !important;padding:5px !important;}.transfer-box--left img{transform:none !important;max-width:none !important;max-height:none !important;width:100% !important;height:100% !important;object-fit:cover !important;object-position:center !important;} .transfer-box--right img{transform:none !important;max-width:100% !important;max-height:100% !important;width:100% !important;height:100% !important;object-fit:contain !important;object-position:center !important;} .transfer-boxes-row{gap:10px !important;margin-top:-60px !important;}}
             `}</style>
-            <div className="transfer-boxes-row transfer-mobile-fix" style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '24px', marginTop: '-2.8cm' }}>
+            <div className="transfer-boxes-row transfer-mobile-fix" style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '24px', marginTop: '-0.5cm' }}>
               {(() => {
                 const b1 = {
                   bg: ((settings as any).transferBox1Bg || '#FFFFFF'),
@@ -305,6 +328,40 @@ export default async function HomePage() {
             `}</style>
           </div>
         </section>
+
+        <section className="section seo-services-section" aria-label="Nezih Makina Hizmetleri" style={{ padding: '40px 0 8px' }}>
+          <div className="container">
+            <div className="section-head" style={{ textAlign: 'center', marginBottom: 24, alignItems: 'center', display: 'flex', flexDirection: 'column' }}>
+              <p className="eyebrow" style={{ justifyContent: 'center', width: '100%', textAlign: 'center' }}>Nezih Makina</p>
+              <h2 className="section-title" style={{ textAlign: 'center', width: '100%' }}>Yedek Parça, Makina ve Teknik Hizmet</h2>
+              <p className="section-lead" style={{ textAlign: 'center', marginLeft: 'auto', marginRight: 'auto', maxWidth: 760, width: '100%' }}>
+                Shima Seiki ve Stoll triko makineleri için yedek parça tedariği, makina satışı ve döş yıkama-bakım hizmeti sunuyoruz.
+              </p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+              <Link href="/shima" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <div className="howto-top"><Wrench size={22} aria-hidden="true" /></div>
+                <p className="howto-card-title">Shima Seiki Yedek Parça</p>
+                <p className="howto-card-text">Shima Seiki triko makineleri için uyumlu yedek parçaları inceleyin.</p>
+              </Link>
+              <Link href="/stoll" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <div className="howto-top"><Wrench size={22} aria-hidden="true" /></div>
+                <p className="howto-card-title">Stoll Yedek Parça</p>
+                <p className="howto-card-text">Stoll triko makineleri için yedek parça ve makina çözümleri.</p>
+              </Link>
+              <Link href="/makina-yikama-bakim" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <div className="howto-top"><Wrench size={22} aria-hidden="true" /></div>
+                <p className="howto-card-title">Kafa Bakımı ve Döş Yıkama</p>
+                <p className="howto-card-text">Shima Seiki ve Stoll triko makineleri için kafa bakımı ve döş yıkama hizmeti.</p>
+              </Link>
+              <Link href="/urunler" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <div className="howto-top"><ShoppingCart size={22} aria-hidden="true" /></div>
+                <p className="howto-card-title">Tüm Yedek Parçalar</p>
+                <p className="howto-card-text">Tüm ürün ve yedek parça kataloğumuzu keşfedin, hızlı teklif alın.</p>
+              </Link>
+            </div>
+          </div>
+        </section>
         <section className="section howto-section" aria-label={t(loc,'home.bannerTitle')}>
           <div className="container">
             <div className="howto-head" style={{ textAlign: 'center' }}>
@@ -331,8 +388,8 @@ export default async function HomePage() {
             <style>{`
               .howto-section{padding:40px 0 48px;}
               .howto-head{margin-bottom:22px;}
-              .howto-title{margin:6px 0 8px;font-size:clamp(24px,3vw,34px);line-height:1.2;color:#0f172a;font-weight:800;}
-              .howto-lead{margin:0;color:#475569;font-size:15px;line-height:1.6;max-width:680px;}
+              .howto-title{margin:6px 0 10px;font-size:clamp(30px,4vw,44px);line-height:1.15;color:#0f172a;font-weight:800;letter-spacing:-0.01em;}
+              .howto-lead{margin:0;color:#475569;font-size:17px;line-height:1.7;max-width:720px;}
               .howto-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
               .howto-card{background:#fff;border:1px solid #D7DFE8;border-radius:14px;padding:20px 18px;box-shadow:0 1px 2px rgba(15,23,42,0.04);}
               .howto-top{width:44px;height:44px;border-radius:10px;background:#EEF5FF;color:#0B4F8A;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}

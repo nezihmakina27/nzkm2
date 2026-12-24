@@ -1,0 +1,16 @@
+﻿GERİ DÖN KRAL - BACKUP (brand-note-box) - 2026-12-23
+Dosya: src/app/page.tsx (homepage)
+
+        <div className="container" style={{ marginTop: 16 }}>
+          <div className="brand-note-box" role="note" aria-label="Teknik Destek" style={(settings as any).brandNoteBoxBg ? { background: (settings as any).brandNoteBoxBg, borderColor: (settings as any).brandNoteBoxBg } : undefined}>
+            <Link href="/urunler?grup=shima-makinalari" className="brand-note-btn" style={{ gap: 10, fontSize: 15, ...((((settings as any).brandNoteBtnBg || (settings as any).brandNoteBtnColor) ? { background: (settings as any).brandNoteBtnBg || undefined, color: (settings as any).brandNoteBtnColor || undefined, borderColor: (settings as any).brandNoteBtnBg || undefined } : {})) }}>
+              <img src="/uploads/1797422970972-shima.webp" alt="SHIMA" style={{ height: 28, width: "auto", maxWidth: 120, objectFit: "contain", display: "block" }} />
+              <span>Makineleri Gör</span>
+            </Link>
+            <p className="brand-note-text">
+              <span className="brand-note-line">TÜM SHIMA SEIKI VE STOLL DÜZ ÖRGÜ TRİKO MAKİNALARININ</span>
+              <span className="brand-note-line">İKİNCİ EL ALIM SATIMI VE YEDEK PARÇALARI STOKLARIMIZDA MEVCUTTUR...</span>
+            </p>
+            <Link href="/urunler?grup=stoll-makinalari" className="brand-note-btn" style={((settings as any).brandNoteBtnBg || (settings as any).brandNoteBtnColor) ? { background: (settings as any).brandNoteBtnBg || undefined, color: (settings as any).brandNoteBtnColor || undefined, borderColor: (settings as any).brandNoteBtnBg || undefined } : undefined}>STOLL Makineleri Gör</Link>
+          </div>
+        </div>

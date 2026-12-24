@@ -12,6 +12,8 @@ export function ProductPrice({
   eurRate,
   showPrice,
   discountPercent,
+  productCurrency,
+  productPriceOriginal,
 }: {
   priceTl: number;
   oldPriceTl: number;
@@ -19,22 +21,37 @@ export function ProductPrice({
   eurRate: number;
   showPrice: boolean;
   discountPercent: number;
+  productCurrency?: string | null;
+  productPriceOriginal?: number | null;
 }) {
-  const [cur, setCur] = useState<Currency>("TL");
+  const nativeCur = ((productCurrency || "TL").toUpperCase() as Currency);
+  const nativeOrig = Number(productPriceOriginal || 0);
+  const hasNative = (nativeCur === "USD" || nativeCur === "EUR") && nativeOrig > 0;
+
+  const [cur, setCur] = useState<Currency>(hasNative ? nativeCur : "TL");
 
   useEffect(() => {
+    if (hasNative) { setCur(nativeCur); return; }
     const saved = localStorage.getItem("nm_currency");
     if (saved === "TL" || saved === "USD" || saved === "EUR") setCur(saved);
-  }, []);
+  }, [hasNative, nativeCur]);
 
   const pick = (c: Currency) => {
     setCur(c);
     try { localStorage.setItem("nm_currency", c); } catch {}
   };
 
-  const available: Currency[] = ["TL", ...(usdRate > 0 ? ["USD" as Currency] : []), ...(eurRate > 0 ? ["EUR" as Currency] : [])];
+  const available: Currency[] = hasNative
+    ? [nativeCur, "TL"]
+    : ["TL", ...(usdRate > 0 ? ["USD" as Currency] : []), ...(eurRate > 0 ? ["EUR" as Currency] : [])];
 
   const fmt = (tl: number) => {
+    if (hasNative) {
+      const ratio = oldPriceTl > 0 ? tl / oldPriceTl : 1;
+      const nativeVal = nativeOrig * ratio;
+      if (cur === "TL") return formatPrice(tl);
+      return new Intl.NumberFormat("tr-TR", { style: "currency", currency: nativeCur, maximumFractionDigits: 2 }).format(nativeVal);
+    }
     if (cur === "USD" && usdRate > 0) return "$" + (tl / usdRate).toFixed(2);
     if (cur === "EUR" && eurRate > 0) return "€" + (tl / eurRate).toFixed(2);
     return formatPrice(tl);
