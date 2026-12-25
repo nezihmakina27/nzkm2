@@ -2,11 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GALAXIAN — ATARİ KLASİĞİ</title>
   <style>
     /* =====================================================================
-       1. TEMA DEĞİŞKENLERİ (KLASİK ATARI 1979 CRT vs MODERN NEON)
+       1. TEMA DEĞİŞKENLERİ (KLASİK 1979 CRT vs MODERN NEON)
        ===================================================================== */
     :root {
       --bg-color: #000000;
@@ -15,8 +15,9 @@
       --accent-gold: #facc15;
       --accent-red: #ef4444;
       --accent-blue: #38bdf8;
-      --hud-bg: rgba(0, 0, 0, 0.78);
-      --hud-border: rgba(250, 204, 21, 0.35);
+      --accent-green: #4ade80;
+      --hud-bg: rgba(5, 10, 24, 0.88);
+      --hud-border: rgba(250, 204, 21, 0.42);
       --btn-bg: rgba(255, 255, 255, 0.08);
       --btn-hover: rgba(250, 204, 21, 0.22);
       --glow-color: rgba(250, 204, 21, 0.45);
@@ -27,8 +28,9 @@
       --accent-gold: #22d3ee;
       --accent-red: #f43f5e;
       --accent-blue: #818cf8;
-      --hud-bg: rgba(15, 23, 42, 0.76);
-      --hud-border: rgba(34, 211, 238, 0.45);
+      --accent-green: #34d399;
+      --hud-bg: rgba(15, 23, 42, 0.84);
+      --hud-border: rgba(34, 211, 238, 0.5);
       --btn-bg: rgba(34, 211, 238, 0.12);
       --btn-hover: rgba(34, 211, 238, 0.28);
       --glow-color: rgba(34, 211, 238, 0.65);
@@ -37,6 +39,7 @@
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
@@ -45,6 +48,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-color);
       color: var(--text-main);
@@ -53,22 +57,24 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
+      touch-action: manipulation;
     }
 
     /* =====================================================================
-       2. ÜST HUD BAR (SKOR, EN YÜKSEK, DALGA, CAN VE KONTROLLER)
+       2. ÜST HUD BAR (SKOR, EN YÜKSEK, DALGA, KADEME + İLERLEME, CAN x10)
        ===================================================================== */
     .hud-wrapper {
       width: 100%;
       max-width: 780px;
-      padding: 8px 12px 4px;
+      padding: max(6px, env(safe-area-inset-top, 0px)) 10px 4px;
       z-index: 20;
+      flex-shrink: 0;
     }
 
     .hud-bar {
       background: var(--hud-bg);
       border: 1.5px solid var(--hud-border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 7px 12px;
       display: flex;
       flex-wrap: wrap;
@@ -76,12 +82,13 @@
       justify-content: space-between;
       gap: 8px;
       box-shadow: 0 0 18px var(--glow-color);
+      backdrop-filter: blur(6px);
     }
 
     .hud-stats {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -93,16 +100,17 @@
 
     .stat-label {
       font-size: 9px;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.2px;
       color: var(--text-muted);
       font-weight: 700;
     }
 
     .stat-val {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
       color: var(--text-main);
+      font-variant-numeric: tabular-nums;
     }
 
     .stat-val.gold {
@@ -110,11 +118,49 @@
       text-shadow: 0 0 8px var(--glow-color);
     }
 
+    .stat-val.tier {
+      color: var(--accent-blue);
+      font-size: 13px;
+      letter-spacing: 0.6px;
+    }
+
+    .tier-track {
+      width: 78px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tier-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold));
+      transition: width 0.25s ease;
+    }
+
     .lives-wrap {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-height: 18px;
+    }
+
+    .lives-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.12);
+      color: var(--accent-gold);
+      font-size: 12px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
     }
 
     .hud-buttons {
@@ -128,12 +174,12 @@
       background: var(--btn-bg);
       color: var(--text-main);
       border: 1px solid var(--hud-border);
-      border-radius: 6px;
-      padding: 5px 9px;
+      border-radius: 7px;
+      padding: 6px 9px;
       font-family: inherit;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
@@ -156,7 +202,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px 10px;
+      padding: 4px 8px;
       min-height: 0;
       position: relative;
     }
@@ -164,7 +210,7 @@
     .screen-frame {
       position: relative;
       border: 2px solid var(--hud-border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background: #000000;
       box-shadow: 0 0 28px rgba(0, 0, 0, 0.9), 0 0 20px var(--glow-color);
@@ -177,7 +223,7 @@
       touch-action: none;
     }
 
-    /* CRT Scanlines (Sadece Klasik Temada belirgin) */
+    /* CRT Scanlines */
     .scanlines {
       position: absolute;
       inset: 0;
@@ -189,12 +235,12 @@
         transparent 1px,
         transparent 3px
       );
-      opacity: 0.72;
+      opacity: 0.65;
       z-index: 5;
     }
 
     body.theme-neon .scanlines {
-      opacity: 0.18;
+      opacity: 0.16;
     }
 
     /* Overlay Panelleri */
@@ -202,11 +248,12 @@
       position: absolute;
       inset: 0;
       z-index: 30;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
+      backdrop-filter: blur(3px);
     }
 
     .overlay.hidden {
@@ -215,11 +262,11 @@
 
     .panel {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       border: 2px solid var(--accent-gold);
-      border-radius: 12px;
-      background: rgba(4, 8, 22, 0.94);
-      padding: 22px 18px;
+      border-radius: 14px;
+      background: rgba(4, 8, 22, 0.95);
+      padding: 20px 16px;
       text-align: center;
       box-shadow: 0 0 28px var(--glow-color);
     }
@@ -235,20 +282,20 @@
 
     .game-subtitle {
       font-size: 11px;
-      letter-spacing: 3px;
+      letter-spacing: 2.5px;
       color: var(--accent-red);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-weight: 700;
     }
 
     .score-table {
       border: 1px solid var(--hud-border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 16px;
-      font-size: 12px;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 14px;
+      font-size: 11.5px;
       text-align: left;
-      line-height: 1.8;
+      line-height: 1.75;
     }
 
     .score-row {
@@ -261,9 +308,9 @@
 
     .btn-start {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       border: 2px solid var(--accent-gold);
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--accent-gold);
       color: #000000;
       font-family: inherit;
@@ -280,74 +327,114 @@
       color: var(--accent-gold);
     }
 
+    .btn-start:active {
+      transform: scale(0.97);
+    }
+
     .hint-text {
-      margin-top: 12px;
-      font-size: 11px;
+      margin-top: 10px;
+      font-size: 10.5px;
       color: var(--text-muted);
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
     /* =====================================================================
-       4. MOBİL DOKUNMATİK KONTROLLER (SOL, SAĞ, ATEŞ)
+       4. MOBİL DOKUNMATİK KONTROLLER (BÜYÜK, ERGONOMİK & SAFE-AREA)
        ===================================================================== */
     .touch-controls {
       width: 100%;
-      max-width: 480px;
-      padding: 6px 14px 12px;
-      display: none;
+      max-width: 680px;
+      padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       z-index: 20;
+      flex-shrink: 0;
     }
 
-    @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+    @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
       .touch-controls {
-        display: flex;
+        max-width: 520px;
+        opacity: 0.92;
       }
     }
 
     .touch-group {
       display: flex;
       gap: 10px;
+      flex: 1;
     }
 
     .touch-btn {
-      min-width: 68px;
-      height: 50px;
-      border-radius: 10px;
-      border: 1.5px solid var(--hud-border);
-      background: var(--hud-bg);
+      flex: 1;
+      min-width: 78px;
+      height: 76px;
+      border-radius: 16px;
+      border: 2px solid var(--hud-border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, var(--hud-bg) 100%);
       color: var(--text-main);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 10px var(--glow-color);
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 12px var(--glow-color);
+      transition: transform 0.07s ease, background 0.08s ease;
+      cursor: pointer;
+      touch-action: none;
     }
 
     .touch-btn.fire {
-      min-width: 96px;
+      flex: 0 0 138px;
+      min-width: 128px;
+      height: 80px;
       border-color: var(--accent-red);
-      color: var(--accent-red);
+      color: #fee2e2;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.42) 0%, rgba(127, 29, 29, 0.85) 100%);
+      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.42);
+      font-size: 18px;
     }
 
     .touch-btn.pressed {
+      transform: scale(0.94);
       background: var(--accent-gold);
       color: #000000;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 20px var(--glow-color);
+    }
+
+    @media (max-width: 520px) {
+      .hud-bar {
+        padding: 6px 9px;
+        gap: 6px;
+      }
+      .hud-stats {
+        gap: 9px;
+      }
+      .stat-val {
+        font-size: 14px;
+      }
+      .tier-track {
+        width: 64px;
+      }
+      .arcade-btn {
+        padding: 6px 8px;
+        font-size: 9.5px;
+      }
+      .touch-btn {
+        height: 82px;
+        font-size: 16px;
+      }
+      .touch-btn.fire {
+        flex: 0 0 128px;
+        height: 86px;
+      }
     }
   </style>
-
-<style id="nm-mobile-fit">
-  html,body{max-width:100%;overflow-x:hidden;}
-  canvas{max-width:100% !important;height:auto !important;display:block;}
-  @media (max-width:700px){
-    body{padding-left:6px !important;padding-right:6px !important;box-sizing:border-box;}
-  }
-</style>
 </head>
 <body>
 
@@ -368,6 +455,13 @@
           <span id="hudWave" class="stat-val">1</span>
         </div>
         <div class="stat-block">
+          <span class="stat-label">SİLAH</span>
+          <span id="hudTier" class="stat-val tier">KADEME 1</span>
+          <div class="tier-track" title="Sonraki silah kademesine ilerleme">
+            <div id="tierFill" class="tier-fill"></div>
+          </div>
+        </div>
+        <div class="stat-block">
           <span class="stat-label">CAN</span>
           <div id="hudLives" class="lives-wrap"></div>
         </div>
@@ -377,13 +471,13 @@
         <button id="btnTheme" class="arcade-btn" type="button">TEMA: KLASİK</button>
         <button id="btnMute" class="arcade-btn" type="button">SES: AÇIK</button>
         <button id="btnPause" class="arcade-btn" type="button">DURAKLAT (P)</button>
-        <button id="btnRestart" class="arcade-btn" type="button">YENİDEN BAŞLAT</button>
+        <button id="btnRestart" class="arcade-btn" type="button">YENİDEN</button>
       </div>
     </div>
   </header>
 
   <!-- Oyun Sahnesi -->
-  <main class="stage">
+  <main class="stage" id="stage">
     <div class="screen-frame" id="screenFrame">
       <canvas id="gameCanvas"></canvas>
       <div class="scanlines"></div>
@@ -392,7 +486,7 @@
       <div id="startOverlay" class="overlay">
         <div class="panel">
           <div class="game-title">GALAXIAN</div>
-          <div class="game-subtitle">ATARİ KLASİĞİ (1979)</div>
+          <div class="game-subtitle">ATARİ KLASİĞİ • 10 CAN &amp; 3 KADEME</div>
 
           <div class="score-table">
             <div class="score-row">
@@ -411,13 +505,17 @@
               <span style="color:#38bdf8;">◆ MAVİ DRONE</span>
               <span>30 / 60 PUAN</span>
             </div>
+            <div class="score-row" style="margin-top:4px;border-top:1px dashed rgba(255,255,255,0.2);padding-top:4px;">
+              <span style="color:#4ade80;">⚡ KADEME 1 → 2 → 3</span>
+              <span>Tekli / Çift / Üçlü</span>
+            </div>
           </div>
 
           <button id="btnStart" class="btn-start" type="button">BAŞLA</button>
 
           <div class="hint-text">
-            Hareket: <strong>← → / A D</strong> • Ateş: <strong>SPACE / ↑ / W</strong><br/>
-            Duraklat: <strong>P</strong> • Yeniden Başlat: <strong>R</strong>
+            Basılı tutarak <strong>sürekli ateş et</strong>: <strong>SPACE / ↑ / W</strong><br />
+            Hareket: <strong>← → / A D</strong> • Duraklat: <strong>P</strong> • Yeniden: <strong>R</strong>
           </div>
         </div>
       </div>
@@ -440,6 +538,7 @@
           <div class="score-table" style="text-align: center;">
             <div>SKOR: <strong id="goScore" style="color:#fff;">0</strong></div>
             <div>DALGA: <strong id="goWave" style="color:#38bdf8;">1</strong></div>
+            <div>SİLAH: <strong id="goTier" style="color:#4ade80;">KADEME 1</strong></div>
             <div>EN YÜKSEK: <strong id="goHigh" style="color:#facc15;">0</strong></div>
           </div>
 
@@ -449,13 +548,13 @@
     </div>
   </main>
 
-  <!-- Mobil Dokunmatik Kontroller -->
+  <!-- Büyük & Ergonomik Mobil Dokunmatik Kontroller -->
   <div class="touch-controls">
     <div class="touch-group">
-      <button id="tLeft" class="touch-btn" type="button">SOL</button>
-      <button id="tRight" class="touch-btn" type="button">SAĞ</button>
+      <button id="tLeft" class="touch-btn" type="button" aria-label="Sola git">◀ SOL</button>
+      <button id="tRight" class="touch-btn" type="button" aria-label="Sağa git">SAĞ ▶</button>
     </div>
-    <button id="tFire" class="touch-btn fire" type="button">ATEŞ</button>
+    <button id="tFire" class="touch-btn fire" type="button" aria-label="Sürekli ateş">🔥 ATEŞ</button>
   </div>
 
   <script>
@@ -463,18 +562,21 @@
       'use strict';
 
       // =====================================================================
-      // 1. TEMEL AYARLAR, SANAL ÇÖZÜNÜRLÜK (ORİJİNAL ARCADE ORANI)
+      // 1. SANAL ÇÖZÜNÜRLÜK VE DUYARLI (RESPONSIVE) CANVAS
       // =====================================================================
-      const VW = 480; // Sanal genişlik
-      const VH = 600; // Sanal yükseklik
+      const VW = 480;
+      const VH = 600;
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const screenFrame = document.getElementById('screenFrame');
+      const stage = document.getElementById('stage');
 
       const hudScore = document.getElementById('hudScore');
       const hudHigh = document.getElementById('hudHigh');
       const hudWave = document.getElementById('hudWave');
+      const hudTier = document.getElementById('hudTier');
+      const tierFill = document.getElementById('tierFill');
       const hudLives = document.getElementById('hudLives');
 
       const startOverlay = document.getElementById('startOverlay');
@@ -487,9 +589,8 @@
       const btnRestart = document.getElementById('btnRestart');
 
       function resizeCanvas() {
-        const stage = document.querySelector('.stage');
-        const availW = Math.max(260, stage.clientWidth - 20);
-        const availH = Math.max(320, stage.clientHeight - 10);
+        const availW = Math.max(240, stage.clientWidth - 16);
+        const availH = Math.max(280, stage.clientHeight - 8);
         const scale = Math.min(availW / VW, availH / VH);
 
         const cssW = Math.floor(VW * scale);
@@ -507,7 +608,7 @@
       window.addEventListener('resize', resizeCanvas);
 
       // =====================================================================
-      // 2. SENTETİK WEB AUDIO API SES MOTORU (ORİJİNAL GALAXIAN TONLARI)
+      // 2. SENTETİK WEB AUDIO API SES MOTORU
       // =====================================================================
       class GalaxianAudio {
         constructor() {
@@ -528,14 +629,12 @@
               this._setupNoise();
               this._setupBackgroundHum();
             }
-            if (this.ctx.state === 'suspended') {
-              this.ctx.resume();
-            }
+            if (this.ctx.state === 'suspended') this.ctx.resume();
           } catch (e) {}
         }
 
         _setupNoise() {
-          const len = this.ctx.sampleRate * 1.5;
+          const len = this.ctx.sampleRate * 1.2;
           const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
           const data = buf.getChannelData(0);
           for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -543,21 +642,20 @@
         }
 
         _setupBackgroundHum() {
-          // Klasik Galaxian nabızlı arka plan uğultusu
           this.humOsc = this.ctx.createOscillator();
           this.humOsc.type = 'sawtooth';
           this.humOsc.frequency.value = 92;
 
           const filter = this.ctx.createBiquadFilter();
           filter.type = 'lowpass';
-          filter.frequency.value = 260;
+          filter.frequency.value = 250;
 
           this.humLfo = this.ctx.createOscillator();
           this.humLfo.type = 'sine';
           this.humLfo.frequency.value = 2.8;
 
           const lfoGain = this.ctx.createGain();
-          lfoGain.gain.value = 28;
+          lfoGain.gain.value = 26;
 
           this.humGain = this.ctx.createGain();
           this.humGain.gain.value = 0;
@@ -574,24 +672,42 @@
 
         setHum(active) {
           if (!this.ctx || !this.humGain) return;
-          const target = (!this.muted && active) ? 0.045 : 0;
+          const target = (!this.muted && active) ? 0.04 : 0;
           this.humGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
         }
 
-        playLaser() {
+        playLaser(tier = 1) {
           if (this.muted || !this.ctx) return;
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(1280, now);
-          osc.frequency.exponentialRampToValueAtTime(240, now + 0.14);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.type = tier === 3 ? 'sawtooth' : 'square';
+          const startFreq = tier === 3 ? 1480 : tier === 2 ? 1360 : 1240;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.11);
+          gain.gain.setValueAtTime(0.065, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.16);
+          osc.stop(now + 0.13);
+        }
+
+        playTierUp() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.09, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.16);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.17);
+          });
         }
 
         playDive() {
@@ -601,19 +717,19 @@
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(760, now);
-          osc.frequency.exponentialRampToValueAtTime(190, now + 0.42);
-          gain.gain.setValueAtTime(0.075, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.4);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.45);
+          osc.stop(now + 0.44);
         }
 
         playExplosion(big = false) {
           if (this.muted || !this.ctx || !this.noiseBuffer) return;
           const now = this.ctx.currentTime;
-          const dur = big ? 0.55 : 0.24;
+          const dur = big ? 0.52 : 0.22;
           const src = this.ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
 
@@ -623,7 +739,7 @@
           filter.frequency.exponentialRampToValueAtTime(80, now + dur);
 
           const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(big ? 0.24 : 0.15, now);
+          gain.gain.setValueAtTime(big ? 0.22 : 0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
           src.connect(filter);
@@ -643,42 +759,71 @@
       const audio = new GalaxianAudio();
 
       // =====================================================================
-      // 3. YILDIZ ALANI (ÇOK KATMANLI PARALAKS & TWINKLE)
+      // 3. YILDIZ ALANI (ÇOK KATMANLI PARALAKS)
       // =====================================================================
       const stars = [];
       const STAR_COLORS = ['#ffffff', '#38bdf8', '#facc15', '#f43f5e', '#c084fc'];
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 100; i++) {
         stars.push({
           x: Math.random() * VW,
           y: Math.random() * VH,
-          speed: 18 + Math.random() * 68,
-          size: Math.random() < 0.7 ? 1.5 : 2.4,
+          speed: 20 + Math.random() * 72,
+          size: Math.random() < 0.72 ? 1.5 : 2.4,
           color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
           phase: Math.random() * Math.PI * 2
         });
       }
 
       // =====================================================================
-      // 4. OYUN DURUMU
+      // 4. OYUN DURUMU VE 3 KADEMELİ SİLAH SİSTEMİ
       // =====================================================================
       let isNeon = false;
       let mode = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
       let score = 0;
       let highScore = 0;
       let wave = 1;
-      let lives = 3;
+      let lives = 10;
+      let lastTier = 1;
 
       const player = {
         x: VW / 2,
         y: VH - 54,
-        speed: 260,
-        respawnTimer: 0
+        speed: 290,
+        respawnTimer: 0,
+        fireCooldown: 0,
+        muzzleFlash: 0
       };
 
-      // Klasik Galaxian: Ekranda aynı anda TEK oyuncu mermisi
-      let playerShot = null; // { x, y, speed }
-      let enemyShots = [];   // [{ x, y, vx, vy }]
+      // Dalga bazlı silah kademesi:
+      // Kademe 1 (Dalga 1-2): Tekli hızlı lazer
+      // Kademe 2 (Dalga 3-4): Çift paralel lazer, daha hızlı
+      // Kademe 3 (Dalga 5+):  Üçlü yelpaze lazer, en yüksek hız + namlu parlaması
+      function getFireTier(currentWave) {
+        if (currentWave >= 5) {
+          return { tier: 3, label: 'KADEME 3', cooldown: 0.14, maxActive: 18, offsets: [-11, 0, 11], angles: [-65, 0, 65] };
+        }
+        if (currentWave >= 3) {
+          return { tier: 2, label: 'KADEME 2', cooldown: 0.20, maxActive: 12, offsets: [-8, 8], angles: [0, 0] };
+        }
+        return { tier: 1, label: 'KADEME 1', cooldown: 0.26, maxActive: 6, offsets: [0], angles: [0] };
+      }
+
+      // Bir sonraki kademeye geçiş progress yüzdesi
+      function getTierProgressPct(currentWave, remainingAliens, totalAliens) {
+        const waveRatio = totalAliens > 0 ? Math.max(0, Math.min(1, 1 - remainingAliens / totalAliens)) : 0;
+        if (currentWave >= 5) return 100;
+        if (currentWave >= 3) {
+          // Dalga 3 (0-50%) -> Dalga 4 (50-100%)
+          return Math.round(((currentWave - 3) + waveRatio) / 2 * 100);
+        }
+        // Dalga 1 (0-50%) -> Dalga 2 (50-100%)
+        return Math.round(((currentWave - 1) + waveRatio) / 2 * 100);
+      }
+
+      let playerShots = [];
+      let enemyShots = [];
       let aliens = [];
+      let waveTotalAliens = 1;
       let particles = [];
       let popups = [];
 
@@ -693,11 +838,6 @@
         highScore = parseInt(localStorage.getItem('galaxian_atari_high') || '0', 10) || 0;
       } catch (e) {}
 
-      // Formasyon oluştur (Orijinal 1979 düzenine sadık)
-      // Satır 0: 2 Flagship (Sarı)
-      // Satır 1: 6 Kırmızı
-      // Satır 2: 8 Mor
-      // Satır 3-5: 10 Mavi Drone
       function spawnWave() {
         aliens = [];
         formationOffsetX = 0;
@@ -708,14 +848,14 @@
           for (let i = 0; i < count; i++) {
             aliens.push({
               id: `${row}-${i}`,
-              type, // 'flagship' | 'red' | 'purple' | 'blue'
+              type,
               row,
               col: i,
               homeX: startX + i * spacingX,
               homeY: baseY,
               x: startX + i * spacingX,
               y: baseY,
-              state: 'formation', // 'formation' | 'diving' | 'returning'
+              state: 'formation',
               diveT: 0,
               diveDuration: 2.3,
               p0: null, p1: null, p2: null, p3: null,
@@ -732,23 +872,41 @@
         addRow(4, 10, 'blue',    216, 34);
         addRow(5, 10, 'blue',    250, 34);
 
-        diveTimer = Math.max(1.1, 2.2 - (wave - 1) * 0.16);
+        waveTotalAliens = aliens.length;
+        diveTimer = Math.max(1.0, 2.2 - (wave - 1) * 0.15);
+
+        const cfg = getFireTier(wave);
+        if (cfg.tier > lastTier) {
+          lastTier = cfg.tier;
+          audio.playTierUp();
+          popups.push({
+            text: `★ ${cfg.label} AKTİF!`,
+            x: VW / 2,
+            y: VH / 2,
+            life: 1.6,
+            color: '#4ade80'
+          });
+        }
       }
 
       function updateHUD() {
+        const cfg = getFireTier(wave);
         hudScore.textContent = score.toLocaleString('tr-TR');
         hudHigh.textContent = highScore.toLocaleString('tr-TR');
         hudWave.textContent = wave;
+        hudTier.textContent = cfg.label;
+        tierFill.style.width = `${getTierProgressPct(wave, aliens.length, waveTotalAliens)}%`;
 
-        // Kalan Galaxip can ikonları
-        let icons = '';
-        for (let i = 0; i < Math.max(0, lives); i++) {
-          icons += `<svg width="14" height="16" viewBox="0 0 14 16">
-            <polygon points="7,0 13,14 9,12 7,15 5,12 1,14" fill="var(--accent-gold)"/>
-            <rect x="6" y="4" width="2" height="5" fill="#ef4444"/>
-          </svg>`;
-        }
-        hudLives.innerHTML = icons;
+        const safeLives = Math.max(0, lives);
+        hudLives.innerHTML = `
+          <span class="lives-badge">
+            <svg width="13" height="14" viewBox="0 0 14 16" aria-hidden="true">
+              <polygon points="7,0 13,14 9,12 7,15 5,12 1,14" fill="currentColor"/>
+              <rect x="6" y="4" width="2" height="5" fill="#ef4444"/>
+            </svg>
+            x${safeLives}
+          </span>
+        `;
       }
 
       function addScore(pts, x, y, color = '#facc15') {
@@ -779,7 +937,7 @@
       }
 
       // =====================================================================
-      // 5. KONTROLLER (KLAVYE & MOBİL)
+      // 5. KONTROLLER (KLAVYE + BÜYÜK MOBİL DOKUNMATİK BUTONLAR)
       // =====================================================================
       const keys = { left: false, right: false, fire: false };
 
@@ -790,10 +948,7 @@
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-          if (mode === 'playing') {
-            audio.init();
-            firePlayerShot();
-          }
+          if (mode === 'playing') audio.init();
           keys.fire = true;
         }
         if (e.code === 'KeyP') togglePause();
@@ -806,32 +961,31 @@
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.fire = false;
       });
 
-      function bindTouch(id, keyName, onPress) {
+      function bindTouch(id, keyName) {
         const el = document.getElementById(id);
         const start = (e) => {
           e.preventDefault();
           audio.init();
           el.classList.add('pressed');
-          if (keyName) keys[keyName] = true;
-          if (onPress) onPress();
+          if (navigator.vibrate) {
+            try { navigator.vibrate(keyName === 'fire' ? 12 : 6); } catch (err) {}
+          }
+          keys[keyName] = true;
         };
         const end = (e) => {
           e.preventDefault();
           el.classList.remove('pressed');
-          if (keyName) keys[keyName] = false;
+          keys[keyName] = false;
         };
-        el.addEventListener('touchstart', start, { passive: false });
-        el.addEventListener('touchend', end, { passive: false });
-        el.addEventListener('touchcancel', end, { passive: false });
-        el.addEventListener('mousedown', start);
-        el.addEventListener('mouseup', end);
-        el.addEventListener('mouseleave', end);
+        el.addEventListener('pointerdown', start);
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        el.addEventListener('pointerleave', end);
       }
       bindTouch('tLeft', 'left');
       bindTouch('tRight', 'right');
-      bindTouch('tFire', 'fire', () => { if (mode === 'playing') firePlayerShot(); });
+      bindTouch('tFire', 'fire');
 
-      // UI Butonları
       document.getElementById('btnStart').addEventListener('click', startGame);
       document.getElementById('btnRetry').addEventListener('click', startGame);
       document.getElementById('btnResume').addEventListener('click', togglePause);
@@ -852,10 +1006,13 @@
         audio.init();
         score = 0;
         wave = 1;
-        lives = 3;
+        lives = 10;
+        lastTier = 1;
         player.x = VW / 2;
         player.respawnTimer = 0;
-        playerShot = null;
+        player.fireCooldown = 0;
+        player.muzzleFlash = 0;
+        playerShots = [];
         enemyShots = [];
         particles = [];
         popups = [];
@@ -884,42 +1041,55 @@
       }
 
       function firePlayerShot() {
-        if (player.respawnTimer > 0 || playerShot !== null) return;
-        playerShot = { x: player.x, y: player.y - 16, speed: 520 };
-        audio.playLaser();
+        if (player.respawnTimer > 0 || player.fireCooldown > 0) return;
+        const cfg = getFireTier(wave);
+        if (playerShots.length >= cfg.maxActive) return;
+
+        cfg.offsets.forEach((offsetX, idx) => {
+          playerShots.push({
+            x: player.x + offsetX,
+            y: player.y - 16,
+            vx: cfg.angles[idx] || 0,
+            vy: -580,
+            tier: cfg.tier
+          });
+        });
+
+        player.fireCooldown = cfg.cooldown;
+        player.muzzleFlash = cfg.tier === 3 ? 0.08 : 0.05;
+        audio.playLaser(cfg.tier);
       }
 
       function killPlayer() {
         audio.playExplosion(true);
-        shakeTimer = 0.45;
-        spawnExplosion(player.x, player.y, '#facc15', 24);
-        spawnExplosion(player.x, player.y, '#ef4444', 18);
+        shakeTimer = 0.42;
+        spawnExplosion(player.x, player.y, '#facc15', 22);
+        spawnExplosion(player.x, player.y, '#ef4444', 16);
         lives--;
         updateHUD();
 
         if (lives <= 0) {
           mode = 'gameover';
           audio.setHum(false);
+          const cfg = getFireTier(wave);
           document.getElementById('goScore').textContent = score.toLocaleString('tr-TR');
           document.getElementById('goWave').textContent = wave;
+          document.getElementById('goTier').textContent = cfg.label;
           document.getElementById('goHigh').textContent = highScore.toLocaleString('tr-TR');
           gameOverOverlay.classList.remove('hidden');
         } else {
-          player.respawnTimer = 1.6;
+          player.respawnTimer = 1.4;
           player.x = VW / 2;
         }
       }
 
-      // Bezier Eğrisi Hesaplayıcı
       function bezierPoint(t, p0, p1, p2, p3) {
         const u = 1 - t;
         const tt = t * t;
         const uu = u * u;
-        const uuu = uu * u;
-        const ttt = tt * t;
         return {
-          x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
-          y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+          x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+          y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y
         };
       }
 
@@ -927,7 +1097,6 @@
         const ready = aliens.filter(a => a.state === 'formation');
         if (ready.length === 0) return;
 
-        // %35 şansla Flagship + Kırmızı muhafız filosu
         const flagships = ready.filter(a => a.type === 'flagship');
         if (flagships.length > 0 && Math.random() < 0.35) {
           const boss = flagships[Math.floor(Math.random() * flagships.length)];
@@ -944,7 +1113,7 @@
             a.diveDuration = Math.max(1.8, 2.5 - wave * 0.08);
             a.shotFired = false;
             a.withFlagship = squad.length > 1;
-            const offset = (idx === 0 ? 0 : (idx === 1 ? -28 : 28));
+            const offset = idx === 0 ? 0 : idx === 1 ? -28 : 28;
             a.p0 = { x: a.x, y: a.y };
             a.p1 = { x: a.x + side * 120 + offset, y: a.y + 40 };
             a.p2 = { x: player.x - side * 90 + offset, y: VH * 0.62 };
@@ -954,7 +1123,6 @@
           return;
         }
 
-        // Tekli veya ikili dalış
         const count = Math.min(ready.length, Math.random() < 0.45 ? 2 : 1);
         for (let i = 0; i < count; i++) {
           const pick = ready[Math.floor(Math.random() * ready.length)];
@@ -977,7 +1145,6 @@
       // 7. GÜNCELLEME (UPDATE)
       // =====================================================================
       function update(dt) {
-        // Arka plan yıldızları her zaman akar
         for (const s of stars) {
           s.y += s.speed * dt;
           s.phase += dt * 4;
@@ -991,24 +1158,26 @@
 
         if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
-        // Kanat çırpma animasyonu
         wingAnimTimer += dt;
         if (wingAnimTimer >= 0.28) {
           wingAnimTimer = 0;
           wingFrame = 1 - wingFrame;
         }
 
-        // Oyuncu hareketi
         if (player.respawnTimer > 0) {
           player.respawnTimer = Math.max(0, player.respawnTimer - dt);
         } else {
           if (keys.left) player.x -= player.speed * dt;
           if (keys.right) player.x += player.speed * dt;
           player.x = Math.max(24, Math.min(VW - 24, player.x));
-          if (keys.fire && playerShot === null) firePlayerShot();
         }
 
-        // Formasyon sağa-sola salınım
+        if (player.fireCooldown > 0) player.fireCooldown = Math.max(0, player.fireCooldown - dt);
+        if (player.muzzleFlash > 0) player.muzzleFlash = Math.max(0, player.muzzleFlash - dt);
+
+        // Basılı tutulduğu sürece kesintisiz otomatik ateş
+        if (keys.fire) firePlayerShot();
+
         const swaySpeed = 42 + wave * 4;
         formationOffsetX += formationDir * swaySpeed * dt;
         if (Math.abs(formationOffsetX) > 48) {
@@ -1016,22 +1185,23 @@
           formationOffsetX = Math.sign(formationOffsetX) * 48;
         }
 
-        // Dalış zamanlayıcı
         diveTimer -= dt;
         if (diveTimer <= 0) {
           triggerDiveAttack();
           diveTimer = Math.max(0.95, 2.1 - (wave - 1) * 0.14);
         }
 
-        // Oyuncu mermisi
-        if (playerShot) {
-          playerShot.y -= playerShot.speed * dt;
-          if (playerShot.y < -10) {
-            playerShot = null;
+        // Oyuncu mermileri
+        for (let i = playerShots.length - 1; i >= 0; i--) {
+          const shot = playerShots[i];
+          shot.x += shot.vx * dt;
+          shot.y += shot.vy * dt;
+          if (shot.y < -16 || shot.x < -12 || shot.x > VW + 12) {
+            playerShots.splice(i, 1);
           }
         }
 
-        // Uzaylıları güncelle & çarpışma
+        // Uzaylılar & çarpışma
         for (let i = aliens.length - 1; i >= 0; i--) {
           const a = aliens[i];
           if (a.state === 'formation') {
@@ -1043,14 +1213,13 @@
             a.x = pos.x;
             a.y = pos.y;
 
-            // Dalış sırasında ateş et
             if (!a.shotFired && a.diveT > 0.32 && a.y < VH - 140) {
               a.shotFired = true;
               const ang = Math.atan2(player.y - a.y, player.x - a.x);
-              const spd = 210 + wave * 18;
+              const spd = 210 + wave * 16;
               enemyShots.push({
                 x: a.x, y: a.y + 10,
-                vx: Math.cos(ang) * spd * 0.45,
+                vx: Math.cos(ang) * spd * 0.42,
                 vy: Math.max(180, Math.sin(ang) * spd)
               });
             }
@@ -1071,8 +1240,17 @@
             }
           }
 
-          // Oyuncu mermisi çarptı mı?
-          if (playerShot && Math.abs(playerShot.x - a.x) < 16 && Math.abs(playerShot.y - a.y) < 15) {
+          // Mermi çarpışması
+          let hitIdx = -1;
+          for (let s = playerShots.length - 1; s >= 0; s--) {
+            const shot = playerShots[s];
+            if (Math.abs(shot.x - a.x) < 16 && Math.abs(shot.y - a.y) < 15) {
+              hitIdx = s;
+              break;
+            }
+          }
+
+          if (hitIdx !== -1) {
             let pts = 30;
             let color = '#38bdf8';
             if (a.type === 'flagship') {
@@ -1087,15 +1265,14 @@
             } else {
               pts = a.state === 'diving' ? 60 : 30;
             }
+            aliens.splice(i, 1);
+            playerShots.splice(hitIdx, 1);
             addScore(pts, a.x, a.y, color);
             spawnExplosion(a.x, a.y, color, 16);
             audio.playExplosion(a.type === 'flagship');
-            aliens.splice(i, 1);
-            playerShot = null;
             continue;
           }
 
-          // Uzaylı oyuncuya çarptı mı?
           if (player.respawnTimer <= 0 && Math.abs(a.x - player.x) < 20 && Math.abs(a.y - player.y) < 18) {
             aliens.splice(i, 1);
             killPlayer();
@@ -1117,7 +1294,7 @@
           }
         }
 
-        // Parçacıklar & Uçan skorlar
+        // Parçacıklar & uçan skorlar
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -1132,7 +1309,6 @@
           if (pop.life <= 0) popups.splice(i, 1);
         }
 
-        // Dalga temizlendi -> sonraki dalga
         if (aliens.length === 0) {
           wave++;
           spawnWave();
@@ -1141,7 +1317,7 @@
       }
 
       // =====================================================================
-      // 8. PİKSEL-ART SPRITE ÇİZİMLERİ (1979 GALAXIAN)
+      // 8. ÇİZİM (RENDER)
       // =====================================================================
       function drawAlienSprite(a) {
         ctx.save();
@@ -1154,7 +1330,6 @@
           ctx.fillStyle = isNeon ? '#22d3ee' : '#facc15';
           ctx.shadowColor = ctx.fillStyle;
           ctx.shadowBlur = glow;
-          // Sarı gövde + mavi kanat uçları
           ctx.fillRect(-10, -6, 20, 8);
           ctx.fillRect(-6, -11, 12, 6);
           ctx.fillStyle = '#38bdf8';
@@ -1199,29 +1374,36 @@
 
       function drawGalaxip() {
         if (player.respawnTimer > 0 && Math.floor(player.respawnTimer * 10) % 2 === 0) return;
+        const cfg = getFireTier(wave);
 
         ctx.save();
         ctx.translate(player.x, player.y);
         ctx.shadowColor = isNeon ? '#22d3ee' : '#ffffff';
         ctx.shadowBlur = isNeon ? 12 : 5;
 
-        // Kanatlar
         ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(-14, 4, 28, 6);
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(-14, 0, 4, 10);
         ctx.fillRect(10, 0, 4, 10);
-        // Gövde
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(-5, -6, 10, 14);
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = cfg.tier === 3 ? '#22d3ee' : cfg.tier === 2 ? '#4ade80' : '#38bdf8';
         ctx.fillRect(-3, -2, 6, 6);
 
-        // Burunda hazır füze (ateş edilmemişse görünür)
-        if (playerShot === null) {
+        // Namlu parlaması (muzzle flash)
+        if (player.muzzleFlash > 0) {
+          ctx.fillStyle = cfg.tier === 3 ? '#22d3ee' : '#fef08a';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(0, -17, 5 + cfg.tier * 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (playerShots.length === 0) {
           ctx.fillStyle = '#facc15';
           ctx.fillRect(-1.5, -14, 3, 9);
         }
+
         ctx.restore();
       }
 
@@ -1234,7 +1416,6 @@
           ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 7);
         }
 
-        // Yıldız alanı
         for (const s of stars) {
           ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(s.phase));
           ctx.fillStyle = s.color;
@@ -1242,22 +1423,18 @@
         }
         ctx.globalAlpha = 1;
 
-        // Uzaylılar
         for (const a of aliens) drawAlienSprite(a);
 
-        // Galaxip (Oyuncu)
         drawGalaxip();
 
-        // Oyuncu lazer/füze
-        if (playerShot) {
-          ctx.fillStyle = '#facc15';
-          ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = 10;
-          ctx.fillRect(playerShot.x - 1.5, playerShot.y - 8, 3, 14);
-          ctx.shadowBlur = 0;
+        for (const shot of playerShots) {
+          ctx.fillStyle = shot.tier === 3 ? '#22d3ee' : shot.tier === 2 ? '#4ade80' : '#facc15';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = shot.tier === 3 ? 14 : 10;
+          ctx.fillRect(shot.x - 1.8, shot.y - 9, 3.6, 15);
         }
+        ctx.shadowBlur = 0;
 
-        // Düşman atışları
         ctx.fillStyle = '#fb7185';
         ctx.shadowColor = '#f43f5e';
         ctx.shadowBlur = 8;
@@ -1266,7 +1443,6 @@
         }
         ctx.shadowBlur = 0;
 
-        // Parçacıklar
         for (const p of particles) {
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = p.color;
@@ -1274,7 +1450,6 @@
         }
         ctx.globalAlpha = 1;
 
-        // Uçan Skorlar
         ctx.textAlign = 'center';
         ctx.font = '900 13px "Courier New", monospace';
         for (const pop of popups) {
@@ -1294,13 +1469,11 @@
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-
         update(dt);
         draw();
         requestAnimationFrame(loop);
       }
 
-      // İlk kurulum
       resizeCanvas();
       spawnWave();
       updateHUD();

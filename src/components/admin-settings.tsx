@@ -26,6 +26,46 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
+function parseMaintenanceTarget(raw?: string): number | null {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (m) {
+    const [, y, mo, d, h = "00", mi = "00", sec = "00"] = m;
+    const t = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(sec)).getTime();
+    return Number.isFinite(t) ? t : null;
+  }
+  const p = Date.parse(s);
+  return Number.isFinite(p) ? p : null;
+}
+
+function MaintenanceCountdownPreview({ until }: { until?: string }) {
+  const [now, setNow] = useState<number>(() => Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [until]);
+
+  const target = parseMaintenanceTarget(until);
+  if (target === null) {
+    return <p style={{ margin: "6px 0 0", fontSize: 12, color: "#64748b" }}>Hedef tarih seçilmedi (ekranda 00:00:00:00 görünür).</p>;
+  }
+  const diff = target - now;
+  if (diff <= 0) {
+    return <p style={{ margin: "6px 0 0", fontSize: 12, color: "#b45309", fontWeight: 600 }}>Seçilen tarih şu anki zamandan eski (ekranda 00:00:00:00 görünür).</p>;
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff / 3600000) % 24);
+  const m = Math.floor((diff / 60000) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+  return (
+    <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#0369a1", fontWeight: 700 }}>
+      Şu ana göre kalan süre: {d} gün {h} saat {m} dakika {s} saniye
+    </p>
+  );
+}
+
 const HOME_SECTION_DEFAULTS = [
   { id: "hero", label: "Ana giriş (Hero)", visible: true },
   { id: "brands", label: "Çalıştığımız markalar", visible: true },
@@ -1481,6 +1521,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                 <div className="field">
                   <label className="field-label">Bitiş / açılış zamanı (geri sayım hedefi)</label>
                   <input className="field-input" type="datetime-local" value={(form.maintenanceUntil || "").slice(0,16)} onChange={(e)=>{ const v = e.target.value; set("maintenanceUntil", v); if (!v || v.length >= 16) autoSave({ maintenanceUntil: v }); }} onBlur={(e)=>autoSave({ maintenanceUntil: e.target.value })} />
+                  <MaintenanceCountdownPreview until={form.maintenanceUntil} />
                   <p className="field-hint">Seçtiğiniz tarih ve saate göre gün/saat/dakika/saniye otomatik hesaplanır. Süre dolduğunda 00:00:00:00 görünür (bakım modunu kapatana kadar ekran açık kalır).</p>
                 </div>
                 <div className="field">
