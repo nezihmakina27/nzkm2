@@ -516,3 +516,7 @@ px tsc --noEmit --pretty false filtrelemesinde bu dosyalarda hata yok. Lokal API
 - Degisiklik: Footer grid 6 kolondan 4 kolona alindi (7 kutu = 4+3; 7. kutu 6.'nin yaninda). 1100px altinda 2 kolon. src/components/site-footer.tsx.
 - Degisiklik: Admin "Yukleme Ekrani" bolumune loading gorsel yukleme geri eklendi (yazi alanlariyla birlikte). src/components/admin-settings.tsx.
 - Kanit: TS check (degisen dosyalar) hata yok. Footer ekran goruntusu: 	mp-footer-grid-fix.png.
+
+## 2026-12-25 - Footer biyografi kutusu
+- Degisiklik: src/components/site-footer.tsx icine 8. kutu "Kısaca Nezih Makina" eklendi (Shıma Seıkı & Stoll, 20 yillik tecrube, yedek parca/elektronik kart/kafa bakimi/teknik servis). TR/EN/AR/PT.
+- Kanit (Playwright): footer'da baslik ve metin goruldu (hasBio=true, has20=true). Ekran goruntusu: 	mp-footer-bio.png.

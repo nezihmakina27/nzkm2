@@ -24,10 +24,10 @@ const IconMail = () => (
 );
 
 const T = {
-  tr: { address: "Adres", phone: "Telefon", email: "E-posta", social: "Sosyal Medya", catalog: "Katalog", whatsappCatalog: "WhatsApp Katalog", mapLabel: "Adresi Google Haritalar'da aç", openMap: "Konum Gör", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Şti. Tüm hakları saklıdır. Sitedeki tüm ürün görselleri, teknik bilgiler ve içerikler izinsiz kopyalanamaz veya çoğaltılamaz.", desc: "Shıma Seıkı ve Stoll düz örgü triko makineleri için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi.", pages: "Kurumsal", about: "Hakkımızda", faq: "Sık Sorulan Sorular" },
-  en: { address: "Address", phone: "Phone", email: "Email", social: "Social Media", catalog: "Catalog", whatsappCatalog: "WhatsApp Catalog", mapLabel: "Open address in Google Maps", openMap: "View Location", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. All rights reserved. All product images, technical information and content on this site may not be copied or reproduced without permission.", desc: "Spare parts supplier for Shıma Seıkı and Stoll flat knitting machines, including electronic boards for uninterrupted production.", pages: "Corporate", about: "About Us", faq: "FAQ" },
-  ar: { address: "العنوان", phone: "الهاتف", email: "البريد الإلكتروني", social: "وسائل التواصل", catalog: "الكتالوج", whatsappCatalog: "كتالوج واتساب", mapLabel: "افتح العنوان في خرائط Google", openMap: "عرض الموقع", rights: "© 2026 Nezih Makina. جميع الحقوق محفوظة.", desc: "مورد قطع غيار لماكينات التريكو المسطحة Shıma Seıkı وStoll.", pages: "المؤسسة", about: "من نحن", faq: "الأسئلة الشائعة" },
-  pt: { address: "Endereço", phone: "Telefone", email: "E-mail", social: "Redes Sociais", catalog: "Catálogo", whatsappCatalog: "Catálogo WhatsApp", mapLabel: "Abrir endereço no Google Maps", openMap: "Ver Localização", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Todos os direitos reservados.", desc: "Fornecedor de peças para máquinas de malharia retilínea Shıma Seıkı e Stoll, incluindo placas eletrônicas para produção contínua.", pages: "Institucional", about: "Sobre Nós", faq: "Perguntas Frequentes" },
+  tr: { address: "Adres", phone: "Telefon", email: "E-posta", social: "Sosyal Medya", catalog: "Katalog", whatsappCatalog: "WhatsApp Katalog", mapLabel: "Adresi Google Haritalar'da aç", openMap: "Konum Gör", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Şti. Tüm hakları saklıdır. Sitedeki tüm ürün görselleri, teknik bilgiler ve içerikler izinsiz kopyalanamaz veya çoğaltılamaz.", desc: "Shıma Seıkı ve Stoll düz örgü triko makineleri için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi.", pages: "Kurumsal", about: "Hakkımızda", faq: "Sık Sorulan Sorular", bioTitle: "Kısaca Nezih Makina", bio: "20 yılı aşkın tecrübemizle Shıma Seıkı ve Stoll düz örme triko makineleri için orijinal yedek parça, elektronik kart, kafa bakımı ve teknik servis sunuyoruz. Güvenilir tedarik ve uzman destekle üretiminize değer katıyoruz." },
+  en: { address: "Address", phone: "Phone", email: "Email", social: "Social Media", catalog: "Catalog", whatsappCatalog: "WhatsApp Catalog", mapLabel: "Open address in Google Maps", openMap: "View Location", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. All rights reserved. All product images, technical information and content on this site may not be copied or reproduced without permission.", desc: "Spare parts supplier for Shıma Seıkı and Stoll flat knitting machines, including electronic boards for uninterrupted production.", pages: "Corporate", about: "About Us", faq: "FAQ", bioTitle: "About Nezih Makina", bio: "With over 20 years of experience, we supply original spare parts, electronic boards, head maintenance and technical service for Shıma Seıkı and Stoll flat knitting machines. We add value to your production with reliable supply and expert support." },
+  ar: { address: "العنوان", phone: "الهاتف", email: "البريد الإلكتروني", social: "وسائل التواصل", catalog: "الكتالوج", whatsappCatalog: "كتالوج واتساب", mapLabel: "افتح العنوان في خرائط Google", openMap: "عرض الموقع", rights: "© 2026 Nezih Makina. جميع الحقوق محفوظة.", desc: "مورد قطع غيار لماكينات التريكو المسطحة Shıma Seıkı وStoll.", pages: "المؤسسة", about: "من نحن", faq: "الأسئلة الشائعة", bioTitle: "نبذة عن Nezih Makina", bio: "بخبرة تزيد عن 20 عامًا، نوفر قطع الغيار الأصلية واللوحات الإلكترونية وصيانة الرؤوس والخدمة الفنية لماكينات التريكو المسطحة Shıma Seıkı وStoll. ندعم إنتاجكم بتوريد موثوق وخبرة متخصصة." },
+  pt: { address: "Endereço", phone: "Telefone", email: "E-mail", social: "Redes Sociais", catalog: "Catálogo", whatsappCatalog: "Catálogo WhatsApp", mapLabel: "Abrir endereço no Google Maps", openMap: "Ver Localização", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Todos os direitos reservados.", desc: "Fornecedor de peças para máquinas de malharia retilínea Shıma Seıkı e Stoll, incluindo placas eletrônicas para produção contínua.", pages: "Institucional", about: "Sobre Nós", faq: "Perguntas Frequentes", bioTitle: "Sobre a Nezih Makina", bio: "Com mais de 20 anos de experiência, fornecemos peças originais, placas eletrônicas, manutenção de cabeçotes e serviço técnico para máquinas de malharia retilínea Shıma Seıkı e Stoll. Agregamos valor à sua produção com fornecimento confiável e suporte especializado." },
 } as const;
 
 export function SiteFooter() {
@@ -154,6 +154,16 @@ export function SiteFooter() {
               <span>{t.faq}</span>
             </a>
           </div>
+        </div>
+
+        <div className="footer-box">
+          <p className="footer-head" style={{ color: textColor }}>
+            <span className="footer-head-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" /><path d="M12 7v10M8.5 10.5 12 7l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </span>
+            {t.bioTitle}
+          </p>
+          <p className="footer-value footer-value-small" style={{ color: mutedColor }}>{t.bio}</p>
         </div>
       </div>
 
