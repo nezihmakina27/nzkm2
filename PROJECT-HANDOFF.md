@@ -520,3 +520,7 @@ px tsc --noEmit --pretty false filtrelemesinde bu dosyalarda hata yok. Lokal API
 ## 2026-12-25 - Footer biyografi kutusu
 - Degisiklik: src/components/site-footer.tsx icine 8. kutu "Kısaca Nezih Makina" eklendi (Shıma Seıkı & Stoll, 20 yillik tecrube, yedek parca/elektronik kart/kafa bakimi/teknik servis). TR/EN/AR/PT.
 - Kanit (Playwright): footer'da baslik ve metin goruldu (hasBio=true, has20=true). Ekran goruntusu: 	mp-footer-bio.png.
+
+## 2026-12-25 - Oyunlar sayfasi temizlik
+- Degisiklik: src/app/oyunlar/page.tsx icinden "Ek Sayfalar" basligi ve 2 kart (Bakim Modu 3D Galaxian, Bakim Modu) kaldirildi.
+- Kanit (Playwright): hasEk=false, hasBakim=false, kalan oyun karti=3. Ekran goruntusu: 	mp-oyunlar-clean.png.

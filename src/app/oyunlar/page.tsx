@@ -12,10 +12,6 @@ const GAMES = [
   { id: "pac-man", name: "Pac-Man Neon Pulse", desc: "Neon arcade macerası", file: "/oyunlar/pac-man.html", color: "#f59e0b", emoji: "👾" },
 ];
 
-const EXTRAS = [
-  { id: "bakim3d", name: "Bakım Modu (3D Galaxian)", desc: "Shıma Seıkı temalı bakım ekranı", file: "/oyunlar/bakim-modu-3d-galaxian.html", color: "#10b981", emoji: "🛠️" },
-  { id: "bakim", name: "Bakım Modu", desc: "Bakım ekranı tasarımı", file: "/oyunlar/bakim-modu.html", color: "#3b82f6", emoji: "⚙️" },
-];
 
 export default function OyunlarPage() {
   return (
@@ -37,18 +33,6 @@ export default function OyunlarPage() {
               <h2 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 800 }}>{g.name}</h2>
               <p style={{ margin: "0 0 16px", color: "#94a3b8", fontSize: 14, lineHeight: 1.5, flex: 1 }}>{g.desc}</p>
               <span style={{ display: "inline-flex", alignSelf: "flex-start", padding: "11px 18px", borderRadius: 10, background: g.color, color: "#fff", fontWeight: 700, fontSize: 14 }}>Oyna</span>
-            </a>
-          ))}
-        </div>
-
-        <h2 style={{ margin: "34px 0 14px", fontSize: 20, fontWeight: 800 }}>Ek Sayfalar</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
-          {EXTRAS.map((g) => (
-            <a key={g.id} href={g.file} style={{ textDecoration: "none", color: "inherit", background: "rgba(255,255,255,.04)", border: "1px solid rgba(148,163,184,.18)", borderRadius: 18, padding: 20, display: "flex", flexDirection: "column" }}>
-              <div style={{ width: 52, height: 52, borderRadius: 14, background: g.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 14 }}>{g.emoji}</div>
-              <h3 style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 800 }}>{g.name}</h3>
-              <p style={{ margin: "0 0 16px", color: "#94a3b8", fontSize: 14, lineHeight: 1.5, flex: 1 }}>{g.desc}</p>
-              <span style={{ display: "inline-flex", alignSelf: "flex-start", padding: "10px 16px", borderRadius: 10, background: "rgba(255,255,255,.1)", color: "#fff", fontWeight: 700, fontSize: 13 }}>Aç</span>
             </a>
           ))}
         </div>
