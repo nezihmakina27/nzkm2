@@ -16,6 +16,31 @@ type Props = {
 
 function pad(n: number) { return String(n).padStart(2, "0"); }
 
+function parseTargetTime(raw?: string): number | null {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+
+  // YYYY-MM-DD[T ]HH:mm(:ss)? (timezone yoksa yerel saat olarak yorumla)
+  const isoLocal = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (isoLocal) {
+    const [, y, mo, d, h = "00", mi = "00", sec = "00"] = isoLocal;
+    const t = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(sec)).getTime();
+    return Number.isFinite(t) ? t : null;
+  }
+
+  // DD.MM.YYYY( HH:mm(:ss)?)?
+  const trDate = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (trDate) {
+    const [, d, mo, y, h = "00", mi = "00", sec = "00"] = trDate;
+    const t = new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(sec)).getTime();
+    return Number.isFinite(t) ? t : null;
+  }
+
+  // ISO with Z or explicit offset (e.g. +03:00)
+  const parsed = Date.parse(s);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export function MaintenanceScreen({
   message,
   until,
@@ -32,16 +57,26 @@ export function MaintenanceScreen({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [copied, setCopied] = useState("");
 
-  const target = useMemo(() => {
-    if (!until) return Date.now() + 3 * 24 * 60 * 60 * 1000;
-    const t = new Date(until).getTime();
-    if (!Number.isFinite(t) || t <= Date.now()) return Date.now() + 3 * 24 * 60 * 60 * 1000;
-    return t;
-  }, [until]);
+  const target = useMemo(() => parseTargetTime(until), [until]);
 
   const [left, setLeft] = useState({ d: "00", h: "00", m: "00", s: "00" });
   const showCd = (showCountdown ?? "1") !== "0";
   const pct = Math.max(0, Math.min(100, Number(progress ?? "82") || 82));
+
+  const targetLabel = useMemo(() => {
+    if (target === null) return "";
+    try {
+      return new Date(target).toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch {
+      return "";
+    }
+  }, [target]);
 
   const phoneText = phoneDisplay || "+90 532 686 11 43";
   const phoneHref = "tel:" + (phoneLink || "+905326861143").replace(/[^+\d]/g, "");
@@ -52,6 +87,10 @@ export function MaintenanceScreen({
 
   useEffect(() => {
     const tick = () => {
+      if (target === null) {
+        setLeft({ d: "00", h: "00", m: "00", s: "00" });
+        return;
+      }
       const diff = Math.max(0, target - Date.now());
       const d = Math.floor(diff / 86400000);
       const h = Math.floor((diff / 3600000) % 24);
@@ -175,14 +214,17 @@ export function MaintenanceScreen({
           </section>
 
           {showCd && (
-            <section className="nm-mx-countdown">
-              {[{v:left.d,l:"Gün"},{v:left.h,l:"Saat"},{v:left.m,l:"Dakika"},{v:left.s,l:"Saniye",accent:true}].map((b)=> (
-                <div key={b.l} className="nm-mx-cdcard">
-                  <div className={"nm-mx-cdnum" + (b.accent?" is-accent":"")}>{b.v}</div>
-                  <div className="nm-mx-cdlabel">{b.l}</div>
-                </div>
-              ))}
-            </section>
+            <>
+              <section className="nm-mx-countdown">
+                {[{v:left.d,l:"Gün"},{v:left.h,l:"Saat"},{v:left.m,l:"Dakika"},{v:left.s,l:"Saniye",accent:true}].map((b)=> (
+                  <div key={b.l} className="nm-mx-cdcard">
+                    <div className={"nm-mx-cdnum" + (b.accent?" is-accent":"")}>{b.v}</div>
+                    <div className="nm-mx-cdlabel">{b.l}</div>
+                  </div>
+                ))}
+              </section>
+              {targetLabel ? <p className="nm-mx-target">Hedef açılış: <strong>{targetLabel}</strong></p> : null}
+            </>
           )}
 
           <section className="nm-mx-progress glass-card">
@@ -279,6 +321,8 @@ export function MaintenanceScreen({
         .nm-mx-cdnum{font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
         .nm-mx-cdnum.is-accent{color:#38BDF8;}
         .nm-mx-cdlabel{margin-top:10px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#7DD3FC;}
+        .nm-mx-target{margin:-10px auto 20px;font-size:12px;color:#94A3B8;text-align:center;letter-spacing:.04em;}
+        .nm-mx-target strong{color:#E2E8F0;font-weight:600;}
         .nm-mx-progress{width:100%;max-width:760px;border-radius:20px;padding:22px 24px;margin:0 auto 34px;}
         .nm-mx-prog-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:14px;font-weight:600;}
         .nm-mx-prog-left{display:flex;align-items:center;gap:8px;color:#F1F5F9;}

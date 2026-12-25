@@ -1480,8 +1480,8 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               <div className="field-grid-2" style={{ marginTop: 12 }}>
                 <div className="field">
                   <label className="field-label">Bitiş / açılış zamanı (geri sayım hedefi)</label>
-                  <input className="field-input" type="datetime-local" value={(form.maintenanceUntil || "").slice(0,16)} onChange={(e)=>set("maintenanceUntil", e.target.value)} onBlur={(e)=>autoSave({ maintenanceUntil: e.target.value })} />
-                  <p className="field-hint">Boş bırakırsanız geri sayım otomatik 3 gün ileriyi gösterir. Süre dolsa bile bakım modu açıksa ekran görünmeye devam eder (kapatana kadar).</p>
+                  <input className="field-input" type="datetime-local" value={(form.maintenanceUntil || "").slice(0,16)} onChange={(e)=>{ const v = e.target.value; set("maintenanceUntil", v); if (!v || v.length >= 16) autoSave({ maintenanceUntil: v }); }} onBlur={(e)=>autoSave({ maintenanceUntil: e.target.value })} />
+                  <p className="field-hint">Seçtiğiniz tarih ve saate göre gün/saat/dakika/saniye otomatik hesaplanır. Süre dolduğunda 00:00:00:00 görünür (bakım modunu kapatana kadar ekran açık kalır).</p>
                 </div>
                 <div className="field">
                   <label className="field-label">İlerleme yüzdesi (%)</label>
