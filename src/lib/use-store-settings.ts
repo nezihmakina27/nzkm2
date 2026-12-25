@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
 import { uiTexts, type UiTextKey } from "@/lib/theme";
 
 type Settings = Record<string, string>;
+
+const StoreSettingsContext = createContext<Settings | null>(null);
 
 let cache: Settings | null = null;
 let cacheAt = 0;
@@ -26,17 +28,41 @@ function invalidateCache() {
   pending = null;
 }
 
+export function StoreSettingsProvider({
+  initialSettings,
+  children,
+}: {
+  initialSettings: Settings;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!cache && initialSettings && Object.keys(initialSettings).length > 0) {
+      cache = initialSettings;
+      cacheAt = Date.now();
+    }
+  }, [initialSettings]);
+
+  return createElement(StoreSettingsContext.Provider, { value: initialSettings }, children);
+}
+
 /** Vitrin ayarlarını (tema, metinler, WhatsApp şablonları) tek fetch ile paylaşır. */
 export function useStoreSettings(): { settings: Settings | null; texts: Record<UiTextKey, string> } {
-  const [settings, setSettings] = useState<Settings | null>(cache);
+  const initial = useContext(StoreSettingsContext);
+  const [settings, setSettings] = useState<Settings | null>(() => cache ?? initial);
 
   useEffect(() => {
     let alive = true;
-    load().then((s) => { if (alive) setSettings(s); });
+    if (!cache && initial && Object.keys(initial).length > 0) {
+      cache = initial;
+      cacheAt = Date.now();
+    } else {
+      load().then((s) => { if (alive) setSettings(s); });
+    }
     const onFocus = () => { invalidateCache(); load().then((s) => { if (alive) setSettings(s); }); };
     window.addEventListener("focus", onFocus);
     return () => { alive = false; window.removeEventListener("focus", onFocus); };
-  }, []);
+  }, [initial]);
 
-  return { settings, texts: uiTexts(settings || {}) };
+  const active = settings ?? initial;
+  return { settings: active, texts: uiTexts(active || {}) };
 }

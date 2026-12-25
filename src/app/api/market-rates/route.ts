@@ -65,7 +65,7 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
     let settled = false;
     const socket = io(SOCKET_URL, {
       transports: ["websocket", "polling"],
-      timeout: 8000,
+      timeout: 4000,
       reconnection: false,
       forceNew: true,
     });
@@ -75,14 +75,14 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
       settled = true;
       clearTimeout(timer);
       try { socket.removeAllListeners(); socket.close(); } catch {}
-      if (err || !rates) reject(err || new Error("Harem socket verisi alınamadı"));
+      if (err || !rates) reject(err || new Error("Harem socket verisi alinamadi"));
       else resolve({ rates, order: order || Object.keys(rates) });
     };
 
-    const timer = setTimeout(() => finish(new Error("Harem socket zaman aşımı")), 7000);
+    const timer = setTimeout(() => finish(new Error("Harem socket zaman asimi")), 3500);
 
     socket.on("connect_error", (e: any) => {
-      finish(new Error("Harem socket bağlantı hatası: " + (e?.message || "bilinmiyor")));
+      finish(new Error("Harem socket baglanti hatasi: " + (e?.message || "bilinmiyor")));
     });
 
     socket.on("price_changed", (payload: any) => {
@@ -93,7 +93,7 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
         const r = normalizeRow(code, data?.[code]);
         if (r) rates[code] = r;
       }
-      // en az çekirdekler varsa kabul et (tüm feed için)
+      // en az cekirdekler varsa kabul et (tum feed icin)
       if (hasCoreRates(rates) && Object.keys(rates).length >= 4) {
         finish(undefined, rates, orderCodes(keys.filter((k) => !!rates[k])));
       }

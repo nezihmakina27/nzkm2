@@ -68,7 +68,10 @@ export async function DELETE(_req: Request, { params: paramsPromise }: Ctx) {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Yetkisiz." }, { status: 401 });
   try {
-    await prisma.orderItem.deleteMany({ where: { productId: params.id } });
+    const linkedOrders = await prisma.orderItem.count({ where: { productId: params.id } });
+    if (linkedOrders > 0) {
+      return NextResponse.json({ error: "Bu ürün geçmiş siparişlerde yer aldığı için silinemez; bunun yerine ürünü pasife alabilirsiniz." }, { status: 409 });
+    }
     await prisma.product.delete({ where: { id: params.id } });
     return NextResponse.json({ ok: true });
   } catch (e: any) {

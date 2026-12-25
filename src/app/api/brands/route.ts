@@ -3,7 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
-  const items = await prisma.brand.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] });
+  const admin = await requireAdmin();
+  if (admin) {
+    const items = await prisma.brand.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] });
+    return NextResponse.json(items);
+  }
+  const items = await prisma.brand.findMany({
+    select: { id: true, name: true, logo: true, icon: true, order: true },
+    orderBy: [{ order: "asc" }, { name: "asc" }],
+  });
   return NextResponse.json(items);
 }
 

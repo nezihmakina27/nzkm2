@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminProducts } from "@/components/admin-products";
@@ -8,7 +8,7 @@ import { getSettings } from "@/lib/settings";
 export const dynamic = "force-dynamic";
 
 export default async function AdminUrunlerPage() {
-  const session = await getSession();
+  const session = await requireAdmin();
   if (!session) redirect("/webnezihadmin/giris");
   const [products, categories, brands, settings] = await Promise.all([
     prisma.product.findMany({ include: { category: true }, orderBy: { createdAt: "desc" } }),

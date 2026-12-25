@@ -8,7 +8,7 @@ import { Pencil, Trash2, Plus, X, Upload, Search, Printer, AlertTriangle, Refres
 import { AdminBadgePicker } from "@/components/admin-badge-picker";
 
 type Cat = { id: string; name: string; slug: string; parentId?: string };
-type Brand = { id: string; name: string; logo: string };
+type Brand = { id: string; name: string; logo: string; slug?: string; logoUrl?: string; website?: string; order?: number; active?: boolean };
 type P = {
   id: string; name: string; slug: string; sku: string; description: string; price: number; discountPercent: number; costPrice: number;
   stock: number; lowStockLimit: number; brand: string | null; featured: boolean; active: boolean; imageUrl: string | null; originalUrl: string | null; images: string | null; categoryId: string;
@@ -361,7 +361,7 @@ export function AdminProducts({ initialProducts, categories, brands = [], printS
   const bulkDelete = async () => {
     if (!confirm(`${selected.length} ürün silinsin mi?`)) return;
     let failed = 0;
-    const deleted = [];
+    const deleted: string[] = [];
     for (const id of selected) {
       const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
       if (res.ok) deleted.push(id);

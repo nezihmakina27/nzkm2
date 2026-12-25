@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminOrders } from "@/components/admin-orders";
@@ -8,7 +8,7 @@ import { getSettings } from "@/lib/settings";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSiparislerPage() {
-  const session = await getSession();
+  const session = await requireAdmin();
   if (!session) redirect("/webnezihadmin/giris");
   const [orders, settings] = await Promise.all([
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true, customer: true, logs: { orderBy: { createdAt: "asc" } } } }),

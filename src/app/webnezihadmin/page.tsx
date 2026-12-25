@@ -1,6 +1,6 @@
 ﻿import { AdminShell } from "@/components/admin-shell";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { getSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
@@ -55,7 +55,7 @@ async function getStats() {
 }
 
 export default async function AdminPage() {
-  const session = await getSession();
+  const session = await requireAdmin();
   if (!session) redirect("/webnezihadmin/giris");
   const stats = await getStats();
   const settings = await getSettings();

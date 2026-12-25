@@ -49,7 +49,7 @@ export function SiteHeader() {
   useEffect(() => { setOpen(false); }, [pathname]);
 
   const [tickerProducts, setTickerProducts] = useState<{ id: string; name: string; href: string; image?: string }[]>([]);
-  const [tickerCfg, setTickerCfg] = useState<any>({});
+  const tickerCfg: Record<string, any> = settings || {};
   const { lang, setLang } = useLang();
 
   const loc = getLocale(lang);
@@ -65,6 +65,7 @@ export function SiteHeader() {
   };
 
   useEffect(() => {
+    if (String((settings || {}).tickerMode || "products") === "custom") return;
     fetch("/api/products")
       .then((r) => r.json())
       .then((d) => {
@@ -72,14 +73,7 @@ export function SiteHeader() {
         setTickerProducts(list.filter((p: any) => p?.name).slice(0, 24).map((p: any) => ({ id: p.id || p.slug || p.name, name: p.name, href: p.slug ? `/urun/${p.slug}` : "/urunler", image: p.image || "" })));
       })
       .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/public-settings")
-      .then((r) => r.json())
-      .then((d) => setTickerCfg(d || {}))
-      .catch(() => {});
-  }, []);
+  }, [settings]);
 
   return (
     <>

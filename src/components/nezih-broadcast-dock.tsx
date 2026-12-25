@@ -8,7 +8,7 @@ const COMPANY = "NEZİH MAKİNA TRİKO TEKSTİL SAN. VE TİC. LTD. ŞTİ.";
 
 const FALLBACK_HEADLINES = [
   "Shima Seiki ve Stoll yedek parçalarında güncel stok ve hızlı tedarik.",
-  "İkinci el triko makinaları alım-satımında güvenilir çözüm ortağınız.",
+  "İkinci el triko makinalarında alım-satımda güvenilir çözüm ortağınız.",
   "Yedek parça, servis ve teknik destek için hemen iletişime geçin."
 ];
 
@@ -23,35 +23,48 @@ export function NezihBroadcastDock() {
   const [headlines, setHeadlines] = useState<string[]>(FALLBACK_HEADLINES);
   const [headlineIndex, setHeadlineIndex] = useState(0);
   const [now, setNow] = useState<Date | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    let timer: ReturnType<typeof setInterval> | null = null;
     let inFlight: AbortController | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const load = async () => {
+    const load = async (isRetry = false) => {
       inFlight?.abort();
       const ac = new AbortController();
       inFlight = ac;
       try {
+        if (!isRetry) setLoading(true);
         const res = await fetchMarketTicker(ac.signal);
         if (!alive || ac.signal.aborted) return;
-        if (res.items?.length) setItems(res.items);
+        if (res.items?.length) {
+          setItems(res.items);
+          setError(false);
+        } else {
+          setError(true);
+        }
       } catch (e: any) {
         if (e?.name === "AbortError") return;
-        // adapter zaten localStorage fallback dener; hata olursa mevcut veri korunur
+        if (!alive) return;
+        setError(true);
+        // Sadece 1 kez otomatik retry (HTML yenileme = ana yukleme).
+        if (!isRetry) {
+          retryTimer = setTimeout(() => { if (alive) void load(true); }, 2500);
+        }
+      } finally {
+        if (alive) setLoading(false);
       }
     };
 
-    load();
-    timer = setInterval(load, 15000);
-    const onVis = () => { if (document.visibilityState === "visible") load(); };
-    document.addEventListener("visibilitychange", onVis);
+    // Sadece ilk HTML yuklemesinde calisir (ek polling yok).
+    void load(false);
+
     return () => {
       alive = false;
-      if (timer) clearInterval(timer);
       inFlight?.abort();
-      document.removeEventListener("visibilitychange", onVis);
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, []);
 
@@ -94,18 +107,25 @@ export function NezihBroadcastDock() {
           <span>CANLI PİYASA</span>
         </div>
         <div className="nm-ticker-viewport">
-          <div className="nm-ticker-track">
-            {loopItems.map((it, idx) => (
-              <div className="nm-ticker-item" key={it.symbol + "-" + idx}>
-                <span className="nm-ticker-symbol">{it.symbol}</span>
-                <span className="nm-ticker-value" style={{ marginLeft: 6 }}><span style={{ color: "var(--nm-muted)", fontWeight: 500 }}>Alış</span> {it.buy}</span>
-                <span className="nm-ticker-value" style={{ marginLeft: 6 }}><span style={{ color: "var(--nm-muted)", fontWeight: 500 }}>Satış</span> {it.sell}</span>
-                <span className={"nm-ticker-change " + (it.direction === "up" ? "is-up" : it.direction === "down" ? "is-down" : "is-flat")}>
-                  {it.direction === "up" ? "▲" : it.direction === "down" ? "▼" : "•"} {it.change}
-                </span>
-              </div>
-            ))}
-          </div>
+          {items.length > 0 ? (
+            <div className="nm-ticker-track">
+              {loopItems.map((it, idx) => (
+                <div className="nm-ticker-item" key={it.symbol + "-" + idx}>
+                  <span className="nm-ticker-symbol">{it.symbol}</span>
+                  <span className="nm-ticker-value" style={{ marginLeft: 6 }}><span style={{ color: "var(--nm-muted)", fontWeight: 500 }}>Alış</span> {it.buy}</span>
+                  <span className="nm-ticker-value" style={{ marginLeft: 6 }}><span style={{ color: "var(--nm-muted)", fontWeight: 500 }}>Satış</span> {it.sell}</span>
+                  <span className={"nm-ticker-change " + (it.direction === "up" ? "is-up" : it.direction === "down" ? "is-down" : "is-flat")}>
+                    {it.direction === "up" ? "▲" : it.direction === "down" ? "▼" : "•"} {it.change}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="nm-ticker-loading" role="status" aria-live="polite">
+              <span className="nm-ticker-loading-dot" aria-hidden="true"></span>
+              <span>{error && !loading ? "Piyasa verisi alınamadı. Sayfayı yenileyin." : "Piyasa verileri yükleniyor..."}</span>
+            </div>
+          )}
         </div>
       </div>
 

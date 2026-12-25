@@ -902,6 +902,20 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               <p className="field-hint">İpucu: Google Fonts adını birebir yazın (örn. <b>Poppins</b>, <b>Roboto</b>, <b>Open Sans</b>).</p>
             </div>
 
+            <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
+              <p className="ui-block-title">Yükleme Ekranı (Loading)</p>
+              <p className="ui-block-desc">Site açılışındaki yükleme ekranında ortadaki logo/görsel. Boş bırakırsanız varsayılan NM gösterilir.</p>
+              <div className="field" style={{ maxWidth: 520, marginTop: 8 }}>
+                <label className="field-label">Loading görseli yükle</label>
+                <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>Görsel seç<input type="file" accept="image/*" hidden onChange={async (e)=>{ const f=e.target.files?.[0]; e.target.value=""; if(!f) return; const fd=new FormData(); fd.append("file", f); const res=await fetch("/api/upload",{method:"POST",body:fd}); const data=await res.json().catch(()=>({})); if(res.ok && data.imageUrl) autoSave({ loadingImage: data.imageUrl }); }} /></label>
+                  {form.loadingImage ? <button type="button" className="btn btn-ghost btn-sm" onClick={()=>autoSave({ loadingImage: "" })}>Kaldır</button> : null}
+                  {form.loadingImage ? <img src={form.loadingImage} alt="" style={{ height: 56, width: 56, objectFit: "contain", border: "1px solid var(--line)", borderRadius: 999, background: "#fff", padding: 4 }} /> : null}
+                </div>
+                <p className="field-hint">PNG/JPG/WEBP yükleyebilirsiniz. Yükleme ekranındaki dairenin içinde görünür.</p>
+              </div>
+            </div>
+
 <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
               <p className="ui-block-title">Site dili</p>
               <p className="ui-block-desc">Sitenin varsayılan dili. Ziyaretçiler üstteki TR / EN / AR düğmelerinden kendi dilini de seçebilir.</p>

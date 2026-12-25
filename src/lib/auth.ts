@@ -1,5 +1,6 @@
 ﻿import { SignJWT, jwtVerify } from "jose";
 import { cookies, headers } from "next/headers";
+import { timingSafeEqual } from "crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 
@@ -37,6 +38,13 @@ async function cookieSecure() {
   return secure;
 }
 
+function safeKeyEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
 export async function isDeviceAuthorized() {
   const key = deviceKey();
   if (!key) return process.env.NODE_ENV !== "production"; // dev fallback
@@ -45,7 +53,7 @@ export async function isDeviceAuthorized() {
   if (!token) return false;
   try {
     const { payload } = await jwtVerify(token, jwtSecret());
-    return payload.dk === key;
+    return typeof payload.dk === "string" && safeKeyEqual(payload.dk, key);
   } catch {
     return false;
   }
@@ -53,7 +61,7 @@ export async function isDeviceAuthorized() {
 
 export async function authorizeDevice(providedKey: string) {
   const key = deviceKey();
-  if (!key || providedKey !== key) return false;
+  if (!key || !safeKeyEqual(providedKey, key)) return false;
   const token = await new SignJWT({ dk: key, t: "device" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()

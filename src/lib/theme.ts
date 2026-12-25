@@ -17,7 +17,8 @@ export type ThemeKey =
   | "fresh"
   | "warm"
   | "cool"
-  | "vintage";
+  | "vintage"
+  | "royal";
 
 type ThemeVars = Record<string, string>;
 
@@ -760,6 +761,7 @@ export type HeroSlideDef = {
 
 export type WorkBrandDef = {
   name: string;
+  main?: string;
   sub?: string;
   icon?: string;
   image?: string;

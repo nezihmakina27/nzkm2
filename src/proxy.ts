@@ -1,4 +1,5 @@
 ﻿import { NextResponse, type NextRequest } from "next/server";
+import { jwtVerify } from "jose";
 import { isAllowedOriginHost } from "@/lib/csrf";
 import { allowedCorsOrigin, isAllowedCorsOrigin } from "@/lib/cors";
 
@@ -53,20 +54,28 @@ function tooMany(corsOrigin: string | null, retry: number) {
   return res;
 }
 
-function hasSessionCookie(req: NextRequest) {
-  // Admin oturumu cookie tabanli (src/lib/auth.ts COOKIE)
-  return Boolean(req.cookies.get("nm_admin")?.value);
+async function hasValidSessionCookie(req: NextRequest) {
+  const token = req.cookies.get("nm_admin")?.value;
+  if (!token) return false;
+  const secret = process.env.AUTH_SECRET || "";
+  if (process.env.NODE_ENV === "production" && secret.length < 32) return false;
+  try {
+    await jwtVerify(token, new TextEncoder().encode(secret.length >= 32 ? secret : (secret || "dev-secret-change-me")));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-export default function proxy(req: NextRequest) {
+export default async function proxy(req: NextRequest) {
   const origin = req.headers.get("origin");
   const corsOrigin = allowedCorsOrigin(origin);
   const ip = getIp(req);
   const path = req.nextUrl.pathname;
 
-  // Orijinal upload dosyalari public degil (admin session gerekli)
+  // Orijinal upload dosyalari public degil (dogrulanmis admin JWT gerekli)
   if (path.startsWith("/uploads/originals/")) {
-    if (!hasSessionCookie(req)) {
+    if (!(await hasValidSessionCookie(req))) {
       return new NextResponse("Not Found", { status: 404 });
     }
     const res = NextResponse.next();

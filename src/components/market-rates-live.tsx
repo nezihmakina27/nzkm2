@@ -248,13 +248,13 @@ export default function MarketRatesLive({ compact = false }: { compact?: boolean
       .market-strip-compact .market-wordmark{display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; white-space:nowrap !important; font-weight:800 !important; font-size:28px !important; line-height:1 !important; letter-spacing:0.04em !important; flex:1 !important; text-align:center !important;}
       .market-strip-compact .market-wordmark-harem{color:#FFFFFF !important;}
       .market-strip-compact .market-wordmark-altin{color:#D7B06A !important;}
-      .market-strip-compact .market-badge{font-size:10px !important;padding:3px 8px !important; background:rgba(255,255,255,0.16) !important; color:#FFFFFF !important; border:1px solid rgba(255,255,255,0.2) !important;}
+      .market-strip-compact .market-badge{font-size:12px !important;padding:4px 10px !important; background:rgba(255,255,255,0.16) !important; color:#FFFFFF !important; border:1px solid rgba(255,255,255,0.2) !important;}
       .market-strip-compact .market-grid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:8px !important;}
       .market-strip-compact .market-card{padding:8px 10px !important; border:1px solid rgba(255,255,255,0.14) !important; border-radius:8px !important; background:rgba(255,255,255,0.08) !important; box-shadow:none !important;}
-      .market-strip-compact .market-card-label{font-size:11px !important;margin:0 0 4px 0 !important; font-weight:700 !important; color:#FFFFFF !important;}
-      .market-strip-compact .market-price-row{font-size:11px !important; gap:6px !important;}
-      .market-strip-compact .market-price-k{font-size:10px !important; min-width:28px !important; color:rgba(255,255,255,0.75) !important;}
-      .market-strip-compact .market-price-num{font-size:11px !important; color:#FFFFFF !important;}
+      .market-strip-compact .market-card-label{font-size:13px !important;margin:0 0 6px 0 !important; font-weight:700 !important; color:#FFFFFF !important;}
+      .market-strip-compact .market-price-row{font-size:14px !important; gap:8px !important;}
+      .market-strip-compact .market-price-k{font-size:12px !important; min-width:32px !important; color:rgba(255,255,255,0.78) !important;}
+      .market-strip-compact .market-price-num{font-size:15px !important; color:#FFFFFF !important; font-weight:800 !important;}
       .market-strip-compact .market-price-v{color:#FFFFFF !important;}
       .market-strip-compact button{border-color:rgba(255,255,255,0.3) !important; background:rgba(255,255,255,0.1) !important; color:#FFFFFF !important;}
       @media (max-width: 1100px){ .market-strip-compact .market-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;} }

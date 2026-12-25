@@ -84,25 +84,27 @@ export function HaremAltinTicker({ source = "harem", speed = 28 }: { source?: "h
   const [status, setStatus] = useState<"loading" | "ok" | "stale" | "error">("loading");
   const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState<Item | null>(null);
-  const [spinning, setSpinning] = useState(false);
   const lastGood = useRef<Item[] | null>(null);
   const prevPrices = useRef<Record<string, number>>({});
   const lastDir = useRef<Record<string, "up" | "down" | "flat">>({});
 
-  const load = async (manual = false) => {
+  const load = async () => {
     try {
       let next: Item[] = [];
       let stale = false;
+      let nextUpdatedAt = "";
       if (source === "binance") {
         const r = await fetch("/api/binance-markets", { cache: "no-store" });
         const j = (await r.json()) as ApiResp;
         next = normalizeBinance(j.items);
         stale = !!j.stale;
+        nextUpdatedAt = String(j.updatedAt || "");
         if (!next.length) {
           try {
             const r2 = await fetch("/api/market-rates", { cache: "no-store" });
             const j2 = (await r2.json()) as ApiResp;
             next = normalizeHarem((j2 as any).items);
+            nextUpdatedAt = String((j2 as any).updatedAt || nextUpdatedAt || "");
           } catch {}
         }
       } else {
@@ -116,6 +118,7 @@ export function HaremAltinTicker({ source = "harem", speed = 28 }: { source?: "h
           next = normalizeHarem(legacy as any);
         }
         stale = !!j.stale;
+        nextUpdatedAt = String((j as any).updatedAt || "");
       }
       const hasAny = next.some((x) => x.buy !== "--");
       if (hasAny) {
@@ -139,24 +142,57 @@ export function HaremAltinTicker({ source = "harem", speed = 28 }: { source?: "h
           const same = prev.length === next.length && prev.every((p, i) => p.code === next[i].code && p.buy === next[i].buy && p.sell === next[i].sell && p.direction === next[i].direction);
           return same ? prev : next;
         });
+        if (nextUpdatedAt) setUpdatedAt(nextUpdatedAt);
         setStatus(stale ? "stale" : "ok");
       } else if (lastGood.current) {
         setStatus("stale");
+      } else {
+        setStatus("error");
       }
     } catch {
       if (lastGood.current) setStatus("stale");
+      else setStatus("error");
     }
   };
 
   useEffect(() => {
     let alive = true;
-    const run = () => { if (alive && !document.hidden) load(); };
-    run();
-    const ms = source === "harem" ? 500 : 1000;
-    const t = setInterval(run, ms);
-    const onVis = () => { if (!document.hidden) load(); };
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
+
+    const run = async () => {
+      if (!alive || document.hidden) return;
+      await load();
+      // Harem: sadece ilk yuklemede calissin (1 html yenileme). Veri gelmezse tek retry.
+      if (alive && source === "harem" && !lastGood.current) {
+        retryTimer = setTimeout(() => { if (alive && !document.hidden) void load(); }, 3000);
+      }
+    };
+
+    void run();
+
+    // Binance icin mevcut periyodik guncelleme korunur; harem icin yok (hostinger yukunu azaltir).
+    if (source !== "harem") {
+      const ms = 30000;
+      interval = setInterval(() => { if (alive && !document.hidden) void load(); }, ms);
+    }
+
+    const onVis = () => {
+      if (document.hidden || !alive) return;
+      // Harem icin sekme donusunde sadece veri yoksa bir kez dene.
+      if (source === "harem") {
+        if (!lastGood.current) void load();
+        return;
+      }
+      void load();
+    };
     document.addEventListener("visibilitychange", onVis);
-    return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", onVis); };
+    return () => {
+      alive = false;
+      if (retryTimer) clearTimeout(retryTimer);
+      if (interval) clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [source]);
 
   useEffect(() => {
@@ -172,38 +208,48 @@ export function HaremAltinTicker({ source = "harem", speed = 28 }: { source?: "h
   const tape = useMemo(() => {
     const base = items.length ? items : (lastGood.current || []);
     let block = [...base];
-    // sadece harem (k?sa liste) i?in bo?luk olmas?n diye blok uzat?l?r; binance'e dokunulmaz
+    // sadece harem (kisa liste) icin bosluk olmasin diye blok uzatilir; binance'e dokunulmaz
     const minBlock = source === "harem" ? 24 : base.length;
     while (block.length > 0 && block.length < minBlock) block = [...block, ...base];
     return [...block, ...block];
   }, [items, source]);
 
+  const isLoading = !tape.length && status === "loading";
+  const isError = !tape.length && status === "error";
+
   return (
-    <div className={"hat hat-" + source} aria-label="Harem Altın canlı piyasa şeridi">
+    <div className={"hat hat-" + source} aria-label="Harem Altin canli piyasa seridi">
       <div className="hat-inner">
         <div className="hat-tape" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <div className={"hat-track" + (paused ? " paused" : "")} aria-live="polite" style={{ animationDuration: `${speed}s` }}>
-            {tape.map((it, i) => (
-              <button
-                key={it.code + "-" + i}
-                type="button"
-                className="hat-item hat-item-coin"
-                onClick={() => setSelected((s) => (s?.code === it.code ? null : it))}
-                title={it.label + " detay"}
-              >
-                <span className="hat-coin-badge">{(it.label || "?").slice(0, 1)}</span>
-                <span className="hat-label">{it.label}</span>
-                <span className="hat-price"><span className="hat-k">Al??</span><span className={"hat-v " + it.direction}>{it.buy}</span></span>
-                <span className="hat-price"><span className="hat-k">Sat??</span><span className={"hat-v " + it.direction}>{it.sell}</span></span>
-                {it.changePct ? (
-                  <span className={"hat-pct " + it.direction}>{Number(it.changePct) > 0 ? "+" : ""}{Number(it.changePct).toLocaleString("tr-TR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%</span>
-                ) : (
-                  <span className={"hat-pct " + it.direction} aria-label={it.direction === "up" ? "Y?kseli?" : it.direction === "down" ? "D????" : "Sabit"}>
-                    {it.direction === "up" ? "?" : it.direction === "down" ? "?" : "?"}
-                  </span>
-                )}</button>
-            ))}
-          </div>
+          {tape.length > 0 ? (
+            <div className={"hat-track" + (paused ? " paused" : "")} aria-live="polite" style={{ animationDuration: `${speed}s` }}>
+              {tape.map((it, i) => (
+                <button
+                  key={it.code + "-" + i}
+                  type="button"
+                  className="hat-item hat-item-coin"
+                  onClick={() => setSelected((s) => (s?.code === it.code ? null : it))}
+                  title={it.label + " detay"}
+                >
+                  <span className="hat-coin-badge">{(it.label || "?").slice(0, 1)}</span>
+                  <span className="hat-label">{it.label}</span>
+                  <span className="hat-price"><span className="hat-k">Alis</span><span className={"hat-v " + it.direction}>{it.buy}</span></span>
+                  <span className="hat-price"><span className="hat-k">Satis</span><span className={"hat-v " + it.direction}>{it.sell}</span></span>
+                  {it.changePct ? (
+                    <span className={"hat-pct " + it.direction}>{Number(it.changePct) > 0 ? "+" : ""}{Number(it.changePct).toLocaleString("tr-TR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%</span>
+                  ) : (
+                    <span className={"hat-pct " + it.direction} aria-label={it.direction === "up" ? "Yukselis" : it.direction === "down" ? "Dusus" : "Sabit"}>
+                      {it.direction === "up" ? "▲" : it.direction === "down" ? "▼" : "•"}
+                    </span>
+                  )}</button>
+              ))}
+            </div>
+          ) : (
+            <div className="hat-loading" aria-live="polite" role="status">
+              <span className="hat-loading-dot" aria-hidden="true" />
+              <span className="hat-loading-text">{isError ? "Piyasa verisi alinamadi. Sayfayi yenileyin." : "Piyasa verileri yukleniyor..."}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -270,6 +316,10 @@ export function HaremAltinTicker({ source = "harem", speed = 28 }: { source?: "h
         .hat-detail-dir.flat{color:#c7d7e8;font-weight:700;}
         .hat-detail-time{color:#b9d3ea;margin-left:auto;}
         .hat-detail-close{margin-left:4px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1;padding:0 4px;}
+        .hat-loading{display:flex;align-items:center;justify-content:center;gap:10px;min-height:40px;width:100%;padding:8px 12px;color:#d7e6f7;font-size:13px;font-weight:700;letter-spacing:.01em;}
+        .hat-loading-dot{width:10px;height:10px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,0.15);flex:0 0 10px;animation:hatPulse 1s ease-in-out infinite;}
+        .hat-loading-text{white-space:nowrap;}
+        @keyframes hatPulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1);opacity:1}}
         @media (max-width: 800px){
           .hat-inner{padding:8px 10px;gap:8px;flex-wrap:wrap;}
           .hat-left{order:1;}

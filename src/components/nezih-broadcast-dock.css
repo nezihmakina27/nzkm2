@@ -213,3 +213,29 @@
 @media (prefers-reduced-motion: reduce) {
   .nm-ticker-track { animation: none; }
 }
+
+
+.nm-ticker-loading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:100%;
+  padding:0 18px;
+  color:#dbe7f5;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.nm-ticker-loading-dot{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background: var(--nm-gold-soft, #e6cf8f);
+  box-shadow:0 0 0 4px rgba(230,207,143,0.12);
+  flex:0 0 8px;
+  animation:nm-loading-pulse 1s ease-in-out infinite;
+}
+@keyframes nm-loading-pulse{
+  0%,100%{transform:scale(.7);opacity:.45}
+  50%{transform:scale(1);opacity:1}
+}

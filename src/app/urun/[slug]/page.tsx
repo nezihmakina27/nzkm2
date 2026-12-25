@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -20,6 +21,41 @@ import { getSiteLang } from "@/lib/i18n-server";
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://nezihmakina27.com").replace(/\/$/, "");
+  try {
+    const product = await prisma.product.findUnique({
+      where: { slug },
+      include: { category: { select: { name: true } } },
+    });
+    if (!product) return { title: "Ürün Bulunamadı" };
+    const title = `${product.name} (${product.sku})`;
+    const desc = (product.description || `${product.name} - ${product.category?.name || "Yedek Parça"} | Barkod: ${product.sku}. Nezih Makina stoktan hızlı teslimat.`).slice(0, 160);
+    const imgUrl = product.imageUrl ? (product.imageUrl.startsWith("http") ? product.imageUrl : `${siteUrl}${product.imageUrl}`) : `${siteUrl}/uploads/brands-banner-user.jpeg`;
+    return {
+      title,
+      description: desc,
+      alternates: { canonical: `/urun/${product.slug}` },
+      openGraph: {
+        type: "website",
+        title: `${title} | Nezih Makina`,
+        description: desc,
+        url: `/urun/${product.slug}`,
+        images: [{ url: imgUrl, alt: product.name }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${title} | Nezih Makina`,
+        description: desc,
+        images: [imgUrl],
+      },
+    };
+  } catch {
+    return { title: "Ürün Detayı" };
+  }
+}
 
 export default async function UrunDetayPage({ params }: Props) {
   const { slug } = await params;
@@ -74,8 +110,47 @@ export default async function UrunDetayPage({ params }: Props) {
     } catch {}
   }
 
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://nezihmakina27.com").replace(/\/$/, "");
+  const cur = String((product as any).currency || "TRY").toUpperCase();
+  const offerCurrency = cur === "USD" || cur === "EUR" ? cur : "TRY";
+  const origPrice = Number((product as any).priceOriginal || 0);
+  const rawOfferPrice = (offerCurrency === "USD" || offerCurrency === "EUR") && origPrice > 0 ? origPrice : product.price;
+  const offerPrice = hasDiscount ? Number((rawOfferPrice * (1 - product.discountPercent / 100)).toFixed(2)) : Number(rawOfferPrice.toFixed(2));
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.name,
+        sku: product.sku,
+        description: product.description || `${product.name} - ${product.category?.name || ""}`,
+        image: gallery.map((g) => (g.startsWith("http") ? g : `${siteUrl}${g}`)),
+        brand: { "@type": "Brand", name: product.brand || "Nezih Makina" },
+        category: product.category?.name || undefined,
+        offers: {
+          "@type": "Offer",
+          url: `${siteUrl}/urun/${product.slug}`,
+          priceCurrency: offerCurrency,
+          price: showPrice ? offerPrice : undefined,
+          availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          seller: { "@type": "Organization", name: "Nezih Makina" },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Ürünler", item: `${siteUrl}/urunler` },
+          { "@type": "ListItem", position: 3, name: product.category.name, item: `${siteUrl}/urunler?kategori=${encodeURIComponent(product.category.slug)}` },
+          { "@type": "ListItem", position: 4, name: product.name, item: `${siteUrl}/urun/${product.slug}` },
+        ],
+      },
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
       <StoreTheme page="detail" />
       <SiteHeader />
       <main className="page-top" style={{ background: "#EAE6DC", color: "#000000" }}>

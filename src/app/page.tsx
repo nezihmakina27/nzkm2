@@ -225,7 +225,7 @@ export default async function HomePage() {
           <div className="container" style={{ display: 'flex', justifyContent: 'center' }}>
             <img
               className="home-banner-img"
-              src={String((settings as any).homeBannerImage || '/uploads/home-banner-2df4f1.jpeg')}
+              src={String((settings as any).homeBannerImage || '/uploads/home-banner-gemini-ecd172.jpg')}
               alt="Nezih Makina tanıtım"
               loading="lazy"
               style={{ width: 'calc(100% + 46px)', minWidth: 'calc(100% + 46px)', maxWidth: '1261px', height: '659px', objectFit: 'cover', objectPosition: 'center', borderRadius: '12px', display: 'block', flexShrink: 0, transform: 'translateX(-11px)' }}

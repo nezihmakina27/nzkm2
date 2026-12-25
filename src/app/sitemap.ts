@@ -14,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/hakkimizda", changeFrequency: "monthly" as const, priority: 0.7 },
     { path: "/iletisim", changeFrequency: "monthly" as const, priority: 0.7 },
     { path: "/sss", changeFrequency: "monthly" as const, priority: 0.5 },
-    { path: "/destek", changeFrequency: "monthly" as const, priority: 0.5 },
     { path: "/siparis-takip", changeFrequency: "monthly" as const, priority: 0.4 },
   ].map((r) => ({
     url: `${base}${r.path || "/"}`,
@@ -41,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const productRoutes: MetadataRoute.Sitemap = products
       .filter((p) => p.slug)
       .map((p) => ({
-        url: `${base}/urunler/${p.slug}`,
+        url: `${base}/urun/${p.slug}`,
         lastModified: p.updatedAt || now,
         changeFrequency: "weekly",
         priority: 0.8,
@@ -50,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const categoryRoutes: MetadataRoute.Sitemap = categories
       .filter((c) => c.slug)
       .map((c) => ({
-        url: `${base}/urunler?category=${encodeURIComponent(c.slug)}`,
+        url: `${base}/urunler?kategori=${encodeURIComponent(c.slug)}`,
         lastModified: c.updatedAt || now,
         changeFrequency: "weekly",
         priority: 0.6,

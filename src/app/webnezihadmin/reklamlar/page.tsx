@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminAds } from "@/components/admin-ads";
@@ -7,7 +7,7 @@ import { AdminAds } from "@/components/admin-ads";
 export const dynamic = "force-dynamic";
 
 export default async function AdminReklamlarPage() {
-  const session = await getSession();
+  const session = await requireAdmin();
   if (!session) redirect("/webnezihadmin/giris");
   const ads = await prisma.ad.findMany({ orderBy: { createdAt: "desc" } });
   return (

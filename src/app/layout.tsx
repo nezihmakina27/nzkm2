@@ -1,13 +1,15 @@
 ﻿import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
-import { getSettings } from "@/lib/settings";
+import { getSettings, pickPublicSettings } from "@/lib/settings";
 import { storeVars, THEMES, type ThemeKey, googleFontHref } from "@/lib/theme";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { SiteLoader } from "@/components/site-loader";
 import { MaintenanceScreen } from "@/components/maintenance-screen";
 import { CookieConsent } from "@/components/cookie-consent";
+import { StyledJsxRegistry } from "@/components/styled-jsx-registry";
+import { StoreSettingsProvider } from "@/lib/use-store-settings";
 import { cookies, headers } from "next/headers";
 import { LangProvider } from "@/components/lang-provider";
 import { normalizeLang, LANG_META } from "@/lib/i18n";
@@ -102,6 +104,7 @@ export const viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings().catch(() => ({} as Record<string, string>));
+  const publicSettings = pickPublicSettings(settings as Record<string, string>);
   const vars = storeVars(settings as Record<string, string>, null);
   const themeKey = ((settings as any).theme || "paper") as ThemeKey;
   const themeUi = (THEMES[themeKey] || THEMES.paper).ui || "";
@@ -180,37 +183,40 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ],
   };
   return (
-    <html lang={lang} dir={dir} className={`${plexSans.variable} ${plexMono.variable} ${montserrat.variable}`} data-theme={themeKey} data-scroll-behavior="smooth">
+    <html lang={lang} dir={dir} suppressHydrationWarning className={`${plexSans.variable} ${plexMono.variable} ${montserrat.variable}`} data-theme={themeKey} data-scroll-behavior="smooth">
       <head>
         {fontHref ? <link rel="stylesheet" href={fontHref} /> : null}
         <style id="store-theme-base">{baseVarCss}</style>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem('nm_loader_done')==='1'){document.documentElement.classList.add('nm-skip-loader')}}catch(e){}` }} />
-        <style dangerouslySetInnerHTML={{ __html: `.nm-skip-loader .nm-preloader{display:none !important}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `.nm-preloader{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#F1F5F9}` }} />
       </head>
       <body>
-        {maintenanceActive && !hasAdminSession && !isAdminPath && !isPublicGamePath ? (
-          <MaintenanceScreen
-            message={settings.maintenanceMessage || ""}
-            until={settings.maintenanceUntil || ""}
-            phoneDisplay={settings.maintenancePhoneDisplay || ""}
-            phoneLink={settings.maintenancePhoneLink || ""}
-            email={settings.maintenanceEmail || ""}
-            whatsapp={settings.maintenanceWhatsapp || ""}
-            catalog={settings.maintenanceCatalog || ""}
-            showCountdown={settings.maintenanceShowCountdown || "1"}
-            progress={settings.maintenanceProgress || "82"}
-          />
-        ) : (
-          <LangProvider initialLang={lang}>
-            {themeUi ? <style dangerouslySetInnerHTML={{ __html: themeUi }} /> : null}
-            <SiteLoader />
-            {children}
-            <WhatsAppFab />
-            <AnalyticsTracker />
-            <CookieConsent />
-          </LangProvider>
-        )}
+        <StyledJsxRegistry>
+          {maintenanceActive && !hasAdminSession && !isAdminPath && !isPublicGamePath ? (
+            <MaintenanceScreen
+              message={settings.maintenanceMessage || ""}
+              until={settings.maintenanceUntil || ""}
+              phoneDisplay={settings.maintenancePhoneDisplay || ""}
+              phoneLink={settings.maintenancePhoneLink || ""}
+              email={settings.maintenanceEmail || ""}
+              whatsapp={settings.maintenanceWhatsapp || ""}
+              catalog={settings.maintenanceCatalog || ""}
+              showCountdown={settings.maintenanceShowCountdown || "1"}
+              progress={settings.maintenanceProgress || "82"}
+            />
+          ) : (
+            <StoreSettingsProvider initialSettings={publicSettings}>
+              <LangProvider initialLang={lang}>
+                {themeUi ? <style dangerouslySetInnerHTML={{ __html: themeUi }} /> : null}
+                {!isAdminPath ? <SiteLoader imageUrl={String((settings as any).loadingImage || (settings as any).logoUrl || (settings as any).headerLogo || "")} /> : null}
+                {children}
+                <WhatsAppFab />
+                <AnalyticsTracker />
+                <CookieConsent />
+              </LangProvider>
+            </StoreSettingsProvider>
+          )}
+        </StyledJsxRegistry>
       </body>
     </html>
   );

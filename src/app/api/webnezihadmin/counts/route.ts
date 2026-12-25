@@ -7,7 +7,7 @@ export async function GET() {
   if (!admin) return NextResponse.json({ error: "Yetkisiz işlem." }, { status: 401 });
   const [pendingOrders, openTickets] = await Promise.all([
     prisma.order.count({ where: { status: "beklemede" } }).catch(() => 0),
-    prisma.supportTicket.count({ where: { status: "open" } }).catch(() => 0),
+    prisma.supportTicket.count({ where: { status: { in: ["acik", "open"] } } }).catch(() => 0),
   ]);
   return NextResponse.json({ pendingOrders, openTickets });
 }

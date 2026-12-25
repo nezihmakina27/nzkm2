@@ -63,7 +63,7 @@ export function AdminHomepageBrands() {
   const [boxes, setBoxes] = useState<Box[]>(defaultBoxes);
   const boxesRef = useRef<Box[]>(boxes);
   const [layout, setLayout] = useState<Record<string, string>>(LAYOUT_DEFAULTS);
-  const [bannerImage, setBannerImage] = useState("/uploads/home-banner-2df4f1.jpeg");
+  const [bannerImage, setBannerImage] = useState("/uploads/home-banner-gemini-ecd172.jpg");
   const [bannerBg, setBannerBg] = useState("#FFFFFF");
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
@@ -181,28 +181,34 @@ export function AdminHomepageBrands() {
     const src = box.image ? encodeURI(box.image) : "";
     if (!src) return <span style={{ fontSize: 11, color: "#94a3b8" }}>Boş</span>;
     const tint = /^#[0-9a-fA-F]{3,8}$/.test(box.textColor.trim()) ? box.textColor.trim() : "";
+    const realW = Math.min(800, Math.max(40, Number(layout.brandsYedekCardWidth) || 176));
+    const realH = Math.min(500, Math.max(30, Number(layout.brandsYedekCardHeight) || 76));
+    // Önizleme gerçek kutu oranını korusun (maks 140px genişlik).
+    const previewW = Math.min(140, realW);
+    const factor = previewW / realW;
     const w = box.imgWidth ? Math.min(1000, Math.max(5, Number(box.imgWidth) || 0)) : 0;
     const h = box.imgHeight ? Math.min(600, Math.max(5, Number(box.imgHeight) || 0)) : 0;
     const scale = Math.min(50, Math.max(0.1, Number(box.imgScale) || 1));
     const dx = Number(box.shiftX) || 0;
     const dy = Number(box.shiftY) || 0;
     const transforms = [
-      ...(dx || dy ? [`translate(${dx * 0.4}px, ${dy * 0.4}px)`] : []),
-      ...(scale !== 1 ? [`scale(${scale * 0.4})`] : []),
+      ...(dx || dy ? [`translate(${dx * factor}px, ${dy * factor}px)`] : []),
+      ...(scale !== 1 ? [`scale(${scale})`] : []),
     ];
     const st: any = {
-      width: w ? `${w * 0.4}px` : "100%",
-      height: h ? `${h * 0.4}px` : "100%",
+      width: w ? `${w * factor}px` : "100%",
+      height: h ? `${h * factor}px` : "100%",
       maxWidth: w ? "none" : "100%",
       maxHeight: h ? "none" : "100%",
       objectFit: "contain",
       display: "block",
       transform: transforms.length ? transforms.join(" ") : undefined,
+      transformOrigin: "center center",
     };
-    if (tint) {
-      return <div style={{ ...st, backgroundColor: tint, WebkitMaskImage: `url("${src}")`, WebkitMaskRepeat: "no-repeat", WebkitMaskPosition: "center", WebkitMaskSize: "contain", maskImage: `url("${src}")`, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain" }} />;
-    }
-    return <img src={src} alt="" style={st} />;
+    const inner = tint
+      ? <div style={{ ...st, backgroundColor: tint, WebkitMaskImage: `url("${src}")`, WebkitMaskRepeat: "no-repeat", WebkitMaskPosition: "center", WebkitMaskSize: "contain", maskImage: `url("${src}")`, maskRepeat: "no-repeat", maskPosition: "center", maskSize: "contain" }} />
+      : <img src={src} alt="" style={st} />;
+    return { inner, previewW, previewH: Math.max(36, realH * factor) };
   };
 
   return (
@@ -303,9 +309,19 @@ export function AdminHomepageBrands() {
             return (
               <div key={idx} style={{ borderBottom: "1px solid #e5e7eb", padding: "14px 16px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <div style={{ ...cardStyle, width: 72, height: 44, padding: 4, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0, background: ownBg || cardStyle.background }}>
-                    {thumbImg(box)}
-                  </div>
+                  {(() => {
+                    const t = thumbImg(box) as any;
+                    const pw = t && typeof t === "object" && "previewW" in t ? t.previewW : 140;
+                    const ph = t && typeof t === "object" && "previewH" in t ? t.previewH : 60;
+                    const inner = t && typeof t === "object" && "inner" in t ? t.inner : t;
+                    const realW = Math.min(800, Math.max(40, Number(layout.brandsYedekCardWidth) || 176));
+                    const pad = Math.max(2, Math.round((Number(layout.brandsYedekPaddingY) || 10) * (pw / realW)));
+                    return (
+                      <div style={{ ...cardStyle, width: pw, height: ph, padding: pad, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0, background: ownBg || cardStyle.background }}>
+                        {inner}
+                      </div>
+                    );
+                  })()}
                   <div style={{ flex: 1, minWidth: 160 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: "#111827" }}>Marka {idx + 1}</div>
                     <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
@@ -384,7 +400,7 @@ export function AdminHomepageBrands() {
                       </label>
                       <label style={{ display: "grid", gap: 6 }}>
                         <span style={{ fontSize: 12, color: "#475569" }}>Büyütme / ölçek</span>
-                        <input className="field-input" type="number" min={0.2} max={3} step={0.05} value={box.imgScale} placeholder="1" onChange={(e) => updateBox(idx, { imgScale: e.target.value }, false)} onBlur={(e) => updateBox(idx, { imgScale: e.target.value })} style={{ width: 110 }} />
+                        <input className="field-input" type="number" min={0.1} step={0.1} value={box.imgScale} placeholder="1 (sınırsız)" onChange={(e) => updateBox(idx, { imgScale: e.target.value }, false)} onBlur={(e) => updateBox(idx, { imgScale: e.target.value })} style={{ width: 110 }} />
                       </label>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => updateBox(idx, { imgWidth: "", imgHeight: "", imgScale: "" })}>Boyutu sıfırla</button>
                     </div>
