@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: { ignoreBuildErrors: true },
-  output: "standalone",
+  ...(process.env.NEXT_STANDALONE === "1" ? { output: "standalone" } : {}),
   poweredByHeader: false,
   allowedDevOrigins: ["10.184.186.253", "localhost", "127.0.0.1"],
   experimental: {
