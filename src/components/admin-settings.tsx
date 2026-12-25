@@ -904,15 +904,24 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
 
             <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
               <p className="ui-block-title">Yükleme Ekranı (Loading)</p>
-              <p className="ui-block-desc">Site açılışındaki yükleme ekranında ortadaki logo/görsel. Boş bırakırsanız varsayılan NM gösterilir.</p>
+              <p className="ui-block-desc">Site açılışındaki yükleme ekranında görünen logo/görsel ve yazıları buradan değiştirebilirsiniz.</p>
               <div className="field" style={{ maxWidth: 520, marginTop: 8 }}>
-                <label className="field-label">Loading görseli yükle</label>
+                <label className="field-label">Loading görseli (logo) yükle</label>
                 <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", flexWrap: "wrap" }}>
                   <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>Görsel seç<input type="file" accept="image/*" hidden onChange={async (e)=>{ const f=e.target.files?.[0]; e.target.value=""; if(!f) return; const fd=new FormData(); fd.append("file", f); const res=await fetch("/api/upload",{method:"POST",body:fd}); const data=await res.json().catch(()=>({})); if(res.ok && data.imageUrl) autoSave({ loadingImage: data.imageUrl }); }} /></label>
                   {form.loadingImage ? <button type="button" className="btn btn-ghost btn-sm" onClick={()=>autoSave({ loadingImage: "" })}>Kaldır</button> : null}
                   {form.loadingImage ? <img src={form.loadingImage} alt="" style={{ height: 56, width: 56, objectFit: "contain", border: "1px solid var(--line)", borderRadius: 999, background: "#fff", padding: 4 }} /> : null}
                 </div>
                 <p className="field-hint">PNG/JPG/WEBP yükleyebilirsiniz. Yükleme ekranındaki dairenin içinde görünür.</p>
+              </div>
+              <div className="field" style={{ maxWidth: 760, marginTop: 12 }}>
+                <label className="field-label">Üst yazı (yükleme ekranı)</label>
+                <input className="field-input" value={form.loaderTopText || ""} onChange={(e)=>set("loaderTopText", e.target.value)} onBlur={(e)=>autoSave({ loaderTopText: e.target.value })} placeholder="NEZİH MAKİNA • SİSTEM YÜKLENİYOR" />
+              </div>
+              <div className="field" style={{ maxWidth: 760, marginTop: 10 }}>
+                <label className="field-label">Alt yazı (loading altındaki yazı)</label>
+                <textarea className="field-input" rows={3} value={form.loaderSubtitleText || ""} onChange={(e)=>set("loaderSubtitleText", e.target.value)} onBlur={(e)=>autoSave({ loaderSubtitleText: e.target.value })} placeholder="DÜZ ÖRME MAKİNELERİ VE ORİJİNAL YEDEK PARÇALAR • SHIMA SEIKI & STOLL YETKİLİ TEKNİK SERVİS VE TEDARİK" style={{ resize: "vertical" }} />
+                <p className="field-hint">Bu yazı yükleme ekranının altında görünür.</p>
               </div>
             </div>
 
@@ -1534,7 +1543,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
 
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: 10 }}>
                     {([
-                      { label: "Shima", prefix: "heroCardShima", defImg: "/uploads/stoll-card-3.jpg?v=2", defScale: "2.3", defX: "0", defY: "0" },
+                      { label: "Shıma", prefix: "heroCardShima", defImg: "/uploads/stoll-card-3.jpg?v=2", defScale: "2.3", defX: "0", defY: "0" },
                       { label: "Stoll", prefix: "heroCardStoll", defImg: "/uploads/shima-card-3.jpg?v=2", defScale: "2", defX: "0", defY: "4" },
                     ] as const).map((c) => {
                       const img = String(form[(c.prefix+"Image") as keyof typeof form] || "") || c.defImg;
@@ -1545,7 +1554,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                       const filter = String(form[(c.prefix+"Filter") as keyof typeof form] || "none");
                       const bodyBgRaw = form[(c.prefix+"BodyBg") as keyof typeof form];
                       const bodyBg = bodyBgRaw !== undefined && bodyBgRaw !== "" ? String(bodyBgRaw) : (String(form.heroBrandCardsBodyBg || "") || "#005099");
-                      const btnText = String(form[(c.prefix+"BtnText") as keyof typeof form] || "") || (c.label === "Shima" ? "Shima Seiki Parçalarını Gör →" : "Stoll Parçalarını Gör →");
+                      const btnText = String(form[(c.prefix+"BtnText") as keyof typeof form] || "") || (c.label === "Shıma" ? "Shıma Seıkı Parçalarını Gör →" : "Stoll Parçalarını Gör →");
                       const btnColor = String(form[(c.prefix+"BtnColor") as keyof typeof form] || "#111827");
                       const btnBg = String(form[(c.prefix+"BtnBg") as keyof typeof form] ?? "#FFFFFF");
                       return (
@@ -1648,7 +1657,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
                   {([
-                    { key: "Shima", label: "SHIMA Tanıtım Kartı", prefix: "promoShima", defImg: "/uploads/promo-shima.png", defBtn: "İKİNCİ EL MAKİNA LİSTESİ" },
+                    { key: "Shıma", label: "SHIMA Tanıtım Kartı", prefix: "promoShima", defImg: "/uploads/promo-shima.png", defBtn: "İKİNCİ EL MAKİNA LİSTESİ" },
                     { key: "Stoll", label: "STOLL Tanıtım Kartı", prefix: "promoStoll", defImg: "/uploads/promo-stoll.png", defBtn: "İKİNCİ EL MAKİNA LİSTESİ" },
                   ] as const).map((c) => {
                     const imgKey = (c.prefix + "Image") as keyof typeof form;
@@ -1757,11 +1766,11 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               </div>
 
               <div style={{ marginTop: 18, borderTop: "1px solid var(--line)", paddingTop: 18 }}>
-                <h3 style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700 }}>Marka Kartları (Shima / Stoll)</h3>
+                <h3 style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700 }}>Marka Kartları (Shıma / Stoll)</h3>
                 <p className="ui-block-desc" style={{ marginTop: 0 }}>Fotoğraf, arka plan, resim rengi/filtre ve konumu buradan ayarlayın. Arka planı boş bırakıp “Şeffaf yap” derseniz arka plan kalkar.</p>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
                   {([
-                    { key: "Shima", label: "Shima Seiki Kartı", prefix: "heroCardShima", defImg: "/uploads/stoll-card-3.jpg?v=2" },
+                    { key: "Shıma", label: "Shıma Seıkı Kartı", prefix: "heroCardShima", defImg: "/uploads/stoll-card-3.jpg?v=2" },
                     { key: "Stoll", label: "Stoll Kartı", prefix: "heroCardStoll", defImg: "/uploads/shima-card-3.jpg?v=2" },
                   ] as const).map((c) => {
                     const imgKey = (c.prefix + "Image") as keyof typeof form;
@@ -1864,7 +1873,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                           <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Alt yazı / buton alanı</div>
                           <div className="field" style={{ marginBottom: 10 }}>
                             <label className="field-label">Buton yazısı</label>
-                            <input className="field-input" value={String(form[(c.prefix + "BtnText") as keyof typeof form] || "")} onChange={(e)=>set((c.prefix+"BtnText") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BtnText")]: e.target.value } as any)} placeholder={c.key === "Shima" ? "Shima Seiki Parçalarını Gör →" : "Stoll Parçalarını Gör →"} />
+                            <input className="field-input" value={String(form[(c.prefix + "BtnText") as keyof typeof form] || "")} onChange={(e)=>set((c.prefix+"BtnText") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BtnText")]: e.target.value } as any)} placeholder={c.key === "Shıma" ? "Shıma Seıkı Parçalarını Gör →" : "Stoll Parçalarını Gör →"} />
                           </div>
                           <div className="field" style={{ marginBottom: 10 }}>
                             <label className="field-label">Alt alan resmi (buton üstü, isteğe bağlı)</label>
@@ -1967,7 +1976,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               <button type="button" className="btn secondary small" onClick={()=>{
                 const defs: Record<string,string> = {
                   footerCompany: form.footerCompany || "NEZİH MAKİNA TEKSTİL SANAYİ TİC. LTD. ŞTİ.",
-                  footerDescription: form.footerDescription || "Shıma Seiki ve Stoll düz örgü triko makinaları için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi.",
+                  footerDescription: form.footerDescription || "Shıma Seıkı ve Stoll düz örgü triko makinaları için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi.",
                   footerAddress: form.footerAddress || "Tekstil Kent Mahallesi 1. Sanayi Caddesi No: 124 Şahinbey / Gaziantep",
                   footerMapUrl: form.footerMapUrl || "https://www.google.com/maps/search/?api=1&query=Tekstil+Kent+Mahallesi+1.+Sanayi+Caddesi+No%3A+124+%C5%9Eahinbey+%2F+Gaziantep",
                   footerPhone1: form.footerPhone1 || "+90 532 686 11 43",
@@ -2024,7 +2033,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               </div>
 
               <div className="field"><label className="field-label">Firma adı</label><input className="field-input" value={form.footerCompany || "NEZİH MAKİNA TEKSTİL SANAYİ TİC. LTD. ŞTİ."} onChange={(e)=>set("footerCompany", e.target.value)} onBlur={(e)=>autoSave({ footerCompany: e.target.value })} placeholder="NEZİH MAKİNA TEKSTİL SANAYİ TİC. LTD. ŞTİ." /></div>
-              <div className="field"><label className="field-label">Açıklama yazısı</label><textarea className="field-input" rows={3} value={form.footerDescription || "Shıma Seiki ve Stoll düz örgü triko makinaları için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi."} onChange={(e)=>set("footerDescription", e.target.value)} onBlur={(e)=>autoSave({ footerDescription: e.target.value })} placeholder="Footer açıklama metni" /></div>
+              <div className="field"><label className="field-label">Açıklama yazısı</label><textarea className="field-input" rows={3} value={form.footerDescription || "Shıma Seıkı ve Stoll düz örgü triko makinaları için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi."} onChange={(e)=>set("footerDescription", e.target.value)} onBlur={(e)=>autoSave({ footerDescription: e.target.value })} placeholder="Footer açıklama metni" /></div>
               <div className="field"><label className="field-label">Adres</label><textarea className="field-input" rows={2} value={form.footerAddress || "Tekstil Kent Mahallesi 1. Sanayi Caddesi No: 124 Şahinbey / Gaziantep"} onChange={(e)=>set("footerAddress", e.target.value)} onBlur={(e)=>autoSave({ footerAddress: e.target.value })} placeholder="Adres" /></div>
               <div className="field"><label className="field-label">Harita linki (Google Maps URL)</label><input className="field-input" value={form.footerMapUrl || "https://www.google.com/maps/search/?api=1&query=Tekstil+Kent+Mahallesi+1.+Sanayi+Caddesi+No%3A+124+%C5%9Eahinbey+%2F+Gaziantep"} onChange={(e)=>set("footerMapUrl", e.target.value)} onBlur={(e)=>autoSave({ footerMapUrl: e.target.value })} placeholder="https://www.google.com/maps/..." /></div>
 

@@ -160,7 +160,7 @@ export function MaintenanceScreen({
             <div>
               <div className="nm-mx-brandline">
                 <span className="nm-mx-brand">NEZİH <span className="nm-mx-brand-accent">MAKİNA</span></span>
-                <span className="nm-mx-pill">Shima Seiki • Stoll • Yedek Parça</span>
+                <span className="nm-mx-pill">Shıma Seıkı • Stoll • Yedek Parça</span>
               </div>
               <div className="nm-mx-subbrand">TRİKO TEKSTİL SAN. VE TİC. LTD. ŞTİ.</div>
             </div>

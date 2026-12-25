@@ -31,7 +31,7 @@
   border-top: 2px solid var(--nm-gold);
   border-bottom: 4px solid var(--nm-gold);
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
-  z-index: 999;
+  z-index: 5;
 }
 
 .nm-ticker-bar {

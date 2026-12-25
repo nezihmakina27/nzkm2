@@ -177,6 +177,8 @@ export function SiteHeader() {
       <Link href="/urunler" className={`nav-link mobile-only-nav ${pathname.startsWith("/urunler") ? "active" : ""}`}>{L.products}</Link>
       <Link href="/favoriler" className={`nav-link mobile-only-nav ${pathname.startsWith("/favoriler") ? "active" : ""}`}>{L.favorites}</Link>
       <Link href="/#iletisim" className={`nav-link mobile-only-nav ${pathname.startsWith("/#iletisim") ? "active" : ""}`}>{L.contact}</Link>
+      <Link href="/hakkimizda" className={`nav-link mobile-only-nav ${pathname.startsWith("/hakkimizda") ? "active" : ""}`}>{lang === "tr" ? "Hakkımızda" : lang === "en" ? "About Us" : lang === "ar" ? "من نحن" : "Sobre Nós"}</Link>
+      <Link href="/sss" className={`nav-link mobile-only-nav ${pathname.startsWith("/sss") ? "active" : ""}`}>{lang === "tr" ? "Sık Sorulan Sorular" : lang === "en" ? "FAQ" : lang === "ar" ? "الأسئلة الشائعة" : "Perguntas Frequentes"}</Link>
       <a className="nav-link nav-phone mobile-only-nav" href={`tel:${SITE.phone}`}>
         <Phone size={15} aria-hidden="true" />
         <span>{texts.navWhatsapp}</span>

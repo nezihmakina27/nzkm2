@@ -98,6 +98,8 @@ export const SETTING_DEFAULTS: Settings = {
   homeBannerImage: "/uploads/home-banner-gemini-ecd172.jpg",
   homeBannerBg: "#FFFFFF",
   loadingImage: "",
+  loaderTopText: "NEZİH MAKİNA • SİSTEM YÜKLENİYOR",
+  loaderSubtitleText: "DÜZ ÖRME MAKİNELERİ VE ORİJİNAL YEDEK PARÇALAR • SHIMA SEIKI & STOLL YETKİLİ TEKNİK SERVİS VE TEDARİK",
   cargoLogoBg: "",
   heroSlideInterval: "2",
   heroSlideDirection: "left",

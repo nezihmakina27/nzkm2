@@ -24,10 +24,10 @@ const IconMail = () => (
 );
 
 const T = {
-  tr: { address: "Adres", phone: "Telefon", email: "E-posta", social: "Sosyal Medya", catalog: "Katalog", whatsappCatalog: "WhatsApp Katalog", mapLabel: "Adresi Google Haritalar'da aç", openMap: "Konum Gör", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Şti. Tüm hakları saklıdır. Sitedeki tüm ürün görselleri, teknik bilgiler ve içerikler izinsiz kopyalanamaz veya çoğaltılamaz.", desc: "Shıma Seıkı ve Stoll düz örgü triko makinaları için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi." },
-  en: { address: "Address", phone: "Phone", email: "Email", social: "Social Media", catalog: "Catalog", whatsappCatalog: "WhatsApp Catalog", mapLabel: "Open address in Google Maps", openMap: "View Location", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. All rights reserved. All product images, technical information and content on this site may not be copied or reproduced without permission.", desc: "Spare parts supplier for Shıma Seıkı and Stoll flat knitting machines, including electronic boards for uninterrupted production." },
-  ar: { address: "العنوان", phone: "الهاتف", email: "البريد الإلكتروني", social: "وسائل التواصل", catalog: "الكتالوج", whatsappCatalog: "كتالوج واتساب", mapLabel: "افتح العنوان في خرائط Google", openMap: "عرض الموقع", rights: "© 2026 نزيه ماكينة. جميع الحقوق محفوظة. لا يجوز نسخ أو إعادة إنتاج صور المنتجات والمعلومات التقنية والمحتوى دون إذن.", desc: "مورد قطع غيار لآلات الحياكة المسطحة Shıma Seıkı وStoll، بما في ذلك اللوحات الإلكترونية لضمان إنتاج مستمر." },
-  pt: { address: "Endereço", phone: "Telefone", email: "E-mail", social: "Redes Sociais", catalog: "Catálogo", whatsappCatalog: "Catálogo WhatsApp", mapLabel: "Abrir endereço no Google Maps", openMap: "Ver Localização", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Todos os direitos reservados. Imagens, informações técnicas e conteúdos do site não podem ser copiados sem permissão.", desc: "Fornecedor de peças para máquinas de malharia retilínea Shıma Seıkı e Stoll, incluindo placas eletrônicas para produção contínua." },
+  tr: { address: "Adres", phone: "Telefon", email: "E-posta", social: "Sosyal Medya", catalog: "Katalog", whatsappCatalog: "WhatsApp Katalog", mapLabel: "Adresi Google Haritalar'da aç", openMap: "Konum Gör", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Şti. Tüm hakları saklıdır. Sitedeki tüm ürün görselleri, teknik bilgiler ve içerikler izinsiz kopyalanamaz veya çoğaltılamaz.", desc: "Shıma Seıkı ve Stoll düz örgü triko makineleri için kesintisiz üretim sağlayan elektronik kartlar dahil yedek parça tedarikçisi.", pages: "Kurumsal", about: "Hakkımızda", faq: "Sık Sorulan Sorular" },
+  en: { address: "Address", phone: "Phone", email: "Email", social: "Social Media", catalog: "Catalog", whatsappCatalog: "WhatsApp Catalog", mapLabel: "Open address in Google Maps", openMap: "View Location", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. All rights reserved. All product images, technical information and content on this site may not be copied or reproduced without permission.", desc: "Spare parts supplier for Shıma Seıkı and Stoll flat knitting machines, including electronic boards for uninterrupted production.", pages: "Corporate", about: "About Us", faq: "FAQ" },
+  ar: { address: "العنوان", phone: "الهاتف", email: "البريد الإلكتروني", social: "وسائل التواصل", catalog: "الكتالوج", whatsappCatalog: "كتالوج واتساب", mapLabel: "افتح العنوان في خرائط Google", openMap: "عرض الموقع", rights: "© 2026 Nezih Makina. جميع الحقوق محفوظة.", desc: "مورد قطع غيار لماكينات التريكو المسطحة Shıma Seıkı وStoll.", pages: "المؤسسة", about: "من نحن", faq: "الأسئلة الشائعة" },
+  pt: { address: "Endereço", phone: "Telefone", email: "E-mail", social: "Redes Sociais", catalog: "Catálogo", whatsappCatalog: "Catálogo WhatsApp", mapLabel: "Abrir endereço no Google Maps", openMap: "Ver Localização", rights: "© 2026 Nezih Makina Triko Tekstil San. Tic. Ltd. Todos os direitos reservados.", desc: "Fornecedor de peças para máquinas de malharia retilínea Shıma Seıkı e Stoll, incluindo placas eletrônicas para produção contínua.", pages: "Institucional", about: "Sobre Nós", faq: "Perguntas Frequentes" },
 } as const;
 
 export function SiteFooter() {
@@ -141,6 +141,20 @@ export function SiteFooter() {
             </a>
           </div>
         </div>
+
+        <div className="footer-box">
+          <p className="footer-head" style={{ color: textColor }}>{t.pages}</p>
+          <div className="footer-socials">
+            <a className="footer-social" href="/hakkimizda" aria-label={t.about}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" /><path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/><circle cx="12" cy="16.5" r="0.7" fill="currentColor"/></svg>
+              <span>{t.about}</span>
+            </a>
+            <a className="footer-social" href="/sss" aria-label={t.faq}>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.9.8-1.7 1.3-1.7 2.7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/><circle cx="12" cy="16.2" r="0.8" fill="currentColor"/></svg>
+              <span>{t.faq}</span>
+            </a>
+          </div>
+        </div>
       </div>
 
       <div className="footer-bottom-wrap">
@@ -151,7 +165,7 @@ export function SiteFooter() {
 
       <style>{`
         .site-footer { padding: 48px 0 0; border-top: 1px solid #003D75; background: #00294F; color: #FFFFFF; }
-        .footer-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.16); }
+        .footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.16); }
         .footer-box { min-width: 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); border-radius: 14px; padding: 20px 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
         .footer-head { margin: 0 0 14px; padding-bottom: 12px; font-size: 17px; font-weight: 700; letter-spacing: 0.01em; color: #FFFFFF; display: flex; align-items: flex-start; gap: 10px; min-height: 62px; border-bottom: 1px solid rgba(255,255,255,0.35); box-sizing: border-box; }
         .footer-head-long { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.55; letter-spacing: 0.01em; overflow-wrap: anywhere; word-break: break-word; min-height: 62px; }
@@ -170,7 +184,7 @@ export function SiteFooter() {
         .footer-bottom-wrap { margin-top: 14px; background: #193054; border-top: 1px solid rgba(255,255,255,0.14); }
         .footer-bottom { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 20px 24px 28px; font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.82); letter-spacing: 0.01em; }
         .footer-bottom p { margin: 0; text-align: center; line-height: 1.9; max-width: 980px; }
-        @media (max-width: 1300px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 1100px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 700px) {
           .footer-grid { grid-template-columns: 1fr; gap: 22px; }
           .footer-box { padding: 18px 16px; text-align: center; }

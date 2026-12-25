@@ -4,21 +4,21 @@ import { BrandCatalog } from "@/components/brand-catalog";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Shima Seiki Yedek Parça | Nezih Makina - nezihmakina27.com" },
+  title: { absolute: "Shıma Seıkı Yedek Parça | Nezih Makina - nezihmakina27.com" },
   description:
-    "Shima Seiki triko ve örme makineleri için yedek parça. Nezih Makina güvencesiyle Shima Seiki makina parçaları, stoktan hızlı teslimat ve teknik destek. nezihmakina27.com",
+    "Shıma Seıkı triko ve örme makineleri için yedek parça. Nezih Makina güvencesiyle Shıma Seıkı makina parçaları, stoktan hızlı teslimat ve teknik destek. nezihmakina27.com",
   alternates: { canonical: "/shima" },
   keywords: [
-    "Shima Seiki yedek parça",
-    "Shima yedek parça",
-    "Shima Seiki makina parçası",
-    "Shima triko makinası yedek parça",
+    "Shıma Seıkı yedek parça",
+    "Shıma yedek parça",
+    "Shıma Seıkı makina parçası",
+    "Shıma triko makinası yedek parça",
     "Nezih Makina",
   ],
   openGraph: {
-    title: "Shima Seiki Yedek Parça | Nezih Makina",
+    title: "Shıma Seıkı Yedek Parça | Nezih Makina",
     description:
-      "Shima Seiki triko makineleri için yedek parça ve teknik destek. Stoktan hızlı teslimat.",
+      "Shıma Seıkı triko makineleri için yedek parça ve teknik destek. Stoktan hızlı teslimat.",
     url: "/shima",
   },
 };

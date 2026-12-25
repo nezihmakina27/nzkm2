@@ -38,12 +38,12 @@ const DEFAULT_SLIDES: Slide[] = [
   },
   {
     eyebrow: "Nezih Makina Yedek Parça",
-    title: "Shima & Stoll İçin Tek Adres",
+    title: "Shıma & Stoll İçin Tek Adres",
     text: "Nezih Makina olarak triko makineleri ve yedek parçalar için doğru ürünü bulun, hızlı teklif alın.",
     href: "/urunler",
     button: "Tüm Ürünleri İncele",
     image: "/uploads/hero-fallback.jpeg",
-    imageAlt: "Nezih Makina yedek parça - Shima Seiki ve Stoll",
+    imageAlt: "Nezih Makina yedek parça - Shıma Seıkı ve Stoll",
   },
 ];
 

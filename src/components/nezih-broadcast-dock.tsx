@@ -7,7 +7,7 @@ import { fetchMarketTicker, type NmTickerItem } from "@/lib/market-ticker-adapte
 const COMPANY = "NEZİH MAKİNA TRİKO TEKSTİL SAN. VE TİC. LTD. ŞTİ.";
 
 const FALLBACK_HEADLINES = [
-  "Shima Seiki ve Stoll yedek parçalarında güncel stok ve hızlı tedarik.",
+  "Shıma Seıkı ve Stoll yedek parçalarında güncel stok ve hızlı tedarik.",
   "İkinci el triko makinalarında alım-satımda güvenilir çözüm ortağınız.",
   "Yedek parça, servis ve teknik destek için hemen iletişime geçin."
 ];

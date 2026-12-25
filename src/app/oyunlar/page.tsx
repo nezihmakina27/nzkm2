@@ -13,7 +13,7 @@ const GAMES = [
 ];
 
 const EXTRAS = [
-  { id: "bakim3d", name: "Bakım Modu (3D Galaxian)", desc: "Shima Seiki temalı bakım ekranı", file: "/oyunlar/bakim-modu-3d-galaxian.html", color: "#10b981", emoji: "🛠️" },
+  { id: "bakim3d", name: "Bakım Modu (3D Galaxian)", desc: "Shıma Seıkı temalı bakım ekranı", file: "/oyunlar/bakim-modu-3d-galaxian.html", color: "#10b981", emoji: "🛠️" },
   { id: "bakim", name: "Bakım Modu", desc: "Bakım ekranı tasarımı", file: "/oyunlar/bakim-modu.html", color: "#3b82f6", emoji: "⚙️" },
 ];
 

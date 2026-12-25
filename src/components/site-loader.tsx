@@ -10,7 +10,7 @@ const PHASES = [
   { min: 100, label: "Hazır" },
 ];
 
-export function SiteLoader({ imageUrl = "" }: { imageUrl?: string }) {
+export function SiteLoader({ imageUrl = "", topText = "NEZİH MAKİNA • SİSTEM YÜKLENİYOR", subtitleText = "DÜZ ÖRME MAKİNELERİ VE ORİJİNAL YEDEK PARÇALAR • SHIMA SEIKI & STOLL YETKİLİ TEKNİK SERVİS VE TEDARİK" }: { imageUrl?: string; topText?: string; subtitleText?: string }) {
   const [progress, setProgress] = useState(0);
   const [displayProgress, setDisplayProgress] = useState(0);
   const [status, setStatus] = useState(PHASES[0].label);
@@ -142,7 +142,7 @@ export function SiteLoader({ imageUrl = "" }: { imageUrl?: string }) {
 
       <div className="nm-viewport">
         <div className="nm-top-bar">
-          <div className="nm-top-pill">NEZİH MAKİNA · SİSTEM YÜKLENİYOR</div>
+          <div className="nm-top-pill">{topText}</div>
         </div>
 
         <div className="nm-stage">
@@ -201,7 +201,7 @@ export function SiteLoader({ imageUrl = "" }: { imageUrl?: string }) {
               <span className="nm-status-dot" aria-hidden="true" />
               <span className={"nm-status-text" + (statusFading ? " is-fading" : "")}>{status}</span>
             </div>
-            <div className="nm-subtitle">TEKNİK &amp; ENDÜSTRİYEL ÇÖZÜMLER</div>
+            <div className="nm-subtitle">{subtitleText}</div>
           </div>
         </div>
 

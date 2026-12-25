@@ -40,11 +40,11 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://nezihmakina27.com"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Nezih Makina Yedek Parça | Shima Seiki & Stoll Triko Makina Parçaları",
+    default: "Nezih Makina Yedek Parça | Shıma Seıkı & Stoll Triko Makina Parçaları",
     template: "%s | Nezih Makina Yedek Parça",
   },
   description:
-    "Nezih Makina yedek parça: Shima Seiki ve Stoll triko makineleri için orijinal uyumlu yedek parça, makina ve teknik destek. Stoktan hızlı teslimat, güvenilir tedarik. nezihmakina27.com",
+    "Nezih Makina yedek parça: Shıma Seıkı ve Stoll triko makineleri için orijinal uyumlu yedek parça, makina ve teknik destek. Stoktan hızlı teslimat, güvenilir tedarik. nezihmakina27.com",
   applicationName: "Nezih Makina",
   keywords: [
     "nezih makina yedek parça",
@@ -52,15 +52,15 @@ export const metadata: Metadata = {
     "nezihmakina27",
     "nezihmakina27.com",
     "triko makinası yedek parça",
-    "Shima Seiki yedek parça",
+    "Shıma Seıkı yedek parça",
     "Stoll yedek parça",
-    "Shima yedek parça",
+    "Shıma yedek parça",
     "Stoll yedek parçaları",
     "örme makinası yedek parça",
     "triko makinası yıkama",
-    "kafa bakımı döş yıkama",
+    "kafa bakımı plaka yıkama",
     "triko makinası bakım",
-    "Shima Seiki bakım",
+    "Shıma Seıkı bakım",
     "Stoll bakım",
     "endüstriyel yedek parça",
     "tekstil makinası yedek parça",
@@ -73,15 +73,15 @@ export const metadata: Metadata = {
     locale: "tr_TR",
     url: siteUrl,
     siteName: "Nezih Makina Yedek Parça",
-    title: "Nezih Makina Yedek Parça | Shima Seiki & Stoll Triko Makina Parçaları",
+    title: "Nezih Makina Yedek Parça | Shıma Seıkı & Stoll Triko Makina Parçaları",
     description:
-      "Nezih Makina yedek parça: Shima Seiki ve Stoll triko makineleri için yedek parça, makina ve teknik destek. Stoktan hızlı teslimat.",
+      "Nezih Makina yedek parça: Shıma Seıkı ve Stoll triko makineleri için yedek parça, makina ve teknik destek. Stoktan hızlı teslimat.",
     images: [{ url: "/uploads/brands-banner-user.jpeg", width: 1200, height: 630, alt: "Nezih Makina Yedek Parça" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nezih Makina Yedek Parça | Shima Seiki & Stoll",
-    description: "Shima Seiki ve Stoll triko makineleri için yedek parça, makina ve teknik destek. nezihmakina27.com",
+    title: "Nezih Makina Yedek Parça | Shıma Seıkı & Stoll",
+    description: "Shıma Seıkı ve Stoll triko makineleri için yedek parça, makina ve teknik destek. nezihmakina27.com",
     images: ["/uploads/brands-banner-user.jpeg"],
   },
   robots: {
@@ -162,7 +162,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         url: siteUrl,
         image: `${siteUrl}/uploads/brands-banner-user.jpeg`,
         description:
-          "Shima Seiki ve Stoll triko makineleri için yedek parça, makina ve teknik destek. Stoktan hızlı teslimat.",
+          "Shıma Seıkı ve Stoll triko makineleri için yedek parça, makina ve teknik destek. Stoktan hızlı teslimat.",
         telephone: "+90 532 686 11 43",
         email: "nezihmakina2727@gmail.com",
         address: {
@@ -174,7 +174,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         },
         areaServed: "TR",
         knowsAbout: [
-          "Shima Seiki yedek parça",
+          "Shıma Seıkı yedek parça",
           "Stoll yedek parça",
           "triko makinası yedek parça",
           "örme makinası yedek parça",
@@ -208,7 +208,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <StoreSettingsProvider initialSettings={publicSettings}>
               <LangProvider initialLang={lang}>
                 {themeUi ? <style dangerouslySetInnerHTML={{ __html: themeUi }} /> : null}
-                {!isAdminPath ? <SiteLoader imageUrl={String((settings as any).loadingImage || (settings as any).logoUrl || (settings as any).headerLogo || "")} /> : null}
+                {!isAdminPath ? <SiteLoader imageUrl={String((settings as any).loadingImage || (settings as any).logoUrl || (settings as any).headerLogo || "")} topText={String((settings as any).loaderTopText || "NEZİH MAKİNA • SİSTEM YÜKLENİYOR")} subtitleText={String((settings as any).loaderSubtitleText || "DÜZ ÖRME MAKİNELERİ VE ORİJİNAL YEDEK PARÇALAR • SHIMA SEIKI & STOLL YETKİLİ TEKNİK SERVİS VE TEDARİK")} /> : null}
                 {children}
                 <WhatsAppFab />
                 <AnalyticsTracker />

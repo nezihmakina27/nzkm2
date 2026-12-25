@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "Hakkımızda | Nezih Makina - 20 Yıllık Tecrübe" },
   description:
-    "Nezih Makina, 20 yılı aşkın tecrübesiyle Shima Seiki ve Stoll triko makineleri için yedek parça, kafa bakımı, döş yıkama ve teknik destek sunar.",
+    "Nezih Makina, 20 yılı aşkın tecrübesiyle Shıma Seıkı ve Stoll triko makineleri için yedek parça, kafa bakımı, plaka yıkama ve teknik destek sunar.",
   alternates: { canonical: "/hakkimizda" },
 };
 
@@ -33,7 +33,7 @@ export default function HakkimizdaPage() {
               <div style={{ border: "1px solid #D7DFE8", borderRadius: 14, background: "#fff", padding: 24 }}>
                 <h2 style={{ margin: "0 0 10px", fontSize: 22, color: "#0f172a" }}>20 Yıllık Tecrübe, Profesyonel Hizmet</h2>
                 <p style={{ margin: 0, color: "#475569", lineHeight: 1.85, fontSize: 15 }}>
-                  20 yıldır triko makinaları sektöründe hizmet veren Nezih Makina; <strong>Shima Seiki</strong> ve <strong>Stoll</strong>
+                  20 yıldır triko makinaları sektöründe hizmet veren Nezih Makina; <strong>Shıma Seıkı</strong> ve <strong>Stoll</strong>
                   {" "}düz örme triko makineleri üzerine uzmanlaşmıştır. Yıllar içinde edindiğimiz bilgi birikimi ve sahadaki tecrübemizle,
                   müşterilerimize sadece ürün değil, gerçek bir çözüm ortağı sunuyoruz. İhtiyacınız olan yedek parçayı doğru şekilde belirler,
                   hızlı tedarik eder ve üretiminizin aksamaması için yanınızda oluruz.
@@ -46,10 +46,10 @@ export default function HakkimizdaPage() {
                   Nezih Makina olarak triko makinaları için kapsamlı hizmet sunuyoruz:
                 </p>
                 <ul style={{ margin: 0, paddingLeft: 20, color: "#475569", lineHeight: 1.9, fontSize: 15 }}>
-                  <li><strong>Shima Seiki yedek parça</strong> tedariği</li>
+                  <li><strong>Shıma Seıkı yedek parça</strong> tedariği</li>
                   <li><strong>Stoll yedek parça</strong> tedariği</li>
                   <li><strong>Triko makinası kafa bakımı</strong></li>
-                  <li><strong>Döş yıkama</strong> hizmeti</li>
+                  <li><strong>Plaka yıkama</strong> hizmeti</li>
                   <li>Makina teknik destek ve danışmanlık</li>
                   <li>Uygun fiyatlı, güvenilir ve hızlı tedarik</li>
                 </ul>
@@ -68,13 +68,13 @@ export default function HakkimizdaPage() {
               <div style={{ border: "1px solid #D7DFE8", borderRadius: 14, background: "#F8FAFC", padding: 24 }}>
                 <h2 style={{ margin: "0 0 10px", fontSize: 22, color: "#0f172a" }}>Bizimle İletişime Geçin</h2>
                 <p style={{ margin: "0 0 14px", color: "#475569", lineHeight: 1.85, fontSize: 15 }}>
-                  Shima Seiki veya Stoll makinanız için yedek parça, kafa bakımı ya da döş yıkama ihtiyacınız varsa bize ulaşın.
+                  Shıma Seıkı veya Stoll makinanız için yedek parça, kafa bakımı ya da plaka yıkama ihtiyacınız varsa bize ulaşın.
                   Uzman ekibimiz size en uygun çözümü sunmak için hazır.
                 </p>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                   <Link href="/iletisim" className="btn btn-primary btn-sm">İletişim</Link>
                   <Link href="/urunler" className="btn btn-outline btn-sm">Ürünleri İncele</Link>
-                  <Link href="/makina-yikama-bakim" className="btn btn-ghost btn-sm">Kafa Bakımı & Döş Yıkama</Link>
+                  <Link href="/makina-yikama-bakim" className="btn btn-ghost btn-sm">Kafa Bakımı & Plaka Yıkama</Link>
                 </div>
               </div>
             </div>

@@ -18,12 +18,12 @@ type CardDef = {
 const DEFAULTS: CardDef[] = [
   {
     key: "shima",
-    name: "Shima Seiki",
-    description: "Shima Seiki makineleri için uyumlu yedek parçalar",
+    name: "Shıma Seıkı",
+    description: "Shıma Seıkı makineleri için uyumlu yedek parçalar",
     href: "/urunler?grup=shima-yedek-parcalari",
-    button: "Shima Seiki Parçalarını Gör →",
+    button: "Shıma Seıkı Parçalarını Gör →",
     image: "/uploads/stoll-card-3.jpg?v=2",
-    imageAlt: "Shima Seiki logosu",
+    imageAlt: "Shıma Seıkı logosu",
     scale: 2.3,
     offsetX: 0,
     offsetY: 0,

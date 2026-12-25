@@ -781,7 +781,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlideDef[] = [
 ];
 
 export const DEFAULT_WORK_BRANDS: WorkBrandDef[] = [
-  { name: "Shıma Seiki", sub: "Yedek parça", icon: "sparkles", image: "", href: "" },
+  { name: "Shıma Seıkı", sub: "Yedek parça", icon: "sparkles", image: "", href: "" },
   { name: "Groz", sub: "Endüstriyel", icon: "shield", image: "", href: "" },
   { name: "Kern", sub: "Makina", icon: "cog", image: "", href: "" },
   { name: "Sugiura", sub: "Parça", icon: "wrench", image: "", href: "" },

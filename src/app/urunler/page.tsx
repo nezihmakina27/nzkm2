@@ -13,12 +13,12 @@ import { ProductCard } from "@/components/product-card";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Yedek Parçalar | Shima Seiki & Stoll Triko Makina Parçaları",
-  description: "Nezih Makina yedek parça kataloğu: Shima Seiki ve Stoll triko makineleri için yedek parçaları inceleyin. Stoktan hızlı teslimat, güvenilir tedarik.",
+  title: "Yedek Parçalar | Shıma Seıkı & Stoll Triko Makina Parçaları",
+  description: "Nezih Makina yedek parça kataloğu: Shıma Seıkı ve Stoll triko makineleri için yedek parçaları inceleyin. Stoktan hızlı teslimat, güvenilir tedarik.",
   alternates: { canonical: "/urunler" },
   openGraph: {
-    title: "Nezih Makina Yedek Parçalar | Shima Seiki & Stoll",
-    description: "Shima Seiki ve Stoll triko makineleri için yedek parçalar. Nezih Makina güvencesiyle stoktan hızlı teslimat.",
+    title: "Nezih Makina Yedek Parçalar | Shıma Seıkı & Stoll",
+    description: "Shıma Seıkı ve Stoll triko makineleri için yedek parçalar. Nezih Makina güvencesiyle stoktan hızlı teslimat.",
     url: "/urunler",
   },
 };
@@ -84,7 +84,7 @@ export default async function UrunlerPage({ searchParams }: Props) {
   const isShima = /shima/i.test(groupCategory?.name || grup);
   const isStoll = /stoll/i.test(groupCategory?.name || grup);
   const sideTitle = groupCategory ? (lang==='tr'?'Makina adları':lang==='en'?'Machine names':lang==='ar'?'أسماء الماكينات':'Nomes das máquinas') : (lang==='tr'?'Kataloglar':lang==='en'?'Catalogs':lang==='ar'?'الكتالوجات':'Catálogos');
-  const allLabel = groupCategory ? (isShima ? "SHIMA SEIKI" : isStoll ? "STOLL" : (lang==='tr'?'Tüm modeller':lang==='en'?'All models':lang==='ar'?'كل الموديلات':'Todos os modelos')) : (lang==='tr'?'Tüm ürünler':lang==='en'?'All products':lang==='ar'?'كل المنتجات':'Todos os produtos');
+  const allLabel = groupCategory ? (isShima ? "SHIMA SEIKI" : isStoll ? "STOLL" : (lang==='tr'?'Tüm modeller':lang==='en'?'All models':lang==='ar'?'كل الموديلات':'Todos os modelos')) : (lang==='tr'?'Kategori seç':lang==='en'?'Select category':lang==='ar'?'اختر الفئة':'Selecionar categoria');
   const sideItems = groupCategory ? groupChildren : categories;
   const baseParams = new URLSearchParams();
   if (grup) baseParams.set("grup", grup);

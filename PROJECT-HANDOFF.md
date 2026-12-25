@@ -468,3 +468,51 @@ px tsc --noEmit --pretty false filtrelemesinde bu dosyalarda hata yok. Lokal API
 - **API & Güvenlik:** `GET /api/brands` herkese açık yanıtta yalnızca `id, name, logo, icon, order` döndürüyor (admin oturumunda tam kayıt). `PUT /api/orders/[id]` durum beyaz listesi doğrulaması eklendi. `GET /api/webnezihadmin/counts` destek sayacı `["acik", "open"]` olarak hizalandı. `DELETE /api/products/[id]` geçmiş sipariş kalemlerini silmek yerine bağlı sipariş varsa `409` uyarısı veriyor. `src/proxy.ts` `/uploads/originals/*` için `jose` ile gerçek JWT imza doğrulaması yapıyor. `src/lib/auth.ts` cihaz anahtarı karşılaştırmasında `crypto.timingSafeEqual` kullanıyor. Tüm `/webnezihadmin/**/page.tsx` sayfaları `requireAdmin()` kullanacak şekilde güncellendi.
 - **Tip & Temizlik:** `src/lib/theme.ts`, `src/components/admin-products.tsx` ve `src/app/webnezihadmin/musteriler/page.tsx` tip hataları giderildi; 6 kopya iç içe rota klasörü (`urunler/urunler`, `sepet/sepet`, `favoriler/favoriler`, `siparis-takip/siparis-takip`, `urun/urun`, `uploads/uploads`) ve kök dizindeki 33 geçici `tmp-*` ekran görüntüsü temizlendi.
 - **Kanıt:** `tsc --noEmit` 0 hata (`TSC_EXIT=0`), `vitest run` 18/18 başarılı; tarayıcı (`http://localhost:3000`) üzerinde `/robots.txt`, `/sitemap.xml` (3 `/urun/*`, 7 `?kategori=*`, 0 `/destek`), `/api/brands` (PII yok) ve `/urun/shima-ses-12` dinamik title + `Product`/`BreadcrumbList` JSON-LD + 0 konsol/hydration hatası doğrulandı.
+
+## 2026-12-25 - Mobil menu acikken canli piyasa bandi ustte kalma (z-index)
+- Sorun: .nm-broadcast-dock z-index 999 idi; mobilde hamburger menu/overlay (z-index 65/70) acilinca bant uste biniyordu.
+- Degisiklik: src/components/nezih-broadcast-dock.css -> .nm-broadcast-dock z-index 999 -> 5.
+- Kanit (Playwright, 390x800, menu acik): computed z-index dock=5, overlay=65, nav=70, header=50, menuOpen=true. Ekran goruntusu: 	mp-mobile-menu-open.png.
+
+## 2026-12-25 - Urunler sidebar kategori isimleri
+- Degisiklik (DB, slug degismedi): shima-yedek-parcalari -> "Shima Seiki Yedek Parçaları"; shima-makinalari -> "Shima Seiki 2. El Düz Örgü Makinaları"; stoll-makinalari -> "Stoll 2. El Düz Örgü Makinaları".
+- Degisiklik (kod): src/app/urunler/page.tsx tum-urunler etiketi TR'de "Kategori seç" yapildi (EN/AR/PT karsiliklari da guncellendi).
+- Kanit (Playwright snapshot /urunler): sidebar linkleri "Kategori seç", "Shima Seiki Yedek Parçaları", "Shima Seiki 2. El Düz Örgü Makinaları", "Stoll Yedek Parçaları", "Stoll 2. El Düz Örgü Makinaları" goruldu. Ekran goruntusu: 	mp-urunler-kategori-proof.jpeg.
+
+## 2026-12-25 - "Dos yikama" -> "Plaka yikama" degisikligi
+- Degisiklik: Tum src icinde "döş yıkama / Döş Yıkama / Döş yıkama" ifadeleri "plaka yıkama / Plaka Yıkama / Plaka yıkama" olarak degistirildi.
+- Dosyalar: src/app/makina-yikama-bakim/page.tsx, src/app/sss/page.tsx, src/app/hakkimizda/page.tsx, src/app/page.tsx, src/app/layout.tsx.
+- Dokunulmadi: src/lib/tr-cities.ts icindeki "Döşemealtı" (ilce adi, farkli kelime).
+- DB kontrolu: product/setting/category kayitlarinda "dos yikama" bulunmadi.
+- Kanit (Playwright): /makina-yikama-bakim, /sss, /hakkimizda, / sayfalarinda hasPlaka=true, hasDos=false. Ekran goruntusu: 	mp-plaka-yikama-proof.png.
+
+## 2026-12-25 - "Shima Seiki" -> "Shıma Seıkı" (tum sistem)
+- Degisiklik: Gorunen metinlerde "Shima Seiki / Shima / Seiki" -> "Shıma Seıkı / Shıma / Seıkı" yapildi (src sayfalari, bilesenler, locale jsonlar, tema/ayar metinleri).
+- DB: kategori adlari (shima-yedek-parcalari, shima-makinalari), urun adi shıma seıkı sgg 12, setting workBrands guncellendi. Slug'lar degismedi.
+- Bilerek dokunulmadi: route/slug/dosya yolu/kod anahtarlari (/shima, promo-shima.png, key:"shima", CSS class hero-brand-cat--shima, tip anahtarlari). Bunlar ASCII kaldi; yoksa routing/asset eslesmesi bozulurdu.
+- Kanit (Playwright): / , /shima , /urunler -> hasOld=false, hasNew=true; title'lar "Shıma Seıkı" iceriyor. Ekran goruntusu: 	mp-shima-seiki-proof.png.
+
+## 2026-12-25 - Ana sayfa hizmet kartlari tiklaninca yonlendirme yok
+- Degisiklik: src/app/page.tsx icindeki seo-services-section (Nezih Makina Hizmetleri) kartlari Link -> div yapildi; /shima, /stoll, /makina-yikama-bakim, /urunler yonlendirmeleri kaldirildi.
+- Kanit (Playwright): section icinde link sayisi 0, 4 kartin tag'i div. Ekran goruntusu: 	mp-seo-cards-static.png.
+
+## 2026-12-25 - Loading ekrani yazilari admin'den degistirilebilir
+- Degisiklik:
+  - src/components/site-loader.tsx: 	opText ve subtitleText props eklendi; ust pill ve alt yazi hardcoded yerine prop'tan geliyor.
+  - src/app/layout.tsx: settings'ten loaderTopText / loaderSubtitleText SiteLoader'a gecildi.
+  - src/lib/settings.ts: varsayilanlar eklendi (loaderTopText, loaderSubtitleText). SETTING_KEYS defaults'tan turetildigi icin kayit/okuma otomatik.
+  - src/components/admin-settings.tsx: "Yukleme Ekrani (Loading)" bolumundeki gorsel yukleme UI yerine "Ust yazi" ve "Alt yazi (loading altindaki yazi)" alanlari eklendi.
+- Kanit (Playwright): temiz context'te ana sayfa loader acilisinda 	op="NEZİH MAKİNA • SİSTEM YÜKLENİYOR", sub="DÜZ ÖRME MAKİNELERİ VE ORİJİNAL YEDEK PARÇALAR • SHIMA SEIKI & STOLL YETKİLİ TEKNİK SERVİS VE TEDARİK" goruldu. Ekran goruntusu: 	mp-loader-text-proof.png.
+
+## 2026-12-25 - Footer'a Hakkimizda ve SSS linkleri
+- Degisiklik: src/components/site-footer.tsx icine "Kurumsal" kutusu eklendi; /hakkimizda ve /sss linkleri (TR/EN/AR/PT etiketleriyle). SEO icin ic linkler.
+- Kanit (Playwright, /shima footer): hasHakk=true, hasSSS=true; linkler "Hakkımızda" ve "Sık Sorulan Sorular". Ekran goruntusu: 	mp-footer-sss-hakkimizda.png.
+
+## 2026-12-25 - Mobil hamburger menuye Hakkimizda ve SSS
+- Degisiklik: src/components/site-header.tsx mobil nav'a /hakkimizda ve /sss linkleri eklendi (TR/EN/AR/PT etiketli).
+- Kanit (Playwright, 390px, menu acik): menude Ana Sayfa, Urunler, Favoriler, Iletisim, Hakkimizda, Sik Sorulan Sorular, telefon linki goruldu. Ekran goruntusu: 	mp-mobile-menu-links.png.
+
+## 2026-12-25 - Footer grid duzeltme + loading logo geri
+- Degisiklik: Footer grid 6 kolondan 4 kolona alindi (7 kutu = 4+3; 7. kutu 6.'nin yaninda). 1100px altinda 2 kolon. src/components/site-footer.tsx.
+- Degisiklik: Admin "Yukleme Ekrani" bolumune loading gorsel yukleme geri eklendi (yazi alanlariyla birlikte). src/components/admin-settings.tsx.
+- Kanit: TS check (degisen dosyalar) hata yok. Footer ekran goruntusu: 	mp-footer-grid-fix.png.

@@ -335,30 +335,30 @@ export default async function HomePage() {
               <p className="eyebrow" style={{ justifyContent: 'center', width: '100%', textAlign: 'center' }}>Nezih Makina</p>
               <h2 className="section-title" style={{ textAlign: 'center', width: '100%' }}>Yedek Parça, Makina ve Teknik Hizmet</h2>
               <p className="section-lead" style={{ textAlign: 'center', marginLeft: 'auto', marginRight: 'auto', maxWidth: 760, width: '100%' }}>
-                Shima Seiki ve Stoll triko makineleri için yedek parça tedariği, makina satışı ve döş yıkama-bakım hizmeti sunuyoruz.
+                Shıma Seıkı ve Stoll triko makineleri için yedek parça tedariği, makina satışı ve plaka yıkama-bakım hizmeti sunuyoruz.
               </p>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-              <Link href="/shima" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+              <div className="howto-card" style={{ color: 'inherit', display: 'block' }}>
                 <div className="howto-top"><Wrench size={22} aria-hidden="true" /></div>
-                <p className="howto-card-title">Shima Seiki Yedek Parça</p>
-                <p className="howto-card-text">Shima Seiki triko makineleri için uyumlu yedek parçaları inceleyin.</p>
-              </Link>
-              <Link href="/stoll" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <p className="howto-card-title">Shıma Seıkı Yedek Parça</p>
+                <p className="howto-card-text">Shıma Seıkı triko makineleri için uyumlu yedek parçaları inceleyin.</p>
+              </div>
+              <div className="howto-card" style={{ color: 'inherit', display: 'block' }}>
                 <div className="howto-top"><Wrench size={22} aria-hidden="true" /></div>
                 <p className="howto-card-title">Stoll Yedek Parça</p>
                 <p className="howto-card-text">Stoll triko makineleri için yedek parça ve makina çözümleri.</p>
-              </Link>
-              <Link href="/makina-yikama-bakim" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+              </div>
+              <div className="howto-card" style={{ color: 'inherit', display: 'block' }}>
                 <div className="howto-top"><Wrench size={22} aria-hidden="true" /></div>
-                <p className="howto-card-title">Kafa Bakımı ve Döş Yıkama</p>
-                <p className="howto-card-text">Shima Seiki ve Stoll triko makineleri için kafa bakımı ve döş yıkama hizmeti.</p>
-              </Link>
-              <Link href="/urunler" className="howto-card" style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+                <p className="howto-card-title">Kafa Bakımı ve Plaka Yıkama</p>
+                <p className="howto-card-text">Shıma Seıkı ve Stoll triko makineleri için kafa bakımı ve plaka yıkama hizmeti.</p>
+              </div>
+              <div className="howto-card" style={{ color: 'inherit', display: 'block' }}>
                 <div className="howto-top"><ShoppingCart size={22} aria-hidden="true" /></div>
                 <p className="howto-card-title">Tüm Yedek Parçalar</p>
                 <p className="howto-card-text">Tüm ürün ve yedek parça kataloğumuzu keşfedin, hızlı teklif alın.</p>
-              </Link>
+              </div>
             </div>
           </div>
         </section>

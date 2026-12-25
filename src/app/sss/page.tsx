@@ -9,12 +9,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "Sık Sorulan Sorular (SSS) | Nezih Makina Yedek Parça" },
   description:
-    "Nezih Makina hakkında sık sorulan sorular: Shima Seiki ve Stoll yedek parça, kafa bakımı döş yıkama, sipariş, kargo ve iletişim bilgileri.",
+    "Nezih Makina hakkında sık sorulan sorular: Shıma Seıkı ve Stoll yedek parça, kafa bakımı plaka yıkama, sipariş, kargo ve iletişim bilgileri.",
   alternates: { canonical: "/sss" },
   openGraph: {
     title: "Sık Sorulan Sorular | Nezih Makina",
     description:
-      "Shima Seiki ve Stoll yedek parça, kafa bakımı döş yıkama, sipariş ve kargo hakkında sık sorulan sorular.",
+      "Shıma Seıkı ve Stoll yedek parça, kafa bakımı plaka yıkama, sipariş ve kargo hakkında sık sorulan sorular.",
     url: "/sss",
   },
 };
@@ -22,15 +22,15 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "Hangi marka makineler için yedek parça sağlıyorsunuz?",
-    a: "Ağırlıklı olarak Shima Seiki ve Stoll düz örme triko makineleri için yedek parça tedarik ediyoruz. Aradığınız parçayı ürün kodu veya fotoğrafıyla bize iletebilirsiniz.",
+    a: "Ağırlıklı olarak Shıma Seıkı ve Stoll düz örme triko makineleri için yedek parça tedarik ediyoruz. Aradığınız parçayı ürün kodu veya fotoğrafıyla bize iletebilirsiniz.",
   },
   {
     q: "Aradığım yedek parçayı sitede bulamazsam ne yapmalıyım?",
     a: "Parça kodunu, makinanızın modelini veya parçanın fotoğrafını WhatsApp ya da telefon ile bize gönderin. Uygun parçayı hızlıca kontrol edip size dönüş yapalım.",
   },
   {
-    q: "Kafa bakımı ve döş yıkama hizmeti veriyor musunuz?",
-    a: "Evet. Shima Seiki ve Stoll triko makineleri için kafa bakımı, döş yıkama ve teknik servis hizmeti sunuyoruz. Detaylar için hizmet sayfamızı inceleyebilir veya bize ulaşabilirsiniz.",
+    q: "Kafa bakımı ve plaka yıkama hizmeti veriyor musunuz?",
+    a: "Evet. Shıma Seıkı ve Stoll triko makineleri için kafa bakımı, plaka yıkama ve teknik servis hizmeti sunuyoruz. Detaylar için hizmet sayfamızı inceleyebilir veya bize ulaşabilirsiniz.",
   },
   {
     q: "Siparişimi nasıl verebilirim?",
@@ -80,7 +80,7 @@ export default function SSSPage() {
             <p className="eyebrow" style={{ marginTop: 8 }}>Nezih Makina</p>
             <h1 className="section-title" style={{ marginTop: 8 }}>Sık Sorulan Sorular</h1>
             <p className="section-lead" style={{ maxWidth: 760 }}>
-              Shima Seiki ve Stoll yedek parça, kafa bakımı, döş yıkama ve sipariş süreci hakkında merak edilenler.
+              Shıma Seıkı ve Stoll yedek parça, kafa bakımı, plaka yıkama ve sipariş süreci hakkında merak edilenler.
             </p>
 
             <div style={{ display: "grid", gap: 14, marginTop: 24 }}>
@@ -113,7 +113,7 @@ export default function SSSPage() {
                       <>
                         {" "}
                         <Link href="/makina-yikama-bakim" style={{ color: "#0B4F8A", fontWeight: 600 }}>
-                          Kafa Bakımı ve Döş Yıkama →
+                          Kafa Bakımı ve Plaka Yıkama →
                         </Link>
                       </>
                     ) : null}
