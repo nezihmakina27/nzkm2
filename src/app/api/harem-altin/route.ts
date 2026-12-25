@@ -4,12 +4,12 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const runtime = "nodejs";
 
-const HAREM_HISTORY_URL = "https://www.haremaltin.com/ajax/gecmis_kurlar";
+const TRUNCGIL_URL = "https://finans.truncgil.com/v4/today.json";
 const WANTED = [
-  { code: "USDTRY", label: "USD/TRY" },
-  { code: "EURTRY", label: "EUR/TRY" },
-  { code: "AYAR22", label: "22 Ayar Altın (1 Gr)" },
-  { code: "ALTIN", label: "24 Ayar Altın (1 Gr)" },
+  { code: "USDTRY", srcKey: "USD", label: "USD/TRY" },
+  { code: "EURTRY", srcKey: "EUR", label: "EUR/TRY" },
+  { code: "AYAR22", srcKey: "YIA", label: "22 Ayar Altın (1 Gr)" },
+  { code: "ALTIN", srcKey: "GRA", label: "24 Ayar Altın (1 Gr)" },
 ] as const;
 
 type Normalized = {
@@ -25,51 +25,37 @@ type Normalized = {
 let cache: { at: number; data: Normalized[] } | null = null;
 let inflight: Promise<Normalized[]> | null = null;
 
-function todayDDMMYYYY() {
-  const d = new Date();
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}-${mm}-${yyyy}`;
-}
-
 function toNum(v: unknown): number | null {
   const n = Number(String(v ?? "").replace(",", "."));
   return Number.isFinite(n) ? n : null;
 }
 
 async function fetchRates(): Promise<Normalized[]> {
-  const url = `${HAREM_HISTORY_URL}?tarih=${encodeURIComponent(todayDDMMYYYY())}&dil_kodu=tr&fiyat_tipi=0`;
-  const res = await fetch(url, {
+  const res = await fetch(TRUNCGIL_URL, {
     cache: "no-store",
     headers: {
       "accept": "application/json, text/plain, */*",
       "user-agent": "Mozilla/5.0",
-      "x-requested-with": "XMLHttpRequest",
-      "referer": "https://www.haremaltin.com/",
     },
+    signal: AbortSignal.timeout(6000),
   });
-  if (!res.ok) throw new Error(`Harem HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`Piyasa HTTP ${res.status}`);
   const j = await res.json();
-  const rows = Array.isArray(j?.data) ? j.data : [];
-  const byCode = new Map<string, any>();
-  for (const row of rows) {
-    const code = String(row?.SIRA ?? row?.kod ?? "");
-    if (code) byCode.set(code, row);
-  }
-  const updatedAt = new Date().toISOString();
+  const updatedAt = String(j?.Update_Date || new Date().toISOString());
   return WANTED.map((w) => {
-    const row = byCode.get(w.code);
-    const buy = toNum(row?.alis);
-    const sell = toNum(row?.satis);
+    const row = j?.[w.srcKey];
+    const buy = toNum(row?.Buying);
+    const sell = toNum(row?.Selling);
+    const changePct = toNum(row?.Change);
+    const direction: "up" | "down" | "flat" = changePct !== null ? (changePct > 0 ? "up" : changePct < 0 ? "down" : "flat") : "flat";
     return {
       code: w.code,
       label: w.label,
       buy,
       sell,
-      changePct: null,
-      direction: "flat" as const,
-      updatedAt: String(row?.tarih || row?.kayit_tarihi || updatedAt),
+      changePct,
+      direction,
+      updatedAt,
     };
   });
 }

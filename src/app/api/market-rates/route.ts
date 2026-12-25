@@ -6,26 +6,19 @@ export const revalidate = 0;
 export const runtime = "nodejs";
 
 const SOCKET_URL = "https://socket.haremaltin.com";
-const HAREM_HISTORY_URL = "https://www.haremaltin.com/ajax/gecmis_kurlar";
+const TRUNCGIL_URL = "https://finans.truncgil.com/v4/today.json";
+const GENELPARA_ALTIN_URL = "https://api.genelpara.com/json/?list=altin&sembol=all";
 
 // Hafif sıralama önceliği (varsa öne alınır), kalanlar canlı feed sırasıyla gelir.
-const PREFERRED = ["USDTRY", "EURTRY", "GBPTRY", "EURUSD", "ALTIN", "AYAR22", "AYAR14", "KULCEALTIN", "GUMUSTRY", "ONS", "USDPURE"] as const;
+const PREFERRED = ["USDTRY", "EURTRY", "GBPTRY", "CHFTRY", "EURUSD", "ALTIN", "AYAR22", "CEYREK_YENI", "ONS", "AYAR14", "KULCEALTIN", "GUMUSTRY", "USDPURE"] as const;
 const CORE_WANTED = ["ALTIN", "AYAR22", "USDTRY", "EURTRY"] as const;
 
-type Rate = { code: string; alis: string; satis: string; time: string; dir: { alis_dir?: string; satis_dir?: string } | string; alisDir?: string; satisDir?: string };
+type Rate = { code: string; alis: string; satis: string; time: string; dir: { alis_dir?: string; satis_dir?: string } | string; alisDir?: string; satisDir?: string; changePct?: number | null };
 type RateMap = Record<string, Rate & { alisDir: string; satisDir: string }>;
 
 let cache: { at: number; rates: RateMap; order: string[]; source: string } | null = null;
 let inflight: Promise<{ rates: RateMap; order: string[]; source: string }> | null = null;
 let lastGood: { at: number; rates: RateMap; order: string[]; source: string } | null = null;
-
-function todayDDMMYYYY() {
-  const d = new Date();
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}-${mm}-${yyyy}`;
-}
 
 function normalizeRow(code: string, row: any): (Rate & { alisDir: string; satisDir: string }) | null {
   if (!row) return null;
@@ -79,7 +72,7 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
       else resolve({ rates, order: order || Object.keys(rates) });
     };
 
-    const timer = setTimeout(() => finish(new Error("Harem socket zaman asimi")), 3500);
+    const timer = setTimeout(() => finish(new Error("Harem socket zaman asimi")), 2500);
 
     socket.on("connect_error", (e: any) => {
       finish(new Error("Harem socket baglanti hatasi: " + (e?.message || "bilinmiyor")));
@@ -101,58 +94,114 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
   });
 }
 
-async function fetchTip(tip: string, tarih: string): Promise<any[]> {
-  const url = new URL(HAREM_HISTORY_URL);
-  url.searchParams.set("tip", tip);
-  url.searchParams.set("tarih", tarih);
-  url.searchParams.set("interval", "gun");
-
-  let lastErr: any = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-          "Accept": "application/json, text/plain, */*",
-          "X-Requested-With": "XMLHttpRequest",
-          "Referer": "https://www.haremaltin.com/gecmis-kurlar",
-        },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (res.status === 403 || res.status === 429 || res.status >= 500) {
-        lastErr = new Error(`Harem HTTP ${res.status}`);
-        await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
-        continue;
-      }
-      if (!res.ok) throw new Error(`Harem HTTP ${res.status}`);
-      const json = await res.json();
-      if (json?.error) throw new Error("Harem API hata");
-      return Array.isArray(json?.data) ? json.data : [];
-    } catch (e) {
-      lastErr = e;
-      await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
-    }
-  }
-  throw lastErr || new Error("Harem history alınamadı");
+function dirFromChange(change: number | null): string {
+  if (change === null || !Number.isFinite(change)) return "";
+  if (change > 0) return "up";
+  if (change < 0) return "down";
+  return "";
 }
 
-async function fetchFromHistory(): Promise<{ rates: RateMap; order: string[] }> {
-  const tarih = todayDDMMYYYY();
-  const [fxRows, goldRows] = await Promise.all([fetchTip("altin", tarih), fetchTip("1", tarih)]);
-  const rows = [...fxRows, ...goldRows];
+function makeRate(code: string, buy: unknown, sell: unknown, time: string, changeRaw?: unknown): (Rate & { alisDir: string; satisDir: string }) | null {
+  const bNum = Number(String(buy ?? "").replace(/,/g, "."));
+  const sNum = Number(String(sell ?? "").replace(/,/g, "."));
+  if (!Number.isFinite(bNum) || !Number.isFinite(sNum) || bNum <= 0 || sNum <= 0) return null;
+  const chNum = changeRaw !== undefined && changeRaw !== null && changeRaw !== "" ? Number(String(changeRaw).replace(/%/g, "").replace(/,/g, ".")) : null;
+  const changePct = chNum !== null && Number.isFinite(chNum) ? chNum : null;
+  const d = dirFromChange(changePct);
+  const decimals = sNum >= 100 ? 2 : 4;
+  return {
+    code,
+    alis: bNum.toFixed(decimals),
+    satis: sNum.toFixed(decimals),
+    time,
+    dir: { alis_dir: d, satis_dir: d },
+    alisDir: d,
+    satisDir: d,
+    changePct,
+  };
+}
+
+async function fetchJsonSafe(url: string): Promise<any> {
+  const res = await fetch(url, {
+    cache: "no-store",
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Accept": "application/json, text/plain, */*",
+    },
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function fetchFromPublicApis(): Promise<{ rates: RateMap; order: string[] }> {
+  const [trRes, gpRes] = await Promise.allSettled([
+    fetchJsonSafe(TRUNCGIL_URL),
+    fetchJsonSafe(GENELPARA_ALTIN_URL),
+  ]);
+
+  const tr = trRes.status === "fulfilled" ? trRes.value : null;
+  const gp = gpRes.status === "fulfilled" ? gpRes.value?.data : null;
+  const stamp = String(tr?.Update_Date || new Date().toISOString());
+
   const rates: RateMap = {};
-  const keys: string[] = [];
-  for (const row of rows) {
-    const code = String(row?.kod ?? "").trim();
-    if (!code) continue;
-    const r = normalizeRow(code, row);
-    if (r) { rates[code] = r; keys.push(code); }
+  const put = (code: string, buy: unknown, sell: unknown, changeRaw?: unknown) => {
+    if (rates[code]) return;
+    const r = makeRate(code, buy, sell, stamp, changeRaw);
+    if (r) rates[code] = r;
+  };
+
+  if (tr && typeof tr === "object") {
+    const trMap: Array<[string, string]> = [
+      ["USD", "USDTRY"],
+      ["EUR", "EURTRY"],
+      ["GBP", "GBPTRY"],
+      ["CHF", "CHFTRY"],
+      ["GRA", "ALTIN"],
+      ["HAS", "KULCEALTIN"],
+      ["YIA", "AYAR22"],
+      ["14AYARALTIN", "AYAR14"],
+      ["CEYREKALTIN", "CEYREK_YENI"],
+      ["YARIMALTIN", "YARIM_YENI"],
+      ["TAMALTIN", "TEK_YENI"],
+      ["ATAALTIN", "ATA_YENI"],
+      ["GUMUS", "GUMUSTRY"],
+      ["ONS", "ONS"],
+    ];
+    for (const [srcKey, code] of trMap) {
+      const row = tr[srcKey];
+      if (row) put(code, row.Buying ?? row["Alış"], row.Selling ?? row["Satış"], row.Change ?? row["Değişim"]);
+    }
+    const usdB = Number(tr?.USD?.Buying);
+    const usdS = Number(tr?.USD?.Selling);
+    const eurB = Number(tr?.EUR?.Buying);
+    const eurS = Number(tr?.EUR?.Selling);
+    if (usdB > 0 && usdS > 0 && eurB > 0 && eurS > 0) {
+      put("EURUSD", eurB / usdB, eurS / usdS);
+    }
   }
+
+  if (gp && typeof gp === "object") {
+    const gpMap: Array<[string, string]> = [
+      ["GA", "ALTIN"],
+      ["22", "AYAR22"],
+      ["14", "AYAR14"],
+      ["C", "CEYREK_YENI"],
+      ["Y", "YARIM_YENI"],
+      ["T", "TEK_YENI"],
+      ["ATA", "ATA_YENI"],
+      ["XAUUSD", "ONS"],
+    ];
+    for (const [srcKey, code] of gpMap) {
+      const row = gp[srcKey];
+      if (row) put(code, row.alis, row.satis, row.degisim);
+    }
+  }
+
   if (!hasCoreRates(rates)) {
-    throw new Error("Harem kur verisi eksik");
+    throw new Error("Piyasa kur verisi eksik");
   }
-  return { rates, order: orderCodes(keys) };
+  return { rates, order: orderCodes(Object.keys(rates)) };
 }
 
 async function fetchLiveRates(): Promise<{ rates: RateMap; order: string[]; source: string }> {
@@ -160,13 +209,14 @@ async function fetchLiveRates(): Promise<{ rates: RateMap; order: string[]; sour
     const r = await fetchFromSocket();
     return { ...r, source: "harem-socket" };
   } catch {
-    const r = await fetchFromHistory();
-    return { ...r, source: "harem-history" };
+    const r = await fetchFromPublicApis();
+    return { ...r, source: "public-fallback" };
   }
 }
 
 async function getRates(force = false): Promise<{ rates: RateMap; order: string[]; source: string }> {
-  if (!force && cache && Date.now() - cache.at < 400) return { rates: cache.rates, order: cache.order, source: cache.source };
+  const ttl = cache?.source === "harem-socket" ? 400 : 10000;
+  if (!force && cache && Date.now() - cache.at < ttl) return { rates: cache.rates, order: cache.order, source: cache.source };
   if (!force && inflight) return inflight;
   inflight = fetchLiveRates()
     .then((result) => {
@@ -187,6 +237,7 @@ function serialize(rates: RateMap, order: string[], source: string, stale = fals
     satis: r.satis,
     time: r.time || "",
     dir: { alis_dir: r.alisDir || "", satis_dir: r.satisDir || "" },
+    ...(r.changePct !== undefined && r.changePct !== null ? { changePct: r.changePct } : {}),
   }));
   return {
     ok: true,

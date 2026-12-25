@@ -16,7 +16,7 @@ export type NmTickerResponse = {
 };
 
 const FEED_URL = (process.env.NEXT_PUBLIC_MARKET_FEED_URL || process.env.MARKET_FEED_URL || "/api/market-rates").trim();
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 12000;
 const STORAGE_KEY = "nezih_broadcast_ticker_last_good_v1";
 
 const ORDER: Array<{ symbol: string; codes: string[]; mode: "fx" | "single" }> = [
