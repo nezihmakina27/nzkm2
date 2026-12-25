@@ -2,34 +2,34 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5, viewport-fit=cover">
-  <title>RIVER RAID 1982 — ATARİ 2600 KLASİĞİ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RIVER RAID — ATARİ 2600 KLASİĞİ</title>
   <style>
     /* =====================================================================
        1. TEMA DEĞİŞKENLERİ (KLASİK 1982 CRT vs MODERN NEON)
        ===================================================================== */
     :root {
-      --bg-page: #0a0a0a;
-      --hud-bg: rgba(18, 18, 22, 0.94);
+      --bg-page: #07090d;
+      --hud-bg: rgba(14, 18, 26, 0.94);
       --hud-border: #38bdf8;
       --text-main: #f8fafc;
-      --text-muted: #a1a1aa;
-      --accent: #facc15;
+      --text-muted: #94a3b8;
+      --accent-gold: #facc15;
       --accent-blue: #38bdf8;
+      --accent-green: #4ade80;
       --accent-danger: #ef4444;
       --btn-bg: rgba(255, 255, 255, 0.08);
-      --btn-hover: rgba(56, 189, 248, 0.25);
+      --btn-hover: rgba(56, 189, 248, 0.24);
       --glow: 0 0 18px rgba(56, 189, 248, 0.35);
     }
 
     body.theme-neon {
       --bg-page: #020617;
-      --hud-bg: rgba(15, 23, 42, 0.88);
+      --hud-bg: rgba(15, 23, 42, 0.9);
       --hud-border: #22d3ee;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #f472b6;
+      --accent-gold: #f472b6;
       --accent-blue: #22d3ee;
+      --accent-green: #34d399;
       --accent-danger: #f43f5e;
       --btn-bg: rgba(34, 211, 238, 0.14);
       --btn-hover: rgba(34, 211, 238, 0.3);
@@ -39,6 +39,7 @@
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
@@ -47,6 +48,7 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-page);
       color: var(--text-main);
@@ -55,23 +57,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
+      touch-action: manipulation;
     }
 
     /* =====================================================================
-       2. ÜST HUD PANELİ
+       2. ÜST HUD PANELİ (SKOR, EN YÜKSEK, KÖPRÜ, SİLAH KADEME, KOMBO, CAN x10)
        ===================================================================== */
     .hud-wrapper {
       width: 100%;
-      max-width: 820px;
-      padding: 6px 10px 4px;
+      max-width: 860px;
+      padding: max(5px, env(safe-area-inset-top, 0px)) 8px 3px;
       z-index: 20;
+      flex-shrink: 0;
     }
 
     .hud-bar {
       background: var(--hud-bg);
       border: 2px solid var(--hud-border);
-      border-radius: 10px;
-      padding: 6px 12px;
+      border-radius: 12px;
+      padding: 6px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -83,7 +87,7 @@
     .hud-stats {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 11px;
       flex-wrap: wrap;
     }
 
@@ -94,26 +98,66 @@
     }
 
     .stat-label {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       letter-spacing: 1px;
       color: var(--text-muted);
     }
 
     .stat-val {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--text-main);
+      font-variant-numeric: tabular-nums;
     }
 
-    .stat-val.gold { color: #facc15; }
+    .stat-val.gold { color: var(--accent-gold); }
     .stat-val.blue { color: var(--accent-blue); }
+    .stat-val.combo { color: var(--accent-green); }
 
-    .lives-row {
+    .tier-wrap {
       display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tier-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--accent-blue);
+      letter-spacing: 0.4px;
+    }
+
+    .tier-track {
+      width: 72px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .tier-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold));
+      transition: width 0.2s ease;
+    }
+
+    .lives-badge {
+      display: inline-flex;
       align-items: center;
       gap: 4px;
-      min-height: 16px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--accent-gold);
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--accent-gold);
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .hud-controls {
@@ -127,14 +171,14 @@
       background: var(--btn-bg);
       color: var(--text-main);
       border: 1px solid var(--hud-border);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 5px 8px;
       font-family: inherit;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: all 0.12s ease;
     }
 
     .arcade-btn:hover {
@@ -155,7 +199,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 10px;
+      padding: 2px 8px;
       min-height: 0;
       position: relative;
     }
@@ -163,10 +207,10 @@
     .screen-frame {
       position: relative;
       border: 3px solid var(--hud-border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       background: #000;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85), var(--glow);
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.85), var(--glow);
       touch-action: none;
     }
 
@@ -187,7 +231,7 @@
         transparent 1px,
         transparent 3px
       );
-      opacity: 0.58;
+      opacity: 0.55;
       z-index: 5;
     }
 
@@ -200,24 +244,23 @@
       position: absolute;
       inset: 0;
       z-index: 30;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(2, 6, 14, 0.82);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
+      backdrop-filter: blur(3px);
     }
 
-    .overlay.hidden {
-      display: none;
-    }
+    .overlay.hidden { display: none; }
 
     .panel {
       width: 100%;
       max-width: 390px;
       border: 2px solid var(--accent-blue);
-      border-radius: 12px;
+      border-radius: 14px;
       background: rgba(10, 14, 24, 0.96);
-      padding: 20px 18px;
+      padding: 18px 16px;
       text-align: center;
       box-shadow: var(--glow);
     }
@@ -233,28 +276,29 @@
 
     .game-subtitle {
       font-size: 11px;
-      letter-spacing: 2.5px;
+      letter-spacing: 2px;
       color: var(--accent-blue);
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .info-box {
       border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 14px;
       font-size: 11px;
       line-height: 1.7;
       text-align: left;
       color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.03);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: 2px solid #facc15;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #facc15;
       color: #000;
       font-family: inherit;
@@ -263,7 +307,7 @@
       letter-spacing: 3px;
       cursor: pointer;
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.4);
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
 
     .btn-primary:hover {
@@ -271,43 +315,46 @@
       color: #facc15;
     }
 
+    .btn-primary:active { transform: scale(0.97); }
+
     .hint-text {
-      margin-top: 10px;
+      margin-top: 9px;
       font-size: 10px;
       color: var(--text-muted);
       line-height: 1.5;
     }
 
     /* =====================================================================
-       4. ALT YAKIT GÖSTERGESİ (E --- ½ --- F)
+       4. ALT YAKIT GÖSTERGESİ (KLASİK E --- ½ --- F)
        ===================================================================== */
     .fuel-bar-wrapper {
       width: 100%;
-      max-width: 520px;
-      padding: 4px 12px 4px;
+      max-width: 680px;
+      padding: 3px 10px 2px;
       z-index: 20;
+      flex-shrink: 0;
     }
 
     .fuel-panel {
       background: #1c1917;
       border: 2px solid var(--hud-border);
-      border-radius: 8px;
-      padding: 5px 14px 7px;
+      border-radius: 9px;
+      padding: 4px 12px 6px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .fuel-panel.low-alert {
       background: #7f1d1d;
       border-color: #ef4444;
-      animation: fuelFlash 0.55s infinite;
+      animation: fuelFlash 0.5s infinite;
     }
 
     @keyframes fuelFlash {
-      0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.85); }
-      50% { box-shadow: 0 0 4px rgba(239, 68, 68, 0.2); }
+      0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.9); }
+      50% { box-shadow: 0 0 4px rgba(239, 68, 68, 0.25); }
     }
 
     .fuel-title {
@@ -315,16 +362,16 @@
       font-weight: 900;
       letter-spacing: 1.5px;
       color: #facc15;
-      min-width: 44px;
+      min-width: 46px;
     }
 
     .fuel-gauge {
       flex: 1;
       position: relative;
-      height: 22px;
+      height: 20px;
       background: #0c0a09;
       border: 1.5px solid #a8a29e;
-      border-radius: 4px;
+      border-radius: 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -335,6 +382,17 @@
       overflow: hidden;
     }
 
+    .fuel-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444 0%, #facc15 45%, #22c55e 100%);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
     .fuel-needle {
       position: absolute;
       top: 1px;
@@ -343,71 +401,110 @@
       background: #facc15;
       border: 1px solid #000;
       box-shadow: 0 0 8px #facc15;
-      transition: left 0.06s linear;
       left: 100%;
       transform: translateX(-50%);
     }
 
     /* =====================================================================
-       5. MOBİL DOKUNMATİK KONTROLLER
+       5. TELEFON MODU İÇİN BÜYÜK, ERGONOMİK DOKUNMATİK KONTROLLER
        ===================================================================== */
     .touch-controls {
       width: 100%;
-      max-width: 560px;
-      padding: 2px 12px 10px;
-      display: none;
-      align-items: center;
+      max-width: 820px;
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: stretch;
       justify-content: space-between;
       gap: 8px;
-      z-index: 20;
-    }
-
-    @media (hover: none) and (pointer: coarse), (max-width: 780px) {
-      .touch-controls {
-        display: flex;
-      }
+      z-index: 25;
+      flex-shrink: 0;
     }
 
     .touch-group {
       display: flex;
-      gap: 6px;
+      gap: 7px;
+      flex: 1.15;
+    }
+
+    .touch-group.throttle {
+      flex: 0.9;
     }
 
     .touch-btn {
-      min-width: 52px;
-      height: 44px;
-      border-radius: 8px;
-      border: 1.5px solid var(--hud-border);
-      background: var(--hud-bg);
+      flex: 1;
+      min-width: 58px;
+      height: 76px;
+      border-radius: 16px;
+      border: 2px solid var(--hud-border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, var(--hud-bg) 100%);
       color: var(--text-main);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 20px;
       font-weight: 900;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: var(--glow);
+      gap: 2px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), var(--glow);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+
+    .touch-btn small {
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 800;
     }
 
     .touch-btn.fire {
-      min-width: 78px;
-      border-color: #facc15;
-      color: #facc15;
+      flex: 0 0 132px;
+      min-width: 122px;
+      height: 76px;
+      border-radius: 18px;
+      border: 3px solid #fde047;
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      color: #ffffff;
+      font-size: 19px;
+      letter-spacing: 2px;
+      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.5);
+    }
+
+    .touch-btn.fire small {
+      color: #fef08a;
     }
 
     .touch-btn.pressed {
-      background: var(--accent-blue);
+      transform: scale(0.94);
+      background: var(--accent-gold);
       color: #000;
+      border-color: var(--accent-gold);
+    }
+
+    .touch-btn.pressed small {
+      color: #111;
+    }
+
+    @media (max-width: 520px) {
+      .hud-stats { gap: 8px; }
+      .stat-val { font-size: 13.5px; }
+      .tier-track { width: 58px; }
+      .touch-btn {
+        height: 82px;
+        min-width: 48px;
+        font-size: 19px;
+        border-radius: 14px;
+      }
+      .touch-btn.fire {
+        flex: 0 0 116px;
+        min-width: 112px;
+        height: 82px;
+        font-size: 17px;
+      }
     }
   </style>
-
-<style id="nm-mobile-fit">
-  html,body{max-width:100%;overflow-x:hidden;}
-  canvas{max-width:100% !important;height:auto !important;display:block;}
-  @media (max-width:700px){
-    body{padding-left:6px !important;padding-right:6px !important;box-sizing:border-box;}
-  }
-</style>
 </head>
 <body>
 
@@ -420,7 +517,7 @@
           <span id="hudScore" class="stat-val">0</span>
         </div>
         <div class="stat-box">
-          <span class="stat-label">EN YÜKSEK</span>
+          <span class="stat-label">REKOR</span>
           <span id="hudHigh" class="stat-val gold">0</span>
         </div>
         <div class="stat-box">
@@ -428,22 +525,32 @@
           <span id="hudBridge" class="stat-val blue">1</span>
         </div>
         <div class="stat-box">
+          <span class="stat-label">KOMBO</span>
+          <span id="hudCombo" class="stat-val combo">x1</span>
+        </div>
+        <div class="tier-wrap">
+          <span id="hudTier" class="tier-label">KADEME 1</span>
+          <div class="tier-track" title="Silah kademesi ilerlemesi">
+            <div id="tierFill" class="tier-fill"></div>
+          </div>
+        </div>
+        <div class="stat-box">
           <span class="stat-label">CAN</span>
-          <div id="hudLives" class="lives-row"></div>
+          <span id="hudLives" class="lives-badge">♥ x10</span>
         </div>
       </div>
 
       <div class="hud-controls">
         <button id="btnTheme" class="arcade-btn" type="button">KLASİK 1982</button>
         <button id="btnMute" class="arcade-btn" type="button">SES: AÇIK</button>
-        <button id="btnPause" class="arcade-btn" type="button">DURAKLAT (P)</button>
-        <button id="btnRestart" class="arcade-btn" type="button">YENİDEN (R)</button>
+        <button id="btnPause" class="arcade-btn" type="button">DURAKLAT</button>
+        <button id="btnRestart" class="arcade-btn" type="button">YENİDEN</button>
       </div>
     </div>
   </header>
 
   <!-- Oyun Sahnesi -->
-  <main class="stage">
+  <main class="stage" id="stage">
     <div class="screen-frame" id="screenFrame">
       <canvas id="gameCanvas"></canvas>
       <div class="scanlines"></div>
@@ -452,20 +559,21 @@
       <div id="startOverlay" class="overlay">
         <div class="panel">
           <div class="game-title">RIVER RAID</div>
-          <div class="game-subtitle">1982 ATARİ 2600 KLASİĞİ</div>
+          <div class="game-subtitle">1982 KLASİĞİ • 10 CAN &amp; 3 KADEME</div>
 
           <div class="info-box">
-            <strong>• FUEL (Yakıt):</strong> Üzerinden uçarak yakıt doldur! Vurursan <strong>80 puan</strong>.<br/>
-            <strong>• Gemi:</strong> 30 puan • <strong>Helikopter:</strong> 60 puan • <strong>Jet:</strong> 100 puan.<br/>
-            <strong>• Köprü:</strong> Bölüm sonundaki köprüyü vurup patlat (<strong>500 puan</strong> + sonraki etap).<br/>
-            <strong>• Dikkat:</strong> Kıyılara, adalara ve düşmanlara çarpma; yakıtını bitirme!
+            <strong>• 10 Can &amp; Sürekli Ateş:</strong> ATEŞ tuşuna basılı tut!<br />
+            <strong>• Silah Kademesi (1 → 2 → 3):</strong> Tekli → Çift Lazer → Üçlü Yaylım!<br />
+            <strong>• Kombo (x1 → x5):</strong> Peş peşe vur, puanları katla.<br />
+            <strong>• FUEL / Kalkan / +1 Can:</strong> Nehirdeki bonusları topla!<br />
+            <strong>• Köprü (500+ Puan):</strong> Her etabın sonundaki köprüyü patlat!
           </div>
 
           <button id="btnStart" class="btn-primary" type="button">BAŞLAT</button>
 
           <div class="hint-text">
-            Yön: <strong>← → / A D</strong> • Hız: <strong>↑ / W</strong> (Hızlan) • <strong>↓ / S</strong> (Yavaşla)<br/>
-            Ateş: <strong>SPACE / Z</strong> • Duraklat: <strong>P</strong> • Yeniden: <strong>R</strong>
+            Yön: <strong>← → / A D</strong> • Hız: <strong>↑ / W</strong> (Hız) • <strong>↓ / S</strong> (Fren)<br />
+            Ateş: <strong>SPACE / Z / ENTER</strong> • Duraklat: <strong>P</strong> • Yeniden: <strong>R</strong>
           </div>
         </div>
       </div>
@@ -485,10 +593,11 @@
           <div class="game-title" style="font-size: 28px; color: #ef4444;">OYUN BİTTİ</div>
           <div id="goReason" class="game-subtitle" style="color: #facc15;">JET İMHA EDİLDİ</div>
 
-          <div class="info-box" style="text-align: center; font-size: 14px;">
+          <div class="info-box" style="text-align: center; font-size: 13.5px;">
             <div>SKOR: <strong id="goScore" style="color:#fff;">0</strong></div>
             <div>EN YÜKSEK: <strong id="goHigh" style="color:#facc15;">0</strong></div>
             <div>GEÇİLEN KÖPRÜ: <strong id="goBridge" style="color:#38bdf8;">0</strong></div>
+            <div>SİLAH: <strong id="goTier" style="color:#4ade80;">KADEME 1</strong></div>
           </div>
 
           <button id="btnRetry" class="btn-primary" type="button">TEKRAR OYNA</button>
@@ -502,6 +611,7 @@
     <div id="fuelPanel" class="fuel-panel">
       <div class="fuel-title">YAKIT</div>
       <div class="fuel-gauge">
+        <div id="fuelFill" class="fuel-fill"></div>
         <span>E</span>
         <span>|</span>
         <span>½</span>
@@ -512,41 +622,57 @@
     </div>
   </div>
 
-  <!-- Mobil Dokunmatik Kontroller -->
-  <div class="touch-controls">
+  <!-- Telefon Modu İçin Büyük & Ergonomik Dokunmatik Butonlar -->
+  <footer class="touch-controls">
     <div class="touch-group">
-      <button id="tLeft" class="touch-btn" type="button">◀</button>
-      <button id="tRight" class="touch-btn" type="button">▶</button>
+      <button id="tLeft" class="touch-btn" type="button" aria-label="Sol">
+        <span>◀</span><small>SOL</small>
+      </button>
+      <button id="tRight" class="touch-btn" type="button" aria-label="Sağ">
+        <span>▶</span><small>SAĞ</small>
+      </button>
     </div>
-    <div class="touch-group">
-      <button id="tSlow" class="touch-btn" type="button">▼</button>
-      <button id="tFast" class="touch-btn" type="button">▲</button>
+    <div class="touch-group throttle">
+      <button id="tFast" class="touch-btn" type="button" aria-label="Hızlan">
+        <span>▲</span><small>HIZ</small>
+      </button>
+      <button id="tSlow" class="touch-btn" type="button" aria-label="Fren">
+        <span>▼</span><small>FREN</small>
+      </button>
     </div>
-    <button id="tFire" class="touch-btn fire" type="button">ATEŞ</button>
-  </div>
+    <button id="tFire" class="touch-btn fire" type="button" aria-label="Sürekli Ateş">
+      <span>🔥 ATEŞ</span><small>BASILI TUT</small>
+    </button>
+  </footer>
 
   <script>
     (() => {
       'use strict';
 
       // =====================================================================
-      // 1. SANAL ÇÖZÜNÜRLÜK VE CANVAS AYARLARI
+      // 1. SANAL ÇÖZÜNÜRLÜK VE DUYARLI (RESPONSIVE) CANVAS
       // =====================================================================
       const VW = 480;
       const VH = 560;
       const ROW_H = 14;
-      const NUM_ROWS = Math.ceil(VH / ROW_H) + 3;
-      const BRIDGE_INTERVAL = 180; // Her 180 satırda bir köprü
+      const NUM_ROWS = Math.ceil(VH / ROW_H) + 4;
+      const BRIDGE_INTERVAL = 165;
+      const START_LIVES = 10;
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const screenFrame = document.getElementById('screenFrame');
+      const stage = document.getElementById('stage');
 
       const hudScore = document.getElementById('hudScore');
       const hudHigh = document.getElementById('hudHigh');
       const hudBridge = document.getElementById('hudBridge');
+      const hudCombo = document.getElementById('hudCombo');
+      const hudTier = document.getElementById('hudTier');
+      const tierFill = document.getElementById('tierFill');
       const hudLives = document.getElementById('hudLives');
       const fuelPanel = document.getElementById('fuelPanel');
+      const fuelFill = document.getElementById('fuelFill');
       const fuelNeedle = document.getElementById('fuelNeedle');
 
       const startOverlay = document.getElementById('startOverlay');
@@ -559,9 +685,8 @@
       const btnRestart = document.getElementById('btnRestart');
 
       function resizeCanvas() {
-        const stageEl = document.querySelector('.stage');
-        const availW = Math.max(260, stageEl.clientWidth - 20);
-        const availH = Math.max(280, stageEl.clientHeight - 8);
+        const availW = Math.max(240, stage.clientWidth - 16);
+        const availH = Math.max(250, stage.clientHeight - 6);
         const scale = Math.min(availW / VW, availH / VH);
 
         const cssW = Math.floor(VW * scale);
@@ -606,7 +731,7 @@
         }
 
         _createNoise() {
-          const len = this.ctx.sampleRate * 1.5;
+          const len = this.ctx.sampleRate * 1.4;
           const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
           const data = buf.getChannelData(0);
           for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -616,11 +741,11 @@
         _setupEngine() {
           this.engineOsc = this.ctx.createOscillator();
           this.engineOsc.type = 'sawtooth';
-          this.engineOsc.frequency.value = 65;
+          this.engineOsc.frequency.value = 68;
 
           const lp = this.ctx.createBiquadFilter();
           lp.type = 'lowpass';
-          lp.frequency.value = 280;
+          lp.frequency.value = 300;
 
           this.engineGain = this.ctx.createGain();
           this.engineGain.gain.value = 0;
@@ -638,40 +763,41 @@
             this.engineGain.gain.setTargetAtTime(0, now, 0.06);
             return;
           }
-          this.engineOsc.frequency.setTargetAtTime(58 + speedRatio * 75, now, 0.06);
-          this.engineGain.gain.setTargetAtTime(0.04 + speedRatio * 0.025, now, 0.06);
+          this.engineOsc.frequency.setTargetAtTime(60 + speedRatio * 95, now, 0.06);
+          this.engineGain.gain.setTargetAtTime(0.036 + speedRatio * 0.025, now, 0.06);
         }
 
-        playShot() {
+        playShot(tier = 1) {
           if (this.muted || !this.ctx) return;
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(1180, now);
-          osc.frequency.exponentialRampToValueAtTime(280, now + 0.09);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc.type = tier === 3 ? 'sawtooth' : 'square';
+          const base = tier === 3 ? 1420 : tier === 2 ? 1280 : 1140;
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.085);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.1);
+          osc.stop(now + 0.095);
         }
 
         playExplosion(big = false) {
           if (this.muted || !this.ctx || !this.noiseBuffer) return;
           const now = this.ctx.currentTime;
-          const dur = big ? 0.58 : 0.25;
+          const dur = big ? 0.55 : 0.22;
           const src = this.ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
 
           const lp = this.ctx.createBiquadFilter();
           lp.type = 'lowpass';
-          lp.frequency.setValueAtTime(big ? 540 : 860, now);
-          lp.frequency.exponentialRampToValueAtTime(60, now + dur);
+          lp.frequency.setValueAtTime(big ? 580 : 900, now);
+          lp.frequency.exponentialRampToValueAtTime(65, now + dur);
 
           const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(big ? 0.26 : 0.16, now);
+          gain.gain.setValueAtTime(big ? 0.24 : 0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
           src.connect(lp);
@@ -687,14 +813,31 @@
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
-          const freq = 420 + fuelPct * 5.2;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.06, now);
+          osc.frequency.setValueAtTime(420 + fuelPct * 5.2, now);
+          gain.gain.setValueAtTime(0.055, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.09);
+          osc.stop(now + 0.085);
+        }
+
+        playPowerUp() {
+          if (this.muted || !this.ctx) return;
+          const notes = [587.33, 783.99, 1046.5];
+          notes.forEach((f, i) => {
+            const now = this.ctx.currentTime + i * 0.06;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.085, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          });
         }
 
         playLowFuelAlarm() {
@@ -704,29 +847,29 @@
           const gain = this.ctx.createGain();
           osc.type = 'square';
           osc.frequency.setValueAtTime(760, now);
-          gain.gain.setValueAtTime(0.065, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.15);
+          osc.stop(now + 0.14);
         }
 
         playBridgeClear() {
           if (this.muted || !this.ctx) return;
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((f, i) => {
-            const now = this.ctx.currentTime + i * 0.09;
+            const now = this.ctx.currentTime + i * 0.08;
             const osc = this.ctx.createOscillator();
             const gain = this.ctx.createGain();
             osc.type = 'square';
             osc.frequency.setValueAtTime(f, now);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
             osc.connect(gain);
             gain.connect(this.ctx.destination);
             osc.start(now);
-            osc.stop(now + 0.16);
+            osc.stop(now + 0.15);
           });
         }
 
@@ -740,16 +883,20 @@
       const audio = new RiverAudio();
 
       // =====================================================================
-      // 3. OYUN DURUMU
+      // 3. OYUN DURUMU, SİLAH KADEMELERİ & KOMBO SİSTEMİ
       // =====================================================================
       let isNeon = false;
       let mode = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
       let score = 0;
       let highScore = 0;
-      let lives = 3;
+      let lives = START_LIVES;
       let bridgeNum = 1;
       let fuel = 100;
-      let nextExtraLife = 10000;
+      let kills = 0;
+      let lastTier = 1;
+      let combo = 1;
+      let comboTimer = 0;
+      let shieldTimer = 0;
 
       let rows = [];
       let rowCounter = 0;
@@ -768,13 +915,33 @@
         y: VH - 84,
         w: 24,
         h: 28,
-        speed: 170, // px/sn
+        speed: 225,
         respawnTimer: 0,
+        muzzleFlash: 0,
         bank: 0
       };
 
+      // İlerledikçe açılan 3 kademeli silah sistemi:
+      // Kademe 1: 0-9 imha (Tekli hızlı lazer)
+      // Kademe 2: 10-24 imha veya Köprü 2+ (Çift paralel lazer)
+      // Kademe 3: 25+ imha veya Köprü 4+ (Üçlü yaylım + namlu parlaması)
+      function getWeaponConfig() {
+        const tier = (kills >= 25 || bridgeNum >= 4) ? 3 : (kills >= 10 || bridgeNum >= 2) ? 2 : 1;
+        let pct = 100;
+        if (tier === 1) pct = Math.min(100, Math.round((kills / 10) * 100));
+        else if (tier === 2) pct = Math.min(100, Math.round(((kills - 10) / 15) * 100));
+
+        if (tier === 3) {
+          return { tier: 3, label: 'KADEME 3', pct: 100, cooldown: 0.11, offsets: [-10, 0, 10], angles: [-80, 0, 80] };
+        }
+        if (tier === 2) {
+          return { tier: 2, label: 'KADEME 2', pct, cooldown: 0.14, offsets: [-7, 7], angles: [0, 0] };
+        }
+        return { tier: 1, label: 'KADEME 1', pct, cooldown: 0.16, offsets: [0], angles: [0] };
+      }
+
       let bullets = [];
-      let entities = []; // gemi, helikopter, jet, fuel, bridge
+      let entities = [];
       let particles = [];
       let popups = [];
       let fireCooldown = 0;
@@ -794,9 +961,8 @@
         const isBridgeRow = (rowCounter % BRIDGE_INTERVAL === 0);
 
         if (isBridgeRow) {
-          // Köprüde nehir daralır ve düzleşir
-          const bLeft = 155;
-          const bRight = 325;
+          const bLeft = 152;
+          const bRight = 328;
           currentLeft = bLeft;
           currentRight = bRight;
           targetLeft = bLeft;
@@ -810,8 +976,7 @@
             w: bRight - bLeft,
             h: 28,
             left: bLeft,
-            right: bRight,
-            hp: 1
+            right: bRight
           });
 
           return {
@@ -820,75 +985,69 @@
             hasIsland: false,
             iLeft: 0,
             iRight: 0,
-            hasTree: Math.random() < 0.5,
-            treeX: Math.random() < 0.5 ? 25 + Math.random() * 90 : 355 + Math.random() * 90
+            hasTree: Math.random() < 0.55,
+            treeX: Math.random() < 0.5 ? 24 + Math.random() * 90 : 356 + Math.random() * 90
           };
         }
 
-        // Genişleme / daralma hedefi
         if (Math.abs(currentLeft - targetLeft) < 6 && Math.abs(currentRight - targetRight) < 6) {
-          const minW = 140;
-          const maxW = 340;
+          const minW = 148;
+          const maxW = 344;
           const newW = minW + Math.random() * (maxW - minW);
-          const center = Math.max(newW / 2 + 34, Math.min(VW - newW / 2 - 34, VW / 2 + (Math.random() - 0.5) * 110));
+          const center = Math.max(newW / 2 + 32, Math.min(VW - newW / 2 - 32, VW / 2 + (Math.random() - 0.5) * 116));
           targetLeft = center - newW / 2;
           targetRight = center + newW / 2;
         }
 
-        currentLeft += Math.sign(targetLeft - currentLeft) * Math.min(8, Math.abs(targetLeft - currentLeft));
-        currentRight += Math.sign(targetRight - currentRight) * Math.min(8, Math.abs(targetRight - currentRight));
+        currentLeft += Math.sign(targetLeft - currentLeft) * Math.min(9, Math.abs(targetLeft - currentLeft));
+        currentRight += Math.sign(targetRight - currentRight) * Math.min(9, Math.abs(targetRight - currentRight));
 
-        // Orta ada üretimi (geniş nehirlerde)
         const riverW = currentRight - currentLeft;
         if (islandActive) {
           islandRowsLeft--;
-          if (islandRowsLeft <= 0 || riverW < 230) {
-            islandActive = false;
-          }
-        } else if (riverW > 265 && rowCounter > 24 && Math.random() < 0.045) {
+          if (islandRowsLeft <= 0 || riverW < 235) islandActive = false;
+        } else if (riverW > 268 && rowCounter > 24 && Math.random() < 0.045) {
           islandActive = true;
           islandRowsLeft = 18 + Math.floor(Math.random() * 14);
           const mid = (currentLeft + currentRight) / 2;
-          const iW = 48 + Math.random() * 34;
+          const iW = 46 + Math.random() * 32;
           islandLeft = mid - iW / 2;
           islandRight = mid + iW / 2;
         }
 
-        // Düşman ve Yakıt İstasyonu Spawn
-        if (rowCounter > 16 && rowCounter % 9 === 0) {
-          const spawnY = -20;
+        if (rowCounter > 14 && rowCounter % 8 === 0) {
+          const spawnY = -22;
           const r = Math.random();
-          if (r < 0.24) {
-            // Yakıt İstasyonu (Fuel Depot)
+          if (r < 0.21) {
             const fx = islandActive
               ? (Math.random() < 0.5 ? (currentLeft + islandLeft) / 2 : (islandRight + currentRight) / 2)
               : currentLeft + 34 + Math.random() * (riverW - 68);
-            entities.push({ type: 'fuel', x: fx, y: spawnY, w: 22, h: 46, vx: 0 });
-          } else if (r < 0.54) {
-            // Gemi
+            entities.push({ type: 'fuel', x: fx, y: spawnY, w: 24, h: 46, vx: 0 });
+          } else if (r < 0.27) {
+            const px = currentLeft + 36 + Math.random() * Math.max(20, riverW - 72);
+            entities.push({ type: 'shield', x: px, y: spawnY, w: 24, h: 24, vx: 0 });
+          } else if (r < 0.31) {
+            const lx = currentLeft + 36 + Math.random() * Math.max(20, riverW - 72);
+            entities.push({ type: 'life', x: lx, y: spawnY, w: 24, h: 24, vx: 0 });
+          } else if (r < 0.58) {
             const sx = currentLeft + 40 + Math.random() * Math.max(20, riverW - 80);
             entities.push({
-              type: 'ship',
-              x: sx, y: spawnY, w: 38, h: 16,
-              vx: (Math.random() < 0.5 ? -1 : 1) * (42 + bridgeNum * 6)
+              type: 'ship', x: sx, y: spawnY, w: 38, h: 16,
+              vx: (Math.random() < 0.5 ? -1 : 1) * (54 + bridgeNum * 7)
             });
-          } else if (r < 0.80) {
-            // Helikopter
+          } else if (r < 0.82) {
             const hx = currentLeft + 40 + Math.random() * Math.max(20, riverW - 80);
             entities.push({
-              type: 'heli',
-              x: hx, y: spawnY, w: 32, h: 18,
-              vx: (Math.random() < 0.5 ? -1 : 1) * (68 + bridgeNum * 8)
+              type: 'heli', x: hx, y: spawnY, w: 32, h: 18,
+              vx: (Math.random() < 0.5 ? -1 : 1) * (82 + bridgeNum * 9)
             });
           } else {
-            // Düşman Jet (Hızlı yatay geçiş)
             const fromLeft = Math.random() < 0.5;
             entities.push({
               type: 'jet',
               x: fromLeft ? -30 : VW + 30,
-              y: spawnY,
-              w: 32, h: 12,
-              vx: fromLeft ? (185 + bridgeNum * 14) : -(185 + bridgeNum * 14)
+              y: spawnY, w: 34, h: 12,
+              vx: fromLeft ? (215 + bridgeNum * 16) : -(215 + bridgeNum * 16)
             });
           }
         }
@@ -904,7 +1063,7 @@
           hasIsland: islandActive,
           iLeft: islandLeft,
           iRight: islandRight,
-          hasTree: Math.random() < 0.35 && riverW < VW - 80,
+          hasTree: Math.random() < 0.36 && riverW < VW - 80,
           treeX
         };
       }
@@ -923,29 +1082,28 @@
         targetRight = 390;
         islandActive = false;
 
-        for (let i = 0; i < NUM_ROWS; i++) {
-          rows.push(generateRow());
-        }
+        for (let i = 0; i < NUM_ROWS; i++) rows.push(generateRow());
         player.x = VW / 2;
         player.y = VH - 84;
-        player.speed = 170;
+        player.speed = 225;
         player.respawnTimer = 0;
+        player.muzzleFlash = 0;
       }
 
       // =====================================================================
-      // 5. KONTROLLER
+      // 5. KONTROLLER (KLAVYE + BÜYÜK MOBİL BUTONLAR)
       // =====================================================================
       const keys = { left: false, right: false, up: false, down: false, fire: false };
 
       window.addEventListener('keydown', (e) => {
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) {
           e.preventDefault();
         }
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
         if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
         if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
         if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
-        if (e.code === 'Space' || e.code === 'KeyZ') {
+        if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'Enter') {
           if (mode === 'playing') audio.init();
           keys.fire = true;
         }
@@ -958,19 +1116,27 @@
         if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
         if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
         if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
-        if (e.code === 'Space' || e.code === 'KeyZ') keys.fire = false;
+        if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'Enter') keys.fire = false;
       });
 
       function bindTouch(id, keyName) {
         const el = document.getElementById(id);
-        const start = (e) => { e.preventDefault(); audio.init(); el.classList.add('pressed'); keys[keyName] = true; };
-        const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); keys[keyName] = false; };
-        el.addEventListener('touchstart', start, { passive: false });
-        el.addEventListener('touchend', end, { passive: false });
-        el.addEventListener('touchcancel', end, { passive: false });
-        el.addEventListener('mousedown', start);
-        el.addEventListener('mouseup', end);
-        el.addEventListener('mouseleave', end);
+        const start = (e) => {
+          e.preventDefault();
+          audio.init();
+          el.classList.add('pressed');
+          keys[keyName] = true;
+          if (navigator.vibrate) { try { navigator.vibrate(keyName === 'fire' ? 10 : 5); } catch (err) {} }
+        };
+        const end = (e) => {
+          e.preventDefault();
+          el.classList.remove('pressed');
+          keys[keyName] = false;
+        };
+        el.addEventListener('pointerdown', start);
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        el.addEventListener('pointerleave', end);
       }
       bindTouch('tLeft', 'left');
       bindTouch('tRight', 'right');
@@ -994,35 +1160,43 @@
       // 6. OYUN YAŞAM DÖNGÜSÜ
       // =====================================================================
       function updateHUD() {
+        const wc = getWeaponConfig();
         hudScore.textContent = score.toLocaleString('tr-TR');
         hudHigh.textContent = highScore.toLocaleString('tr-TR');
         hudBridge.textContent = bridgeNum;
+        hudCombo.textContent = `x${combo}`;
+        hudTier.textContent = wc.label;
+        tierFill.style.width = `${wc.pct}%`;
+        hudLives.textContent = `♥ x${Math.max(0, lives)}`;
 
-        let lifeHtml = '';
-        for (let i = 0; i < Math.max(0, lives); i++) {
-          lifeHtml += `<svg width="13" height="15" viewBox="0 0 14 16">
-            <polygon points="7,0 13,14 7,10 1,14" fill="var(--accent-blue)"/>
-          </svg>`;
-        }
-        hudLives.innerHTML = lifeHtml;
-
-        fuelNeedle.style.left = `${Math.max(0, Math.min(100, fuel))}%`;
-        fuelPanel.classList.toggle('low-alert', mode === 'playing' && fuel < 25);
+        const safeFuel = Math.max(0, Math.min(100, fuel));
+        fuelNeedle.style.left = `${safeFuel}%`;
+        fuelFill.style.width = `${safeFuel}%`;
+        fuelPanel.classList.toggle('low-alert', mode === 'playing' && safeFuel < 25);
       }
 
-      function addScore(pts, x, y, color = '#facc15') {
-        score += pts;
+      function registerKill(basePts, x, y, color = '#facc15', countAsKill = true) {
+        if (countAsKill) {
+          kills++;
+          combo = Math.min(5, combo + 1);
+          comboTimer = 3.2;
+        }
+        const totalPts = basePts * combo;
+        score += totalPts;
         if (score > highScore) {
           highScore = score;
           try { localStorage.setItem('river_raid_high', String(highScore)); } catch (e) {}
         }
-        if (score >= nextExtraLife) {
-          lives++;
-          nextExtraLife += 10000;
-          audio.playBridgeClear();
+
+        const wc = getWeaponConfig();
+        if (wc.tier > lastTier) {
+          lastTier = wc.tier;
+          audio.playPowerUp();
+          popups.push({ text: `★ ${wc.label}!`, x: VW / 2, y: VH / 2, life: 1.6, color: '#4ade80' });
         }
+
         if (x !== undefined && y !== undefined) {
-          popups.push({ text: `+${pts}`, x, y, life: 1.0, color });
+          popups.push({ text: combo > 1 ? `+${totalPts} (x${combo})` : `+${totalPts}`, x, y, life: 1.0, color });
         }
       }
 
@@ -1030,7 +1204,7 @@
         const cols = [color, '#facc15', '#ef4444', '#ffffff'];
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 40 + Math.random() * 140;
+          const spd = 45 + Math.random() * 155;
           particles.push({
             x, y,
             vx: Math.cos(ang) * spd,
@@ -1045,10 +1219,14 @@
       function startGame() {
         audio.init();
         score = 0;
-        lives = 3;
+        lives = START_LIVES;
         bridgeNum = 1;
         fuel = 100;
-        nextExtraLife = 10000;
+        kills = 0;
+        lastTier = 1;
+        combo = 1;
+        comboTimer = 0;
+        shieldTimer = 0;
         shakeTimer = 0;
         initWorld();
         updateHUD();
@@ -1074,6 +1252,8 @@
         audio.playExplosion(true);
         spawnExplosion(player.x, player.y, '#facc15', 28);
         shakeTimer = 0.45;
+        combo = 1;
+        comboTimer = 0;
         lives--;
         updateHUD();
 
@@ -1084,12 +1264,12 @@
           document.getElementById('goScore').textContent = score.toLocaleString('tr-TR');
           document.getElementById('goHigh').textContent = highScore.toLocaleString('tr-TR');
           document.getElementById('goBridge').textContent = Math.max(0, bridgeNum - 1);
+          document.getElementById('goTier').textContent = getWeaponConfig().label;
           gameOverOverlay.classList.remove('hidden');
         } else {
           fuel = 100;
           player.x = VW / 2;
-          player.respawnTimer = 1.8;
-          // Oyuncunun etrafındaki yakın düşmanları temizle
+          player.respawnTimer = 1.6;
           entities = entities.filter(e => Math.hypot(e.x - player.x, e.y - player.y) > 95);
         }
       }
@@ -1103,32 +1283,48 @@
       }
 
       function update(dt) {
-        rotorPhase += dt * 26;
+        rotorPhase += dt * 28;
         if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
-
         if (mode !== 'playing') return;
 
-        // Hız kontrolü (yavaş: 110, normal: 175, hızlı: 280)
-        const targetSpd = keys.up ? 280 : (keys.down ? 110 : 175);
-        player.speed += (targetSpd - player.speed) * Math.min(1, dt * 7);
+        if (comboTimer > 0) {
+          comboTimer = Math.max(0, comboTimer - dt);
+          if (comboTimer === 0) combo = 1;
+        }
+        if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dt);
 
-        // Sağa / Sola yönlendirme
+        // Daha hızlı & akıcı jet hızı
+        const boost = Math.min(70, (bridgeNum - 1) * 14);
+        const targetSpd = keys.up ? 345 + boost : (keys.down ? 135 : 225 + boost * 0.5);
+        player.speed += (targetSpd - player.speed) * Math.min(1, dt * 8);
+
         player.bank = 0;
         if (player.respawnTimer > 0) {
           player.respawnTimer = Math.max(0, player.respawnTimer - dt);
         } else {
-          const steerSpd = 215;
+          const steerSpd = 285;
           if (keys.left) { player.x -= steerSpd * dt; player.bank = -1; }
           if (keys.right) { player.x += steerSpd * dt; player.bank = 1; }
           player.x = Math.max(16, Math.min(VW - 16, player.x));
         }
 
-        // Ateş etme
+        // Sürekli ateş (Kademe 1 / 2 / 3)
         fireCooldown = Math.max(0, fireCooldown - dt);
+        player.muzzleFlash = Math.max(0, player.muzzleFlash - dt);
         if (keys.fire && fireCooldown <= 0 && player.respawnTimer <= 0) {
-          bullets.push({ x: player.x, y: player.y - 16, speed: 540 });
-          fireCooldown = 0.16;
-          audio.playShot();
+          const wc = getWeaponConfig();
+          wc.offsets.forEach((offX, idx) => {
+            bullets.push({
+              x: player.x + offX,
+              y: player.y - 16,
+              vx: wc.angles[idx] || 0,
+              vy: -640,
+              tier: wc.tier
+            });
+          });
+          fireCooldown = wc.cooldown;
+          player.muzzleFlash = wc.tier === 3 ? 0.08 : 0.05;
+          audio.playShot(wc.tier);
         }
 
         // Nehir akışı
@@ -1140,13 +1336,12 @@
           rows.push(generateRow());
         }
 
-        // Yakıt tüketimi (hızlandıkça artar)
         isRefuelingNow = false;
-        const drainRate = 3.2 + (player.speed / 280) * 3.4;
+        const drainRate = 2.8 + (player.speed / 360) * 3.1;
         fuel = Math.max(0, fuel - drainRate * dt);
 
-        // Kıyı / Ada çarpışma kontrolü
-        if (player.respawnTimer <= 0) {
+        // Kıyı / Ada çarpışma kontrolü (Kalkan aktifse korur)
+        if (player.respawnTimer <= 0 && shieldTimer <= 0) {
           const pRow = getRowAtY(player.y);
           if (pRow) {
             if (player.x - 10 < pRow.left || player.x + 10 > pRow.right) {
@@ -1160,13 +1355,13 @@
           }
         }
 
-        // Mermileri güncelle
         for (let i = bullets.length - 1; i >= 0; i--) {
-          bullets[i].y -= bullets[i].speed * dt;
-          if (bullets[i].y < -16) bullets.splice(i, 1);
+          const b = bullets[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.y < -18 || b.x < -10 || b.x > VW + 10) bullets.splice(i, 1);
         }
 
-        // Objeleri güncelle & çarpışmalar
         for (let i = entities.length - 1; i >= 0; i--) {
           const e = entities[i];
           e.y += dy;
@@ -1191,7 +1386,8 @@
           let destroyed = false;
           for (let j = bullets.length - 1; j >= 0; j--) {
             const b = bullets[j];
-            if (Math.abs(b.x - e.x) < e.w / 2 + 5 && Math.abs(b.y - e.y) < e.h / 2 + 7) {
+            if (e.type === 'shield' || e.type === 'life') continue;
+            if (Math.abs(b.x - e.x) < e.w / 2 + 6 && Math.abs(b.y - e.y) < e.h / 2 + 8) {
               bullets.splice(j, 1);
               destroyed = true;
               break;
@@ -1199,26 +1395,26 @@
           }
           if (destroyed) {
             if (e.type === 'bridge') {
-              addScore(500, e.x, e.y, '#22d3ee');
+              registerKill(500, e.x, e.y, '#22d3ee', false);
               bridgeNum++;
               audio.playBridgeClear();
               audio.playExplosion(true);
-              spawnExplosion(e.x, e.y, '#facc15', 34);
-              shakeTimer = 0.4;
+              spawnExplosion(e.x, e.y, '#facc15', 36);
+              shakeTimer = 0.42;
             } else if (e.type === 'fuel') {
-              addScore(80, e.x, e.y, '#f472b6');
+              registerKill(80, e.x, e.y, '#f472b6', false);
               audio.playExplosion(false);
               spawnExplosion(e.x, e.y, '#f472b6', 18);
             } else if (e.type === 'ship') {
-              addScore(30, e.x, e.y, '#38bdf8');
+              registerKill(30, e.x, e.y, '#38bdf8', true);
               audio.playExplosion(false);
               spawnExplosion(e.x, e.y, '#38bdf8', 14);
             } else if (e.type === 'heli') {
-              addScore(60, e.x, e.y, '#4ade80');
+              registerKill(60, e.x, e.y, '#4ade80', true);
               audio.playExplosion(false);
               spawnExplosion(e.x, e.y, '#4ade80', 16);
             } else if (e.type === 'jet') {
-              addScore(100, e.x, e.y, '#facc15');
+              registerKill(100, e.x, e.y, '#facc15', true);
               audio.playExplosion(false);
               spawnExplosion(e.x, e.y, '#facc15', 18);
             }
@@ -1227,15 +1423,32 @@
           }
 
           // Oyuncu çarpışması
-          if (player.respawnTimer <= 0 && Math.abs(player.x - e.x) < (player.w + e.w) * 0.42 && Math.abs(player.y - e.y) < (player.h + e.h) * 0.42) {
+          if (player.respawnTimer <= 0 && Math.abs(player.x - e.x) < (player.w + e.w) * 0.44 && Math.abs(player.y - e.y) < (player.h + e.h) * 0.44) {
             if (e.type === 'fuel') {
               isRefuelingNow = true;
-              fuel = Math.min(100, fuel + 48 * dt);
+              fuel = Math.min(100, fuel + 55 * dt);
               audio.refuelTimer -= dt;
               if (audio.refuelTimer <= 0) {
                 audio.playRefuelChime(fuel);
-                audio.refuelTimer = 0.1;
+                audio.refuelTimer = 0.09;
               }
+            } else if (e.type === 'shield') {
+              shieldTimer = 7.0;
+              audio.playPowerUp();
+              popups.push({ text: '🛡 KALKAN!', x: e.x, y: e.y, life: 1.3, color: '#22d3ee' });
+              entities.splice(i, 1);
+            } else if (e.type === 'life') {
+              lives++;
+              audio.playPowerUp();
+              popups.push({ text: '♥ +1 CAN', x: e.x, y: e.y, life: 1.3, color: '#4ade80' });
+              entities.splice(i, 1);
+            } else if (shieldTimer > 0) {
+              // Kalkan aktifken düşmana çarparak yok et!
+              registerKill(e.type === 'bridge' ? 500 : 100, e.x, e.y, '#22d3ee', e.type !== 'bridge');
+              if (e.type === 'bridge') bridgeNum++;
+              audio.playExplosion(false);
+              spawnExplosion(e.x, e.y, '#22d3ee', 20);
+              entities.splice(i, 1);
             } else if (e.type === 'bridge') {
               entities.splice(i, 1);
               crashJet('KÖPRÜYE ÇARPTIN!');
@@ -1248,36 +1461,33 @@
           }
         }
 
-        // Yakıt bitti mi?
         if (fuel <= 0) {
           crashJet('YAKIT BİTTİ!');
           return;
         }
 
-        // Düşük yakıt alarmı
         if (fuel < 25 && !isRefuelingNow) {
           audio.alarmTimer -= dt;
           if (audio.alarmTimer <= 0) {
             audio.playLowFuelAlarm();
-            audio.alarmTimer = 0.45;
+            audio.alarmTimer = 0.42;
           }
         }
 
-        // Parçacıklar & Uçan skorlar
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.life -= dt * 2.1;
+          p.life -= dt * 2.2;
           if (p.life <= 0) particles.splice(i, 1);
         }
         for (let i = popups.length - 1; i >= 0; i--) {
-          popups[i].y -= 28 * dt;
+          popups[i].y -= 30 * dt;
           popups[i].life -= dt * 1.1;
           if (popups[i].life <= 0) popups.splice(i, 1);
         }
 
-        audio.updateEngine((player.speed - 90) / 200, true);
+        audio.updateEngine((player.speed - 120) / 260, true);
         updateHUD();
       }
 
@@ -1288,33 +1498,29 @@
         const landColor = isNeon ? '#052e16' : '#2e7d32';
         const riverColor = isNeon ? '#0c1a3a' : '#1d4ed8';
         const bankEdge = isNeon ? '#22d3ee' : '#1b5e20';
+        const wc = getWeaponConfig();
 
         ctx.save();
         if (shakeTimer > 0) {
           ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 7);
         }
 
-        // Arka plan nehir
         ctx.fillStyle = riverColor;
         ctx.fillRect(0, 0, VW, VH);
 
-        // Nehir kıyıları, adalar ve ağaçlar
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
           const y = VH - (i + 1) * ROW_H + scrollOffset;
           if (y > VH || y + ROW_H < -ROW_H) continue;
 
-          // Sol ve Sağ Kara
           ctx.fillStyle = landColor;
           ctx.fillRect(0, y, r.left, ROW_H + 1);
           ctx.fillRect(r.right, y, VW - r.right, ROW_H + 1);
 
-          // Kıyı kenar çizgisi
           ctx.fillStyle = bankEdge;
           ctx.fillRect(r.left - 3, y, 3, ROW_H + 1);
           ctx.fillRect(r.right, y, 3, ROW_H + 1);
 
-          // Ada
           if (r.hasIsland) {
             ctx.fillStyle = landColor;
             ctx.fillRect(r.iLeft, y, r.iRight - r.iLeft, ROW_H + 1);
@@ -1323,7 +1529,6 @@
             ctx.fillRect(r.iRight - 2, y, 2, ROW_H + 1);
           }
 
-          // Piksel ağaç
           if (r.hasTree) {
             ctx.fillStyle = isNeon ? '#10b981' : '#14532d';
             ctx.fillRect(r.treeX - 5, y, 10, 8);
@@ -1332,18 +1537,16 @@
           }
         }
 
-        // Objeler
         for (const e of entities) {
           ctx.save();
           ctx.translate(e.x, e.y);
 
           if (e.type === 'fuel') {
-            // Pembe/Beyaz çizgili yakıt deposu
             ctx.fillStyle = '#ec4899';
-            ctx.fillRect(-11, -23, 22, 46);
+            ctx.fillRect(-12, -23, 24, 46);
             ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(-11, -12, 22, 11);
-            ctx.fillRect(-11, 11, 22, 10);
+            ctx.fillRect(-12, -12, 24, 11);
+            ctx.fillRect(-12, 11, 24, 10);
             ctx.fillStyle = '#0f172a';
             ctx.font = 'bold 8px "Courier New"';
             ctx.textAlign = 'center';
@@ -1351,6 +1554,27 @@
             ctx.fillText('U', 0, -3);
             ctx.fillText('E', 0, 8);
             ctx.fillText('L', 0, 19);
+          } else if (e.type === 'shield') {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 11px "Courier New"';
+            ctx.textAlign = 'center';
+            ctx.fillText('S', 0, 4);
+          } else if (e.type === 'life') {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px "Courier New"';
+            ctx.textAlign = 'center';
+            ctx.fillText('♥', 0, 5);
           } else if (e.type === 'ship') {
             ctx.fillStyle = '#38bdf8';
             ctx.fillRect(-19, -4, 38, 9);
@@ -1362,7 +1586,6 @@
             ctx.fillStyle = '#4ade80';
             ctx.fillRect(-14, -4, 24, 9);
             ctx.fillRect(8, -2, 8, 3);
-            // Dönen rotor
             const rw = 16 + Math.sin(rotorPhase) * 14;
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(-rw / 2, -9, rw, 2);
@@ -1386,26 +1609,44 @@
         }
 
         // Oyuncu mermileri
-        ctx.fillStyle = '#facc15';
         for (const b of bullets) {
-          ctx.fillRect(b.x - 1.5, b.y - 6, 3, 10);
+          ctx.fillStyle = b.tier === 3 ? '#22d3ee' : b.tier === 2 ? '#4ade80' : '#facc15';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = b.tier === 3 ? 12 : 7;
+          ctx.fillRect(b.x - 1.8, b.y - 7, 3.6, 12);
         }
+        ctx.shadowBlur = 0;
 
         // Oyuncu Jet
         if (player.respawnTimer <= 0 || Math.floor(player.respawnTimer * 12) % 2 === 0) {
           ctx.save();
           ctx.translate(player.x, player.y);
-          const wingW = player.bank !== 0 ? 9 : 13;
+
+          if (shieldTimer > 0) {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 22, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          const wingW = player.bank !== 0 ? 9 : 14;
           ctx.fillStyle = isNeon ? '#22d3ee' : '#f8fafc';
-          ctx.fillRect(-2, -14, 4, 26); // Gövde
-          ctx.fillRect(-wingW, -2, wingW * 2, 6); // Ana kanat
-          ctx.fillRect(-6, 8, 12, 4); // Kuyruk
+          ctx.fillRect(-2, -14, 4, 26);
+          ctx.fillRect(-wingW, -2, wingW * 2, 6);
+          ctx.fillRect(-6, 8, 12, 4);
           ctx.fillStyle = '#ef4444';
-          ctx.fillRect(-1, -10, 2, 6); // Kokpit
+          ctx.fillRect(-1, -10, 2, 6);
+
+          if (player.muzzleFlash > 0) {
+            ctx.fillStyle = wc.tier === 3 ? '#22d3ee' : '#fef08a';
+            ctx.beginPath();
+            ctx.arc(0, -17, 4 + wc.tier * 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
 
-        // Parçacıklar
         for (const p of particles) {
           ctx.globalAlpha = Math.max(0, p.life);
           ctx.fillStyle = p.color;
@@ -1413,7 +1654,6 @@
         }
         ctx.globalAlpha = 1;
 
-        // Uçan skorlar
         ctx.textAlign = 'center';
         ctx.font = '900 13px "Courier New", monospace';
         for (const pop of popups) {
@@ -1433,7 +1673,6 @@
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-
         update(dt);
         draw();
         requestAnimationFrame(loop);
