@@ -524,3 +524,81 @@ px tsc --noEmit --pretty false filtrelemesinde bu dosyalarda hata yok. Lokal API
 ## 2026-12-25 - Oyunlar sayfasi temizlik
 - Degisiklik: src/app/oyunlar/page.tsx icinden "Ek Sayfalar" basligi ve 2 kart (Bakim Modu 3D Galaxian, Bakim Modu) kaldirildi.
 - Kanit (Playwright): hasEk=false, hasBakim=false, kalan oyun karti=3. Ekran goruntusu: 	mp-oyunlar-clean.png.
+
+## 2026-12-25 - Ana sayfa ikinci banner
+- Degisiklik: Kullanici gorseli public/uploads/home-banner-gemini-73ead6.png olarak kopyalandi; src/app/page.tsx icinde mevcut home-banner-section altina ayni boyut/ayarda ikinci banner section eklendi.
+- Kanit (Playwright): iki banner bulundu, ayni olcu (1246x659). 1) /uploads/home-banner-gemini-ecd172.jpg 2) /uploads/home-banner-gemini-73ead6.png. Ekran goruntusu: 	mp-home-banner-2.png.
+
+## 2026-12-25 - Makina Tanitim section kopyasi
+- Degisiklik: src/app/page.tsx icinde "Makina Tanıtım" section'ı aynen bir kez daha alta kopyalandi.
+- Kanit (Playwright): sayfada 3 promo section (Yedek Parca Tanitim x2 kart, Makina Tanitim x2 kart, Makina Tanitim x2 kart) = toplam 6 kart. Ekran goruntusu: 	mp-makina-promo-dup.png.
+
+## 2026-12-25 - Ikinci banner silindi
+- Degisiklik: src/app/page.tsx icindeki sonradan eklenen "Tanıtım 2" banner section kaldirildi.
+- Kanit (Playwright): home-banner-img sayisi 1, kalan src /uploads/home-banner-gemini-ecd172.jpg.
+
+## 2026-12-25 - Kopyalanan Makina Tanitim section gorsel/yazi silme
+- Degisiklik: Ikinci (kopya) "Makina Tanıtım" section'inda 2 gorsel ve 2 buton yazisi kaldirildi; buton/link elementleri birakildi. src/app/page.tsx.
+- Kanit (Playwright): 3. section imgs=0, btnTexts=["",""] ; diger section'lar degismedi.
+
+## 2026-12-25 - Kopya Makina Tanitim section kart 2 guncelleme
+- Degisiklik: Kopya section'da 2. karta (STOLL taraf) home-banner-gemini-73ead6.png eklendi; section'daki butonlar kaldirildi (text bos + render yok).
+- Kanit (Playwright): 3. section imgs=["/uploads/home-banner-gemini-73ead6.png"], btns=0, cards=2.
+
+## 2026-12-25 - Kopya promo kartina yeni gorsel
+- Degisiklik: Kopya Makina Tanitim section 2. kartina public/uploads/home-promo-gemini-17dee8.png eklendi; gorsel object-fit:cover ile alani dolduracak sekilde ayarlandi.
+- Kanit (Playwright): imgs=[/uploads/home-promo-gemini-17dee8.png], fit=cover, 546x320, btns=0.
+
+## 2026-12-25 - Kopya promo karti gorsel degisim + buyutme
+- Degisiklik: 3. promo section 2. kart gorseli home-promo-gemini-271a56.png ile degistirildi, scale 1.08 yapildi.
+- Kanit (Playwright): src=/uploads/home-promo-gemini-271a56.png, 590x346, transform scale(1.08).
+
+## 2026-12-25 - Kopya promo kart gorsel beyaz bosluk/kesme duzeltme
+- Degisiklik: 3. promo section 2. kartta padding kaldirildi (0), media overflow visible + height auto, img object-fit contain yapildi; scale 1.16 korundu.
+- Kanit (Playwright): card padding 0, media overflow visible 582x356, img contain 675x380.
+
+## 2026-12-25 - Kopya promo karta ekstra gorsel
+- Degisiklik: 3. promo section 2. karta ikinci gorsel eklendi (home-promo-gemini-782fcb.png), mevcut gorsel korunudu; iki gorsel yan yana gosteriliyor.
+- Kanit (Playwright): 2 img mevcut (a5997f 279x170, 782fcb 291x125).
+
+## 2026-12-25 - Promo karta overlay gorsel
+- Degisiklik: 3. promo section 2. kartta mevcut gorsel korunup ustune home-promo-gemini-782fcb2.png overlay (absolute, inset 0, z-index 2) eklendi.
+- Kanit (Playwright): 2 img; alttaki a5997f static, ustteki 782fcb2 absolute z=2.
+
+## 2026-12-25 - Promo overlay asagi kaydirma
+- Degisiklik: 3. promo section 2. karttaki ust overlay gorsel (home-promo-gemini-782fcb2.png) 0.5cm daha asagi indirildi (top: 39px). Alttaki gorsele dokunulmadi.
+- Kanit (Playwright): ust gorsel absolute top=39px, alttaki static ayni. Ekran goruntusu: 	mp-promo-overlay-down.png.
+
+## 2026-12-25 - Promo overlay gorsel degisimi
+- Degisiklik: 3. promo section 2. kartta ust overlay gorsel home-promo-gemini-782fcb2.png -> home-promo-gemini-33e972.png ile degistirildi; alttaki gorsel ve konum ayarlari ayni kaldi.
+- Kanit (Playwright): alttaki a5997f static, ustteki 33e972 absolute top=216px. Ekran goruntusu: 	mp-promo-overlay-replaced.png.
+
+## 2026-12-25 - Promo overlay mobil uyum
+- Degisiklik: 3. promo section 2. karttaki ust overlay konumu sabit px yerine yuzdeye alindi (	op: 61%) boylece mobilde de orantili gorunur. Yatay ayar korundu (left: calc(-1% + 6px), width 102%).
+- Kanit (Playwright): desktop 	mp-promo-overlay-desktop-final.png, mobil 	mp-promo-overlay-mobile-final.png (overlay artik mobilde gorunur/orantili).
+
+## 2026-12-25 - Promo overlay kayma animasyonu
+- Degisiklik: 3. promo section ust overlay (home-promo-gemini-151c95.png) icin saga-sola kayma animasyonu eklendi (overlay-slide-rtl, 10s, linear, infinite). Overlay 0.06cm asagi indirildi (	op: calc(54% + 2px)).
+- Dosyalar: src/app/page.tsx, src/app/globals.css.
+- Kanit (Playwright): animationName=overlay-slide-rtl, duration=10s, transform degisiyor. Ekran goruntuleri: 	mp-promo-overlay-slide1.png, 	mp-promo-overlay-slide2.png.
+
+## 2026-12-25 - Promo sol karta gorsel
+- Degisiklik: 3. promo section sol (SHIMA) karta home-promo-gemini-271835.png eklendi.
+- Kanit (Playwright): img src dogrulandi (546x320). Ekran goruntusu: 	mp-promo-shima-newimg.png.
+
+## 2026-12-25 - Oyunlar: Yilan Oyunu eklendi
+- Degisiklik: public/oyunlar/yilan.html eklendi (kullanicinin verdigi HTML). src/app/oyunlar/page.tsx GAMES listesine \"Yılan Oyunu\" (Bakım modu - klasik yılan) karti eklendi.
+- Kanit (Playwright): /oyunlar sayfasinda 4 kart gorundu, yilan karti href=/oyunlar/yilan.html. /oyunlar/yilan.html HTTP 200, title \"Yılan Oyunu - Klasik & Modern\". Ekran goruntuleri: 	mp-oyunlar-yilan.png, 	mp-yilan-game.png.
+
+## 2026-12-25 - Footer Oyunlar butonu
+- Degisiklik: Footer'daki \"Kısaca Nezih Makina\" bio kutusu yerine \"Oyunlar\" baslikli kutu ve /oyunlar link butonu eklendi. (src/components/site-footer.tsx)
+- Kanit (Playwright): footer'da 'Oyunlar' linki href=/oyunlar dogrulandi. Ekran goruntusu: 	mp-footer-oyunlar-btn.png.
+
+## 2026-12-25 - Promo sol serit + metin
+- Degisiklik: 3. promo section sol (SHIMA) karta da alt #0b2659 serit eklendi; metin: \"PLAKA YIKAMA | SÖKMEDEN 60 DAKİKADA DERİN TEMİZLİK\". Sol kart padding kaldirildi, serit en alta flush oturur.
+- Kanit (Playwright): desktop/mobile screenshot alindi (	mp-promo-shima-strip-desktop.png, 	mp-promo-shima-strip-mobile.png), tasma yok (desktop 368/582, mobile 213/354).
+
+## 2026-12-25 - Footer Oyunlar kutusu + mobil menu
+- Degisiklik: Footer Oyunlar kutusu guncellendi (kisa bio: \"Beklerken oyna, kısa bir mola ver.\" + buton \"Tıklayın\" -> /oyunlar). Buton rengi #0b2659, hover #005099. Mobil hamburger menuye \"Oyunlar\" linki eklendi.
+- Dosyalar: src/components/site-footer.tsx, src/components/site-header.tsx
+- Kanit (Playwright): hover oncesi bg rgb(11,38,89) / sonrasi rgb(0,80,153), text \"Tıklayın\". Mobil menude Oyunlar linki gorundu. Ekran goruntuleri: 	mp-mobile-menu-oyunlar.png, 	mp-footer-oyunlar-btn-mobile.png, 	mp-footer-oyunlar-hover.png.

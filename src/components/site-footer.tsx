@@ -159,11 +159,14 @@ export function SiteFooter() {
         <div className="footer-box">
           <p className="footer-head" style={{ color: textColor }}>
             <span className="footer-head-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" /><path d="M12 7v10M8.5 10.5 12 7l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.35)" /><path d="M8 9h2v2H8zM14 9h2v2h-2zM9 14h6v1.5H9z" fill="currentColor"/></svg>
             </span>
-            {t.bioTitle}
+            Nezih Oyun
           </p>
-          <p className="footer-value footer-value-small" style={{ color: mutedColor }}>{t.bio}</p>
+          <p className="footer-value footer-value-small" style={{ color: mutedColor, marginBottom: 14 }}>Beklerken oyna, kısa bir mola ver.</p>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <a href="/oyunlar" className="footer-games-btn">Tıklayın</a>
+          </div>
         </div>
       </div>
 
@@ -194,6 +197,8 @@ export function SiteFooter() {
         .footer-bottom-wrap { margin-top: 14px; background: #193054; border-top: 1px solid rgba(255,255,255,0.14); }
         .footer-bottom { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 20px 24px 28px; font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.82); letter-spacing: 0.01em; }
         .footer-bottom p { margin: 0; text-align: center; line-height: 1.9; max-width: 980px; }
+        .footer-games-btn { display:inline-flex; align-items:center; justify-content:center; padding:12px 20px; border-radius:10px; background:#0b2659; color:#FFFFFF !important; font-weight:700; font-size:14px; text-decoration:none; min-width:140px; transition:background 180ms ease, transform 160ms ease, box-shadow 180ms ease; box-shadow:0 4px 12px rgba(0,0,0,0.18); }
+        .footer-games-btn:hover { background:#005099; transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,0,0,0.24); color:#FFFFFF !important; text-decoration:none; }
         @media (max-width: 1100px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 700px) {
           .footer-grid { grid-template-columns: 1fr; gap: 22px; }

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yılan Oyunu - Klasik & Modern</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Press Start 2P (Retro tema için) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Temel sıfırlama ve dokunmatik iyileştirmeleri */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        /* Retro tema fontu */
+        .theme-retro {
+            font-family: 'Press Start 2P', monospace !important;
+        }
+
+        /* Tema Renk Değişkenleri */
+        :root {
+            --bg-page: #0f172a;
+            --bg-panel: rgba(30, 41, 59, 0.85);
+            --border-color: rgba(148, 163, 184, 0.25);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --btn-bg: rgba(51, 65, 85, 0.9);
+            --btn-active: #38bdf8;
+            --btn-text: #ffffff;
+            --canvas-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 1. Modern Karanlık */
+        body.theme-modern {
+            --bg-page: linear-gradient(135deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%);
+            --bg-panel: rgba(30, 41, 59, 0.78);
+            --border-color: rgba(129, 140, 248, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #818cf8;
+            --btn-bg: linear-gradient(145deg, #312e81, #1e1b4b);
+            --btn-active: #6366f1;
+            --btn-text: #f8fafc;
+            --canvas-shadow: 0 15px 35px rgba(99, 102, 241, 0.25);
+        }
+
+        /* 2. Klasik Retro (Nokia 3310) */
+        body.theme-retro {
+            --bg-page: #8bac0f;
+            --bg-panel: #9bbc0f;
+            --border-color: #0f380f;
+            --text-main: #0f380f;
+            --text-muted: #306230;
+            --accent: #0f380f;
+            --btn-bg: #306230;
+            --btn-active: #0f380f;
+            --btn-text: #9bbc0f;
+            --canvas-shadow: 0 8px 0 #0f380f;
+        }
+
+        /* 3. Neon Siberpunk */
+        body.theme-neon {
+            --bg-page: linear-gradient(135deg, #050510 0%, #0a0a23 100%);
+            --bg-panel: rgba(15, 15, 35, 0.85);
+            --border-color: #00f3ff;
+            --text-main: #e0f7ff;
+            --text-muted: #ff00aa;
+            --accent: #00f3ff;
+            --btn-bg: linear-gradient(145deg, #1a103c, #0c0621);
+            --btn-active: #ff00aa;
+            --btn-text: #00f3ff;
+            --canvas-shadow: 0 0 28px rgba(0, 243, 255, 0.35), 0 0 12px rgba(255, 0, 170, 0.25);
+        }
+
+        /* 4. Orman / Doğa */
+        body.theme-forest {
+            --bg-page: linear-gradient(135deg, #14532d 0%, #064e3b 100%);
+            --bg-panel: rgba(20, 83, 45, 0.78);
+            --border-color: rgba(134, 239, 172, 0.35);
+            --text-main: #f0fdf4;
+            --text-muted: #bbf7d0;
+            --accent: #4ade80;
+            --btn-bg: linear-gradient(145deg, #166534, #14532d);
+            --btn-active: #22c55e;
+            --btn-text: #f0fdf4;
+            --canvas-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 5. Altın / Lüks */
+        body.theme-gold {
+            --bg-page: linear-gradient(135deg, #0a0a0a 0%, #1c1917 50%, #000000 100%);
+            --bg-panel: rgba(28, 25, 23, 0.88);
+            --border-color: rgba(234, 179, 8, 0.55);
+            --text-main: #fef08a;
+            --text-muted: #ca8a04;
+            --accent: #eab308;
+            --btn-bg: linear-gradient(145deg, #292524, #1c1917);
+            --btn-active: #eab308;
+            --btn-text: #fef08a;
+            --canvas-shadow: 0 15px 35px rgba(234, 179, 8, 0.22);
+        }
+
+        .themed-bg {
+            background: var(--bg-page);
+            color: var(--text-main);
+        }
+
+        .themed-panel {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .themed-canvas-wrap {
+            box-shadow: var(--canvas-shadow);
+            border: 3px solid var(--border-color);
+        }
+
+        /* Büyük D-Pad Kontrol Butonları */
+        .dpad-btn {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.18);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+            touch-action: manipulation;
+        }
+
+        .dpad-btn:active, .dpad-btn.pressed {
+            transform: translateY(4px) scale(0.96);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+            background: var(--btn-active);
+            color: #000000;
+        }
+
+        /* Retro tema için buton kenarlıkları keskin */
+        body.theme-retro .themed-panel,
+        body.theme-retro .themed-canvas-wrap,
+        body.theme-retro .dpad-btn,
+        body.theme-retro button,
+        body.theme-retro select {
+            border-radius: 4px !important;
+            border-width: 3px !important;
+        }
+
+        /* Skor artış animasyonu */
+        @keyframes popScore {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.28); }
+            100% { transform: scale(1); }
+        }
+        .score-pop {
+            animation: popScore 0.25s ease-out;
+        }
+
+        /* Modal giriş animasyonu */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-anim {
+            animation: fadeInScale 0.2s ease-out;
+        }
+
+        /* Oyun alanı kaydırma kilidi */
+        #canvasContainer {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="themed-bg theme-modern min-h-screen flex flex-col items-center justify-between p-2 sm:p-4">
+
+    <!-- Üst Bilgi ve Skor Çubuğu -->
+    <header class="w-full max-w-lg flex flex-col gap-2 mb-2">
+        <div class="flex items-center justify-between gap-2">
+            <!-- Skor Kartı -->
+            <div class="themed-panel rounded-2xl px-4 py-2 flex-1 flex items-center justify-between shadow-lg">
+                <div>
+                    <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-75">Skor</div>
+                    <div id="scoreDisplay" class="text-xl sm:text-2xl font-black leading-none mt-0.5">0</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-75">🏆 Rekor</div>
+                    <div id="highScoreDisplay" class="text-xl sm:text-2xl font-black leading-none mt-0.5">0</div>
+                </div>
+            </div>
+
+            <!-- Ses ve Ayarlar Butonları -->
+            <div class="flex items-center gap-2">
+                <button id="muteBtn" title="Sesi Aç/Kapat" class="themed-panel rounded-2xl p-3 sm:p-3.5 text-xl active:scale-95 transition shadow-lg">
+                    <span id="muteIcon">🔊</span>
+                </button>
+                <button id="settingsBtn" title="Ayarlar" class="themed-panel rounded-2xl px-3 sm:px-4 py-3 sm:py-3.5 font-extrabold text-sm sm:text-base flex items-center gap-1.5 active:scale-95 transition shadow-lg">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">AYARLAR</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Aktif Mod & Çarpan Rozeti -->
+        <div class="flex items-center justify-between px-2 text-xs sm:text-sm font-bold opacity-90">
+            <span id="activeModeBadge">Mod: Klasik</span>
+            <span id="multiplierBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-black font-black">x1 Hız</span>
+            <span id="activeSpeedBadge">Hız: Normal</span>
+        </div>
+    </header>
+
+    <!-- Orta Bölüm: Oyun Alanı (Canvas) -->
+    <main class="w-full max-w-lg flex flex-col items-center justify-center flex-1">
+        <div id="canvasContainer" class="relative w-full aspect-square max-h-[52vh] sm:max-h-[58vh] themed-canvas-wrap rounded-3xl overflow-hidden bg-black/40">
+            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Başlangıç / Duraklatma / Oyun Bitti Ekranı (Overlay) -->
+            <div id="overlay" class="absolute inset-0 bg-black/65 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+                <div class="modal-anim flex flex-col items-center max-w-xs w-full">
+                    <div id="overlayIcon" class="text-5xl sm:text-6xl mb-2 drop-shadow-lg">🐍</div>
+                    <h1 id="overlayTitle" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-1">YILAN OYUNU</h1>
+                    <p id="overlaySubtitle" class="text-sm sm:text-base text-slate-200 font-medium mb-5">
+                        Başlamak için büyük butona dokun!
+                    </p>
+
+                    <!-- Son Skor Bilgisi (Oyun bitince görünür) -->
+                    <div id="gameOverStats" class="hidden w-full bg-white/10 border border-white/20 rounded-2xl p-3 mb-5">
+                        <div class="flex justify-around items-center text-white">
+                            <div>
+                                <div class="text-xs opacity-75 uppercase">Skorun</div>
+                                <div id="finalScore" class="text-2xl font-black">0</div>
+                            </div>
+                            <div class="h-8 w-px bg-white/20"></div>
+                            <div>
+                                <div class="text-xs opacity-75 uppercase">Rekor</div>
+                                <div id="finalHighScore" class="text-2xl font-black text-amber-400">0</div>
+                            </div>
+                        </div>
+                        <div id="newRecordBadge" class="hidden mt-2 text-xs font-black bg-amber-400 text-black py-1 px-3 rounded-full inline-block">
+                            🎉 YENİ REKOR!
+                        </div>
+                    </div>
+
+                    <button id="startBtn" class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-black text-lg sm:text-xl tracking-wide shadow-[0_6px_0_#047857] active:shadow-[0_2px_0_#047857] active:translate-y-1 transition cursor-pointer">
+                        BAŞLA
+                    </button>
+
+                    <div class="mt-4 flex gap-2 w-full">
+                        <button id="overlaySettingsBtn" class="flex-1 py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm transition cursor-pointer">
+                            🎨 Tema & Mod
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alt Aksiyon Butonları (Duraklat / Tekrar) -->
+        <div class="w-full flex items-center justify-center gap-3 mt-3">
+            <button id="pauseBtn" class="flex-1 max-w-[180px] themed-panel py-2.5 sm:py-3 px-4 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 active:scale-95 transition shadow-md cursor-pointer">
+                <span id="pauseIcon">⏸️</span>
+                <span id="pauseText">DURAKLAT</span>
+            </button>
+            <button id="restartBtn" class="flex-1 max-w-[180px] themed-panel py-2.5 sm:py-3 px-4 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 active:scale-95 transition shadow-md cursor-pointer">
+                <span>🔄</span>
+                <span>TEKRAR OYNA</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Büyük Dokunmatik D-Pad Kontrol Paneli (Herkes için rahat) -->
+    <footer class="w-full max-w-xs sm:max-w-sm mt-3 mb-1">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 items-center justify-items-center">
+            <div></div>
+            <button data-dir="up" aria-label="Yukarı" class="dpad-btn w-full h-14 sm:h-16 rounded-2xl flex items-center justify-center text-3xl font-black cursor-pointer">
+                ▲
+            </button>
+            <div></div>
+
+            <button data-dir="left" aria-label="Sol" class="dpad-btn w-full h-14 sm:h-16 rounded-2xl flex items-center justify-center text-3xl font-black cursor-pointer">
+                ◀
+            </button>
+            <button data-dir="down" aria-label="Aşağı" class="dpad-btn w-full h-14 sm:h-16 rounded-2xl flex items-center justify-center text-3xl font-black cursor-pointer">
+                ▼
+            </button>
+            <button data-dir="right" aria-label="Sağ" class="dpad-btn w-full h-14 sm:h-16 rounded-2xl flex items-center justify-center text-3xl font-black cursor-pointer">
+                ▶
+            </button>
+        </div>
+        <div class="text-center text-[11px] font-semibold opacity-65 mt-2 hidden sm:block">
+            Klavye: Ok Tuşları veya WASD • Boşluk: Duraklat • Dokunmatik: Kaydır (Swipe)
+        </div>
+    </footer>
+
+    <!-- Ayarlar Modalı (Tema, Mod, Hız) -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="modal-anim themed-panel rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2">⚙️ AYARLAR</h2>
+                <button id="closeSettingsBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-lg font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Tema Seçimi -->
+            <div class="mb-5">
+                <label class="block text-sm font-extrabold uppercase tracking-wider opacity-80 mb-2">🎨 Tema Seç</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="themeOptions">
+                    <button data-theme="modern" class="theme-opt p-3 rounded-xl border-2 text-left font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                        <span>🌌</span> Modern Karanlık
+                    </button>
+                    <button data-theme="retro" class="theme-opt p-3 rounded-xl border-2 text-left font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                        <span>📟</span> Klasik Retro (3310)
+                    </button>
+                    <button data-theme="neon" class="theme-opt p-3 rounded-xl border-2 text-left font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                        <span>⚡</span> Neon Siberpunk
+                    </button>
+                    <button data-theme="forest" class="theme-opt p-3 rounded-xl border-2 text-left font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                        <span>🌲</span> Orman / Doğa
+                    </button>
+                    <button data-theme="gold" class="theme-opt p-3 rounded-xl border-2 text-left font-bold text-sm transition cursor-pointer flex items-center gap-2 sm:col-span-2">
+                        <span>👑</span> Altın / Lüks
+                    </button>
+                </div>
+            </div>
+
+            <!-- Oyun Modu Seçimi -->
+            <div class="mb-5">
+                <label class="block text-sm font-extrabold uppercase tracking-wider opacity-80 mb-2">🎮 Oyun Modu</label>
+                <div class="grid grid-cols-1 gap-2" id="modeOptions">
+                    <button data-mode="classic" class="mode-opt p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                        <div class="font-extrabold text-sm">🧱 Klasik</div>
+                        <div class="text-xs opacity-75">Duvarlara veya kendine çarpınca oyun biter.</div>
+                    </button>
+                    <button data-mode="nowalls" class="mode-opt p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                        <div class="font-extrabold text-sm">🌀 Duvar Yok (Sınırsız)</div>
+                        <div class="text-xs opacity-75">Bir duvardan çıkınca karşıdan girersin.</div>
+                    </button>
+                    <button data-mode="maze" class="mode-opt p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                        <div class="font-extrabold text-sm">🚧 Engelli (Labirent)</div>
+                        <div class="text-xs opacity-75">Haritadaki bloklara çarpmadan yem topla.</div>
+                    </button>
+                    <button data-mode="extreme" class="mode-opt p-3 rounded-xl border-2 text-left transition cursor-pointer">
+                        <div class="font-extrabold text-sm">🔥 Hızlanan (Ekstrem)</div>
+                        <div class="text-xs opacity-75">Her yemde ekstra hızlanır ve puan çarpanı artar.</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hız / Zorluk Seçimi -->
+            <div class="mb-6">
+                <label class="block text-sm font-extrabold uppercase tracking-wider opacity-80 mb-2">⚡ Zorluk / Hız</label>
+                <div class="grid grid-cols-2 gap-2" id="speedOptions">
+                    <button data-speed="slow" class="speed-opt p-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer">🐢 Yavaş</button>
+                    <button data-speed="normal" class="speed-opt p-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer">🐇 Normal</button>
+                    <button data-speed="fast" class="speed-opt p-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer">🐆 Hızlı</button>
+                    <button data-speed="ultra" class="speed-opt p-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer">🚀 Çok Hızlı</button>
+                </div>
+            </div>
+
+            <button id="saveSettingsBtn" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-black text-base shadow-[0_4px_0_#047857] transition cursor-pointer">
+                KAYDET VE KAPAT
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * YILAN OYUNU - TEK DOSYA MOTORU
+         * Ses: Web Audio API (dış dosya yok)
+         * Kayıt: localStorage (her mod için ayrı rekor + ayarlar)
+         */
+
+        // ==================== SES SİSTEMİ (Web Audio API) ====================
+        class SoundManager {
+            constructor() {
+                this.ctx = null;
+                this.muted = localStorage.getItem('snake_muted') === 'true';
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+                if (this.muted || !this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideTo) {
+                        osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {
+                    // Ses hatası oyunu engellemesin
+                }
+            }
+
+            eat() {
+                this.playTone(520, 'sine', 0.09, 0.12, 820);
+            }
+
+            bonus() {
+                this.playTone(660, 'triangle', 0.1, 0.15, 990);
+                setTimeout(() => this.playTone(990, 'triangle', 0.15, 0.15, 1320), 70);
+            }
+
+            click() {
+                this.playTone(320, 'sine', 0.04, 0.06, 200);
+            }
+
+            gameOver() {
+                this.playTone(280, 'sawtooth', 0.2, 0.12, 110);
+                setTimeout(() => this.playTone(180, 'sawtooth', 0.3, 0.12, 70), 140);
+            }
+        }
+
+        const sound = new SoundManager();
+
+        // ==================== OYUN AYARLARI VE SABİTLER ====================
+        const GRID_SIZE = 20; // 20x20 kare ızgara
+        const SPEED_MAP = {
+            slow: 185,
+            normal: 130,
+            fast: 90,
+            ultra: 62
+        };
+
+        const MODE_NAMES = {
+            classic: 'Klasik',
+            nowalls: 'Duvar Yok',
+            maze: 'Engelli',
+            extreme: 'Ekstrem'
+        };
+
+        const SPEED_NAMES = {
+            slow: 'Yavaş',
+            normal: 'Normal',
+            fast: 'Hızlı',
+            ultra: 'Çok Hızlı'
+        };
+
+        // Her tema için Canvas çizim renkleri
+        const THEME_PALETTES = {
+            modern: {
+                bg: '#0f172a',
+                grid: 'rgba(148, 163, 184, 0.07)',
+                snakeHead: '#818cf8',
+                snakeBody: '#4f46e5',
+                snakeEye: '#ffffff',
+                food: '#fb7185',
+                bonus: '#facc15',
+                obstacle: '#334155',
+                glow: false
+            },
+            retro: {
+                bg: '#9bbc0f',
+                grid: 'rgba(15, 56, 15, 0.08)',
+                snakeHead: '#0f380f',
+                snakeBody: '#306230',
+                snakeEye: '#9bbc0f',
+                food: '#0f380f',
+                bonus: '#0f380f',
+                obstacle: '#0f380f',
+                glow: false
+            },
+            neon: {
+                bg: '#07071a',
+                grid: 'rgba(0, 243, 255, 0.09)',
+                snakeHead: '#00f3ff',
+                snakeBody: '#00a8ff',
+                snakeEye: '#000000',
+                food: '#ff00aa',
+                bonus: '#ffe600',
+                obstacle: '#5b21b6',
+                glow: true
+            },
+            forest: {
+                bg: '#14532d',
+                grid: 'rgba(134, 239, 172, 0.09)',
+                snakeHead: '#4ade80',
+                snakeBody: '#16a34a',
+                snakeEye: '#052e16',
+                food: '#ef4444',
+                bonus: '#facc15',
+                obstacle: '#78350f',
+                glow: false
+            },
+            gold: {
+                bg: '#11100f',
+                grid: 'rgba(234, 179, 8, 0.08)',
+                snakeHead: '#fde047',
+                snakeBody: '#ca8a04',
+                snakeEye: '#000000',
+                food: '#f8fafc',
+                bonus: '#38bdf8',
+                obstacle: '#57534e',
+                glow: true
+            }
+        };
+
+        // DOM Elemanları
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const overlay = document.getElementById('overlay');
+        const overlayIcon = document.getElementById('overlayIcon');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlaySubtitle = document.getElementById('overlaySubtitle');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const pauseText = document.getElementById('pauseText');
+        const restartBtn = document.getElementById('restartBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const muteIcon = document.getElementById('muteIcon');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const overlaySettingsBtn = document.getElementById('overlaySettingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const gameOverStats = document.getElementById('gameOverStats');
+        const finalScore = document.getElementById('finalScore');
+        const finalHighScore = document.getElementById('finalHighScore');
+        const newRecordBadge = document.getElementById('newRecordBadge');
+        const activeModeBadge = document.getElementById('activeModeBadge');
+        const activeSpeedBadge = document.getElementById('activeSpeedBadge');
+        const multiplierBadge = document.getElementById('multiplierBadge');
+
+        // Oyun Durumu
+        let settings = {
+            theme: localStorage.getItem('snake_theme') || 'modern',
+            mode: localStorage.getItem('snake_mode') || 'classic',
+            speed: localStorage.getItem('snake_speed') || 'normal'
+        };
+
+        let snake = [];
+        let dir = { x: 1, y: 0 };
+        let nextDir = { x: 1, y: 0 };
+        let food = { x: 10, y: 10 };
+        let bonusFood = null; // { x, y, life, maxLife }
+        let obstacles = [];
+        let particles = [];
+        let score = 0;
+        let eatenCount = 0;
+        let multiplier = 1;
+        let state = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+        let lastFrameTime = 0;
+        let moveAccumulator = 0;
+        let currentInterval = SPEED_MAP[settings.speed];
+
+        // ==================== BAŞLANGIÇ & BOYUTLANDIRMA ====================
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.floor(rect.width * dpr);
+            canvas.height = Math.floor(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function getHighScore(mode) {
+            return parseInt(localStorage.getItem(`snake_hi_${mode}`) || '0', 10);
+        }
+
+        function setHighScore(mode, val) {
+            localStorage.setItem(`snake_hi_${mode}`, val.toString());
+        }
+
+        function applySettings() {
+            // Tema class'ı güncelle
+            document.body.className = `themed-bg theme-${settings.theme} min-h-screen flex flex-col items-center justify-between p-2 sm:p-4`;
+            
+            // Bilgileri güncelle
+            activeModeBadge.textContent = `Mod: ${MODE_NAMES[settings.mode]}`;
+            activeSpeedBadge.textContent = `Hız: ${SPEED_NAMES[settings.speed]}`;
+            highScoreDisplay.textContent = getHighScore(settings.mode);
+            muteIcon.textContent = sound.muted ? '🔇' : '🔊';
+
+            if (settings.mode === 'extreme') {
+                multiplierBadge.classList.remove('hidden');
+            } else {
+                multiplierBadge.classList.add('hidden');
+            }
+
+            // Ayar butonlarının aktif görünümü
+            document.querySelectorAll('.theme-opt').forEach(btn => {
+                const active = btn.dataset.theme === settings.theme;
+                btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+                btn.style.background = active ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.15)';
+            });
+            document.querySelectorAll('.mode-opt').forEach(btn => {
+                const active = btn.dataset.mode === settings.mode;
+                btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+                btn.style.background = active ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.15)';
+            });
+            document.querySelectorAll('.speed-opt').forEach(btn => {
+                const active = btn.dataset.speed === settings.speed;
+                btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+                btn.style.background = active ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.15)';
+            });
+
+            draw();
+        }
+
+        // ==================== HARİTA VE ENGEL OLUŞTURMA ====================
+        function buildObstacles() {
+            obstacles = [];
+            if (settings.mode !== 'maze') return;
+
+            // Simetrik, adil ve oynanabilir labirent engelleri
+            const blocks = [
+                {x: 4, y: 4}, {x: 5, y: 4}, {x: 6, y: 4}, {x: 4, y: 5},
+                {x: 15, y: 4}, {x: 14, y: 4}, {x: 13, y: 4}, {x: 15, y: 5},
+                {x: 4, y: 15}, {x: 5, y: 15}, {x: 6, y: 15}, {x: 4, y: 14},
+                {x: 15, y: 15}, {x: 14, y: 15}, {x: 13, y: 15}, {x: 15, y: 14},
+                {x: 9, y: 9}, {x: 10, y: 9}, {x: 9, y: 10}, {x: 10, y: 10}
+            ];
+            obstacles = blocks;
+        }
+
+        function isOccupied(x, y) {
+            if (snake.some(s => s.x === x && s.y === y)) return true;
+            if (obstacles.some(o => o.x === x && o.y === y)) return true;
+            if (food && food.x === x && food.y === y) return true;
+            if (bonusFood && bonusFood.x === x && bonusFood.y === y) return true;
+            return false;
+        }
+
+        function spawnFood() {
+            let tries = 0;
+            while (tries < 500) {
+                const x = Math.floor(Math.random() * GRID_SIZE);
+                const y = Math.floor(Math.random() * GRID_SIZE);
+                if (!isOccupied(x, y)) {
+                    food = { x, y };
+                    return;
+                }
+                tries++;
+            }
+        }
+
+        function maybeSpawnBonus() {
+            if (bonusFood) return;
+            if (eatenCount > 0 && eatenCount % 4 === 0 && Math.random() < 0.75) {
+                let tries = 0;
+                while (tries < 200) {
+                    const x = Math.floor(Math.random() * GRID_SIZE);
+                    const y = Math.floor(Math.random() * GRID_SIZE);
+                    if (!isOccupied(x, y)) {
+                        bonusFood = { x, y, life: 45, maxLife: 45 }; // 45 hamle ömür
+                        return;
+                    }
+                    tries++;
+                }
+            }
+        }
+
+        function createParticles(gridX, gridY, color, count = 10) {
+            const w = canvasContainer.clientWidth;
+            const cell = w / GRID_SIZE;
+            const cx = gridX * cell + cell / 2;
+            const cy = gridY * cell + cell / 2;
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1 + Math.random() * 3.5;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    color,
+                    size: 2.5 + Math.random() * 3.5
+                });
+            }
+        }
+
+        // ==================== OYUN AKIŞI ====================
+        function resetGame() {
+            buildObstacles();
+            // Başlangıç yılanı (engelsiz güvenli alan: sol-alt-orta)
+            const startY = settings.mode === 'maze' ? 12 : 10;
+            snake = [
+                { x: 6, y: startY },
+                { x: 5, y: startY },
+                { x: 4, y: startY }
+            ];
+            dir = { x: 1, y: 0 };
+            nextDir = { x: 1, y: 0 };
+            score = 0;
+            eatenCount = 0;
+            multiplier = 1;
+            bonusFood = null;
+            particles = [];
+            currentInterval = SPEED_MAP[settings.speed];
+            scoreDisplay.textContent = '0';
+            multiplierBadge.textContent = 'x1 Hız';
+            highScoreDisplay.textContent = getHighScore(settings.mode);
+            spawnFood();
+        }
+
+        function startGame() {
+            sound.init();
+            sound.click();
+            if (state === 'paused') {
+                state = 'playing';
+                overlay.classList.add('hidden');
+                pauseIcon.textContent = '⏸️';
+                pauseText.textContent = 'DURAKLAT';
+                lastFrameTime = performance.now();
+                return;
+            }
+            resetGame();
+            state = 'playing';
+            overlay.classList.add('hidden');
+            gameOverStats.classList.add('hidden');
+            newRecordBadge.classList.add('hidden');
+            pauseIcon.textContent = '⏸️';
+            pauseText.textContent = 'DURAKLAT';
+            moveAccumulator = 0;
+            lastFrameTime = performance.now();
+        }
+
+        function togglePause() {
+            sound.init();
+            sound.click();
+            if (state === 'playing') {
+                state = 'paused';
+                overlayIcon.textContent = '⏸️';
+                overlayTitle.textContent = 'DURAKLATILDI';
+                overlaySubtitle.textContent = 'Devam etmek için dokun veya Boşluk tuşuna bas.';
+                startBtn.textContent = 'DEVAM ET';
+                gameOverStats.classList.add('hidden');
+                overlay.classList.remove('hidden');
+                pauseIcon.textContent = '▶️';
+                pauseText.textContent = 'DEVAM ET';
+            } else if (state === 'paused') {
+                startGame();
+            }
+        }
+
+        function triggerGameOver() {
+            sound.gameOver();
+            state = 'gameover';
+            const prevHi = getHighScore(settings.mode);
+            let isNewRecord = false;
+            if (score > prevHi) {
+                setHighScore(settings.mode, score);
+                highScoreDisplay.textContent = score;
+                isNewRecord = true;
+            }
+
+            overlayIcon.textContent = isNewRecord ? '🏆' : '💥';
+            overlayTitle.textContent = 'OYUN BİTTİ';
+            overlaySubtitle.textContent = isNewRecord ? 'Harika iş! Yeni bir rekor kırdın!' : 'Tekrar deneyip rekorunu geçebilirsin.';
+            finalScore.textContent = score;
+            finalHighScore.textContent = getHighScore(settings.mode);
+            if (isNewRecord) newRecordBadge.classList.remove('hidden');
+            else newRecordBadge.classList.add('hidden');
+
+            gameOverStats.classList.remove('hidden');
+            startBtn.textContent = 'TEKRAR OYNA';
+            overlay.classList.remove('hidden');
+        }
+
+        function setDirection(nx, ny) {
+            // Ters yöne anında dönüşü engelle
+            if (nx !== 0 && dir.x !== 0) return;
+            if (ny !== 0 && dir.y !== 0) return;
+            nextDir = { x: nx, y: ny };
+        }
+
+        function stepGame() {
+            dir = nextDir;
+            const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+            // Duvar kontrolü
+            if (settings.mode === 'nowalls') {
+                if (head.x < 0) head.x = GRID_SIZE - 1;
+                if (head.x >= GRID_SIZE) head.x = 0;
+                if (head.y < 0) head.y = GRID_SIZE - 1;
+                if (head.y >= GRID_SIZE) head.y = 0;
+            } else {
+                if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+                    triggerGameOver();
+                    return;
+                }
+            }
+
+            // Engel çarpışma kontrolü
+            if (obstacles.some(o => o.x === head.x && o.y === head.y)) {
+                triggerGameOver();
+                return;
+            }
+
+            // Kendine çarpma kontrolü
+            if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                triggerGameOver();
+                return;
+            }
+
+            snake.unshift(head);
+
+            const palette = THEME_PALETTES[settings.theme];
+            let grew = false;
+
+            // Normal yem kontrolü
+            if (head.x === food.x && head.y === food.y) {
+                grew = true;
+                eatenCount++;
+                const pts = settings.mode === 'extreme' ? multiplier : 1;
+                score += pts;
+                sound.eat();
+                createParticles(food.x, food.y, palette.food, 12);
+                spawnFood();
+                maybeSpawnBonus();
+
+                // Ekstrem modda hızlan ve çarpanı artır
+                if (settings.mode === 'extreme') {
+                    currentInterval = Math.max(42, currentInterval * 0.94);
+                    multiplier = 1 + Math.floor(eatenCount / 4);
+                    multiplierBadge.textContent = `x${multiplier} Hız`;
+                }
+
+                // Skor animasyonu
+                scoreDisplay.textContent = score;
+                scoreDisplay.classList.remove('score-pop');
+                void scoreDisplay.offsetWidth;
+                scoreDisplay.classList.add('score-pop');
+            }
+
+            // Bonus yem kontrolü
+            if (bonusFood && head.x === bonusFood.x && head.y === bonusFood.y) {
+                grew = true;
+                const bonusPts = 5 * (settings.mode === 'extreme' ? multiplier : 1);
+                score += bonusPts;
+                sound.bonus();
+                createParticles(bonusFood.x, bonusFood.y, palette.bonus, 20);
+                bonusFood = null;
+                scoreDisplay.textContent = score;
+                scoreDisplay.classList.remove('score-pop');
+                void scoreDisplay.offsetWidth;
+                scoreDisplay.classList.add('score-pop');
+            } else if (bonusFood) {
+                bonusFood.life--;
+                if (bonusFood.life <= 0) bonusFood = null;
+            }
+
+            if (!grew) {
+                snake.pop();
+            }
+        }
+
+        // ==================== ÇİZİM MOTORU (CANVAS) ====================
+        function drawRoundedRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function draw() {
+            const size = canvasContainer.clientWidth;
+            if (!size) return;
+            const cell = size / GRID_SIZE;
+            const p = THEME_PALETTES[settings.theme];
+
+            // Arka plan
+            ctx.fillStyle = p.bg;
+            ctx.fillRect(0, 0, size, size);
+
+            // Izgara çizgileri
+            ctx.strokeStyle = p.grid;
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= GRID_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * cell, 0);
+                ctx.lineTo(i * cell, size);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i * cell);
+                ctx.lineTo(size, i * cell);
+                ctx.stroke();
+            }
+
+            // Engeller (Labirent Modu)
+            if (obstacles.length > 0) {
+                ctx.fillStyle = p.obstacle;
+                ctx.shadowBlur = p.glow ? 8 : 0;
+                ctx.shadowColor = p.obstacle;
+                obstacles.forEach(o => {
+                    const pad = settings.theme === 'retro' ? 1 : 2;
+                    drawRoundedRect(o.x * cell + pad, o.y * cell + pad, cell - pad * 2, cell - pad * 2, settings.theme === 'retro' ? 0 : 4);
+                });
+                ctx.shadowBlur = 0;
+            }
+
+            // Normal Yem
+            const fx = food.x * cell + cell / 2;
+            const fy = food.y * cell + cell / 2;
+            const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.1;
+            ctx.fillStyle = p.food;
+            if (p.glow) {
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = p.food;
+            }
+            if (settings.theme === 'retro') {
+                ctx.fillRect(food.x * cell + 3, food.y * cell + 3, cell - 6, cell - 6);
+            } else {
+                ctx.beginPath();
+                ctx.arc(fx, fy, (cell * 0.36) * pulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+
+            // Bonus Yem (Süreli Parlayan Yıldız / Altın)
+            if (bonusFood) {
+                const bx = bonusFood.x * cell + cell / 2;
+                const by = bonusFood.y * cell + cell / 2;
+                const bPulse = 1 + Math.sin(performance.now() * 0.015) * 0.18;
+                ctx.fillStyle = p.bonus;
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = p.bonus;
+                ctx.beginPath();
+                ctx.arc(bx, by, (cell * 0.42) * bPulse, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Kalan süre çemberi
+                const ratio = bonusFood.life / bonusFood.maxLife;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(bx, by, cell * 0.48, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+                ctx.stroke();
+            }
+
+            // Yılan
+            snake.forEach((seg, idx) => {
+                const isHead = idx === 0;
+                const pad = settings.theme === 'retro' ? 1 : (isHead ? 1 : 2);
+                ctx.fillStyle = isHead ? p.snakeHead : p.snakeBody;
+                if (p.glow) {
+                    ctx.shadowBlur = isHead ? 14 : 8;
+                    ctx.shadowColor = isHead ? p.snakeHead : p.snakeBody;
+                }
+                const rad = settings.theme === 'retro' ? 0 : (isHead ? 6 : 4);
+                drawRoundedRect(seg.x * cell + pad, seg.y * cell + pad, cell - pad * 2, cell - pad * 2, rad);
+
+                // Yılanın gözleri (Sadece kafa)
+                if (isHead) {
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = p.snakeEye;
+                    const eyeSize = Math.max(2, cell * 0.14);
+                    let e1x, e1y, e2x, e2y;
+                    const cx = seg.x * cell;
+                    const cy = seg.y * cell;
+                    if (dir.x === 1) { e1x = cx + cell * 0.7; e1y = cy + cell * 0.28; e2x = cx + cell * 0.7; e2y = cy + cell * 0.72; }
+                    else if (dir.x === -1) { e1x = cx + cell * 0.3; e1y = cy + cell * 0.28; e2x = cx + cell * 0.3; e2y = cy + cell * 0.72; }
+                    else if (dir.y === -1) { e1x = cx + cell * 0.28; e1y = cy + cell * 0.3; e2x = cx + cell * 0.72; e2y = cy + cell * 0.3; }
+                    else { e1x = cx + cell * 0.28; e1y = cy + cell * 0.7; e2x = cx + cell * 0.72; e2y = cy + cell * 0.7; }
+                    ctx.beginPath();
+                    ctx.arc(e1x, e1y, eyeSize, 0, Math.PI * 2);
+                    ctx.arc(e2x, e2y, eyeSize, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+            ctx.shadowBlur = 0;
+
+            // Parçacık efektleri (Konfeti / Parlama)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life -= 0.04;
+                if (pt.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = pt.life;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // ==================== ANA DÖNGÜ ====================
+        function gameLoop(now) {
+            if (!lastFrameTime) lastFrameTime = now;
+            const dt = now - lastFrameTime;
+            lastFrameTime = now;
+
+            if (state === 'playing') {
+                moveAccumulator += dt;
+                if (moveAccumulator >= currentInterval) {
+                    moveAccumulator -= currentInterval;
+                    stepGame();
+                }
+            }
+
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ==================== KONTROLLER (KLAVYE, D-PAD, SWIPE) ====================
+        window.addEventListener('keydown', e => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+            sound.init();
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setDirection(0, -1);
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setDirection(0, 1);
+            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setDirection(-1, 0);
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setDirection(1, 0);
+            else if (e.key === ' ') {
+                if (state === 'playing' || state === 'paused') togglePause();
+                else startGame();
+            }
+        });
+
+        // Büyük D-Pad Butonları
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const handlePress = (e) => {
+                e.preventDefault();
+                sound.init();
+                const d = btn.dataset.dir;
+                if (d === 'up') setDirection(0, -1);
+                else if (d === 'down') setDirection(0, 1);
+                else if (d === 'left') setDirection(-1, 0);
+                else if (d === 'right') setDirection(1, 0);
+
+                // Görsel geri bildirim
+                btn.classList.add('pressed');
+                setTimeout(() => btn.classList.remove('pressed'), 120);
+            };
+            btn.addEventListener('touchstart', handlePress, { passive: false });
+            btn.addEventListener('mousedown', handlePress);
+        });
+
+        // Kaydırma (Swipe) Desteği
+        let touchStartX = 0;
+        let touchStartY = 0;
+        canvasContainer.addEventListener('touchstart', e => {
+            const t = e.touches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+            sound.init();
+        }, { passive: true });
+
+        canvasContainer.addEventListener('touchmove', e => {
+            if (!touchStartX || !touchStartY) return;
+            const t = e.touches[0];
+            const dx = t.clientX - touchStartX;
+            const dy = t.clientY - touchStartY;
+            const minSwipe = 22;
+
+            if (Math.abs(dx) > minSwipe || Math.abs(dy) > minSwipe) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    setDirection(dx > 0 ? 1 : -1, 0);
+                } else {
+                    setDirection(0, dy > 0 ? 1 : -1);
+                }
+                touchStartX = t.clientX;
+                touchStartY = t.clientY;
+            }
+        }, { passive: true });
+
+        // ==================== BUTON OLAYLARI ====================
+        startBtn.addEventListener('click', startGame);
+        pauseBtn.addEventListener('click', togglePause);
+        restartBtn.addEventListener('click', () => {
+            sound.init();
+            sound.click();
+            startGame();
+        });
+
+        muteBtn.addEventListener('click', () => {
+            sound.init();
+            sound.muted = !sound.muted;
+            localStorage.setItem('snake_muted', sound.muted);
+            muteIcon.textContent = sound.muted ? '🔇' : '🔊';
+            if (!sound.muted) sound.click();
+        });
+
+        // Ayarlar Modalı
+        function openSettings() {
+            sound.init();
+            sound.click();
+            if (state === 'playing') togglePause();
+            settingsModal.classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            sound.click();
+            settingsModal.classList.add('hidden');
+            resetGame();
+            if (state === 'menu' || state === 'gameover') {
+                draw();
+            }
+        }
+
+        settingsBtn.addEventListener('click', openSettings);
+        overlaySettingsBtn.addEventListener('click', openSettings);
+        closeSettingsBtn.addEventListener('click', closeSettings);
+        saveSettingsBtn.addEventListener('click', closeSettings);
+
+        document.querySelectorAll('.theme-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sound.click();
+                settings.theme = btn.dataset.theme;
+                localStorage.setItem('snake_theme', settings.theme);
+                applySettings();
+            });
+        });
+
+        document.querySelectorAll('.mode-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sound.click();
+                settings.mode = btn.dataset.mode;
+                localStorage.setItem('snake_mode', settings.mode);
+                applySettings();
+            });
+        });
+
+        document.querySelectorAll('.speed-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sound.click();
+                settings.speed = btn.dataset.speed;
+                localStorage.setItem('snake_speed', settings.speed);
+                currentInterval = SPEED_MAP[settings.speed];
+                applySettings();
+            });
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            applySettings();
+            resetGame();
+            resizeCanvas();
+            requestAnimationFrame(gameLoop);
+        });
+    </script>
+</body>
+</html>

@@ -7,9 +7,10 @@ export const metadata: Metadata = {
 };
 
 const GAMES = [
-  { id: "galaxian", name: "Galaxian", desc: "Atari klasiği uzay savaşı", file: "/oyunlar/galaxian.html", color: "#7c3aed", emoji: "🚀" },
+  { id: "galaxian", name: "Galaxian", desc: "Atari klasiği uzay savaşı", file: "/oyunlar/galaxian.html", color: "#7c3aed", emoji: "👾" },
   { id: "river-raid", name: "River Raid", desc: "1982 Atari 2600 klasiği", file: "/oyunlar/river-raid.html", color: "#0ea5e9", emoji: "✈️" },
-  { id: "pac-man", name: "Pac-Man Neon Pulse", desc: "Neon arcade macerası", file: "/oyunlar/pac-man.html", color: "#f59e0b", emoji: "👾" },
+  { id: "pac-man", name: "Pac-Man Neon Pulse", desc: "Neon arcade macerası", file: "/oyunlar/pac-man.html", color: "#f59e0b", emoji: "🟡" },
+  { id: "yilan", name: "Yılan Oyunu", desc: "Bakım modu - klasik yılan", file: "/oyunlar/yilan.html", color: "#22c55e", emoji: "🐍" },
 ];
 
 

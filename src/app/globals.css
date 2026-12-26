@@ -684,3 +684,23 @@ img, svg, video { max-width: 100%; }
 @media (min-width: 801px) { .promo-yedek-stoll-shift { transform: translateX(0.5cm); } }
 
 @media (min-width: 801px) { .promo-yedek-shima-shift { transform: translateX(-1cm); } }
+
+
+@keyframes overlay-slide-rtl {
+  0% { transform: translateX(18%); }
+  100% { transform: translateX(-18%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .machine-promo-media img[style*="overlay-slide-rtl"] { animation: none !important; }
+}
+
+@media (max-width: 768px) {
+  .promo-stoll-base-mobilefix {
+    transform: none !important;
+  }
+}
+
+@keyframes brand-marquee-rtl {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-33.333%); }
+}

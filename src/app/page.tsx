@@ -151,7 +151,7 @@ export default async function HomePage() {
                       alt={c.alt}
                       className="machine-promo-img"
                       loading="lazy"
-                      style={{ transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
+                      style={{ transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}, ${(c as any).scaleY || c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
                     />
                   </div>
                   <Link
@@ -204,7 +204,7 @@ export default async function HomePage() {
                       alt={c.alt}
                       className="machine-promo-img"
                       loading="lazy"
-                      style={{ transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
+                      style={{ transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}, ${(c as any).scaleY || c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
                     />
                   </div>
                   <Link
@@ -219,6 +219,68 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        <section className="machine-promo" aria-label="Makina Tanıtım" style={{ background: (settings as any).promoSectionBg || "#FFFFFF" }}>
+          <div className="container">
+            <div className="machine-promo-grid">
+              {[
+                {
+                  key: "shima",
+                  href: "/urunler?grup=shima-makinalari",
+                  img: "/uploads/home-promo-gemini-89c35b.png",
+                  scale: "1.08", x: "0", y: "0", rotate: "0",
+                  bg: "#FAF8F5",
+                  text: "",
+                  alt: "SHIMA Makinaları",
+                },
+                {
+                  key: "stoll",
+                  href: "/urunler?grup=stoll-makinalari",
+                  img: "/uploads/home-promo-gemini-20f80d.png",
+                  scale: "1", x: "0", y: "0", rotate: "0",
+                  bg: "#FAF8F5",
+                  text: "",
+                  alt: "STOLL Makinaları",
+                },
+              ].map((c) => (
+                <div key={c.key} className={"machine-promo-card" + (c.key === 'shima' ? " promo-yedek-shima-shift" : "") + (c.key === 'stoll' ? " promo-yedek-stoll-shift" : "")} style={{ background: c.bg, padding: (c.key === 'stoll' || (c as any).stripText) ? 0 : undefined, overflow: c.key === 'stoll' ? 'visible' : undefined }}>
+                  <div className="machine-promo-media" style={{ background: c.bg, overflow: (c.key === 'stoll' || (c as any).stripText) ? 'hidden' : undefined, height: ((c.key === 'stoll' && ((c as any).overlayImg || (c as any).stripText))) ? 'auto' : undefined, position: ((c as any).overlayImg || (c as any).stripText) ? 'relative' : undefined, borderRadius: (c.key === 'shima' && (c as any).stripText) ? '12px' : undefined }}>
+                    {c.img ? <img
+                      src={c.img}
+                      alt={c.alt}
+                      className={"machine-promo-img" + (c.key === 'stoll' ? " promo-stoll-base-mobilefix" : "")}
+                      loading="lazy"
+                      style={{ width: '100%', height: (c.key === 'stoll' && (c as any).overlayImg) ? 'auto' : '100%', objectFit: (c.key === 'stoll' && (c as any).overlayImg) ? 'contain' : 'cover', objectPosition: 'center', display: 'block', transform: `translate(${c.x}px, ${c.y}px) scale(${c.scale}, ${(c as any).scaleY || c.scale}) rotate(${c.rotate}deg)`, transformOrigin: "center center" }}
+                    /> : null}
+                    {(c as any).stripText ? (
+                      <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '12%', background: '#0b2659', zIndex: 1, pointerEvents: 'none', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 10px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: c.key === 'shima' ? 'clamp(3px, 0.48vw, 8px)' : 'clamp(2px, 0.45vw, 8px)', whiteSpace: 'nowrap', color: '#FFFFFF', fontSize: c.key === 'shima' ? 'clamp(6.5px, 0.84vw, 12.7px)' : 'clamp(9px, 0.86vw, 13px)', fontWeight: c.key === 'shima' ? 900 : 800, letterSpacing: c.key === 'shima' ? '0.03em' : '0.02em', textTransform: 'uppercase', lineHeight: 1 }}>
+                          {(() => { const raw = String((c as any).stripText); const sep = raw.includes('|') ? '|' : '/'; return raw.split(sep).map((part, i, arr) => (
+                            <span key={i} style={{ display: 'contents' }}>
+                              <span>{part.trim()}</span>
+                              {i < arr.length - 1 ? <span style={{opacity:0.7}}>{sep}</span> : null}
+                            </span>
+                          )); })()}
+                        </div>
+                      </div>
+                    ) : null}
+
+                  </div>
+                  {c.text ? (
+                    <Link
+                      href={c.href}
+                      className="machine-promo-btn"
+                      style={{ background: (settings as any).promoBtnBg || "#0b2659", color: (settings as any).promoBtnColor || "#FFFFFF", fontSize: `${(settings as any).promoBtnFontSize || "16"}px` }}
+                    >
+                      {c.text}
+                    </Link>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
 
         {((settings as any).homeBannerImage !== '') && (
         <section className="section home-banner-section" aria-label="Tanıtım" style={{ padding: '24px 0', marginTop: '0.9cm', background: ((settings as any).homeBannerBg || '#FFFFFF') }}>
