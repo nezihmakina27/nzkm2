@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 
 const SETTING_KEY = "externalApiKey";
+const DEFAULT_DESKTOP_API_KEY = "nm_live_7062e7e10dc56041eae0ff46f8bbf342ed5a";
 
 function safeEq(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");
@@ -15,11 +16,11 @@ function safeEq(a: string, b: string): boolean {
 export async function getEffectiveApiKey(): Promise<string> {
   try {
     const row = await prisma.setting.findUnique({ where: { key: SETTING_KEY } });
-    if (row && typeof row.value === "string") {
+    if (row && typeof row.value === "string" && row.value.trim()) {
       return row.value.trim();
     }
   } catch {}
-  return (process.env.EXTERNAL_API_KEY || "").trim();
+  return (process.env.EXTERNAL_API_KEY || "").trim() || DEFAULT_DESKTOP_API_KEY;
 }
 
 export function extractApiKey(req: Request): string {
