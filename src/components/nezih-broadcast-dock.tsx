@@ -29,42 +29,48 @@ export function NezihBroadcastDock() {
   useEffect(() => {
     let alive = true;
     let inFlight: AbortController | null = null;
-    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let nextTimer: ReturnType<typeof setTimeout> | null = null;
+    let hasData = false;
 
-    const load = async (isRetry = false) => {
+    const schedule = (ms: number) => {
+      if (!alive) return;
+      if (nextTimer) clearTimeout(nextTimer);
+      nextTimer = setTimeout(() => { if (alive) void load(true); }, ms);
+    };
+
+    const load = async (isBackground = false) => {
       inFlight?.abort();
       const ac = new AbortController();
       inFlight = ac;
       try {
-        if (!isRetry) setLoading(true);
+        if (!isBackground && !hasData) setLoading(true);
         const res = await fetchMarketTicker(ac.signal);
         if (!alive || ac.signal.aborted) return;
         if (res.items?.length) {
+          hasData = true;
           setItems(res.items);
           setError(false);
+          schedule(15000);
         } else {
-          setError(true);
+          if (!hasData) setError(true);
+          schedule(4000);
         }
       } catch (e: any) {
         if (e?.name === "AbortError") return;
         if (!alive) return;
-        setError(true);
-        // Sadece 1 kez otomatik retry (HTML yenileme = ana yukleme).
-        if (!isRetry) {
-          retryTimer = setTimeout(() => { if (alive) void load(true); }, 2500);
-        }
+        if (!hasData) setError(true);
+        schedule(hasData ? 15000 : 4000);
       } finally {
         if (alive) setLoading(false);
       }
     };
 
-    // Sadece ilk HTML yuklemesinde calisir (ek polling yok).
     void load(false);
 
     return () => {
       alive = false;
       inFlight?.abort();
-      if (retryTimer) clearTimeout(retryTimer);
+      if (nextTimer) clearTimeout(nextTimer);
     };
   }, []);
 

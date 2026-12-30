@@ -109,6 +109,11 @@ export default async function proxy(req: NextRequest) {
 
   if (!isMutating) return withCors(NextResponse.next(), corsOrigin);
 
+  // Harici /api/v1/* istekleri API anahtari veya Bearer token ile kendi yetki kontrolunu yapar
+  if (path.startsWith("/api/v1/") && (req.headers.get("x-api-key") || req.headers.get("authorization") || req.nextUrl.searchParams.has("apiKey") || req.nextUrl.searchParams.has("api_key"))) {
+    return withCors(NextResponse.next(), corsOrigin);
+  }
+
   const candidate = origin ?? req.headers.get("referer");
   const forwarded = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const sameHost = isAllowedOriginHost(candidate, [req.nextUrl.host, forwarded ?? ""]);

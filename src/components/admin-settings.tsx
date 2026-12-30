@@ -111,6 +111,10 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
   const [deviceKeyShow, setDeviceKeyShow] = useState(false);
   const [deviceKeyMsg, setDeviceKeyMsg] = useState("");
   const [deviceKeySaving, setDeviceKeySaving] = useState(false);
+  const [apiKeyVal, setApiKeyVal] = useState("");
+  const [apiKeyShow, setApiKeyShow] = useState(false);
+  const [apiKeyMsg, setApiKeyMsg] = useState("");
+  const [apiKeySaving, setApiKeySaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [openSlide, setOpenSlide] = useState<number | null>(0);
   const [openBrand, setOpenBrand] = useState<number | null>(null);
@@ -128,7 +132,7 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
   }, []);
   useEffect(() => { if (tab !== "kayanserit") return; fetch('/api/products').then(r=>r.json()).then(d=>{ const list = Array.isArray(d)?d:(d?.products||[]); setTickerProducts(list.filter((x:any)=>x?.name)); }).catch(()=>{}); }, [tab]);
   useEffect(() => { if (tab !== "analiz") return; setAnalyticsLoading(true); fetch('/api/analytics').then(r=>r.json()).then(d=>setAnalytics(d)).catch(()=>setAnalytics(null)).finally(()=>setAnalyticsLoading(false)); }, [tab]);
-  useEffect(() => { if (tab !== "adminsifre") return; fetch('/api/auth/device-key', { cache: 'no-store' }).then(r=>r.ok?r.json():null).then(d=>{ if (d && typeof d.deviceKey === 'string') setDeviceKeyVal(d.deviceKey); }).catch(()=>{}); }, [tab]);
+  useEffect(() => { if (tab !== "adminsifre") return; fetch('/api/auth/device-key', { cache: 'no-store' }).then(r=>r.ok?r.json():null).then(d=>{ if (d && typeof d.deviceKey === 'string') setDeviceKeyVal(d.deviceKey); }).catch(()=>{}); fetch('/api/auth/api-key', { cache: 'no-store' }).then(r=>r.ok?r.json():null).then(d=>{ if (d && typeof d.apiKey === 'string') setApiKeyVal(d.apiKey); }).catch(()=>{}); }, [tab]);
   const [uploading, setUploading] = useState(false);
   const [previewKey, setPreviewKey] = useState(0);
   const [bulkMsg, setBulkMsg] = useState("");
@@ -460,6 +464,90 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                   }}
                 >
                   {deviceKeySaving ? "Kaydediliyor..." : "Cihaz anahtarını güncelle"}
+                </button>
+              </div>
+            </div>
+
+            <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
+              <p className="ui-block-title">Harici API Anahtarı (Ürünler / Stok / Tüm Ayarlar)</p>
+              <p className="ui-block-desc">Dış sistemlerden <code>nezihmakina27.com/api/v1/*</code> uç noktalarına güvenli erişim için <code>X-API-Key</code> anahtarını buradan belirleyin.</p>
+              <div className="field" style={{ maxWidth: 560 }}>
+                <label className="field-label" htmlFor="external-api-key">EXTERNAL_API_KEY</label>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <input
+                    id="external-api-key"
+                    className="field-input"
+                    type={apiKeyShow ? "text" : "password"}
+                    value={apiKeyVal}
+                    onChange={(e) => setApiKeyVal(e.target.value)}
+                    placeholder="Örn: nm_live_..."
+                    autoComplete="off"
+                    style={{ flex: 1, minWidth: 220 }}
+                  />
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setApiKeyShow((v) => !v)}>
+                    {apiKeyShow ? "Gizle" : "Göster"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+                      let out = "nm_live_";
+                      const arr = new Uint8Array(28);
+                      crypto.getRandomValues(arr);
+                      for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+                      setApiKeyVal(out);
+                      setApiKeyShow(true);
+                    }}
+                  >
+                    Rastgele Üret
+                  </button>
+                  {apiKeyVal ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(apiKeyVal).then(() => {
+                          setApiKeyMsg("API anahtarı kopyalandı.");
+                          setTimeout(() => setApiKeyMsg(""), 2000);
+                        }).catch(() => {});
+                      }}
+                    >
+                      Kopyala
+                    </button>
+                  ) : null}
+                </div>
+                <p className="field-hint" style={{ marginTop: 8, lineHeight: 1.7 }}>
+                  Uç noktalar: <code>/api/v1/health</code> · <code>/api/v1/products</code> · <code>/api/v1/stock</code> · <code>/api/v1/settings</code> · <code>/api/v1/all</code>
+                </p>
+              </div>
+              {apiKeyMsg ? <p className={`form-msg ${apiKeyMsg.includes("güncellendi") || apiKeyMsg.includes("temizlendi") || apiKeyMsg.includes("kopyalandı") ? "ok" : "err"}`} style={{ margin: 0 }}>{apiKeyMsg}</p> : null}
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={apiKeySaving}
+                  onClick={async () => {
+                    setApiKeyMsg("");
+                    setApiKeySaving(true);
+                    try {
+                      const res = await fetch("/api/auth/api-key", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ apiKey: apiKeyVal }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
+                      setApiKeyVal(typeof data.apiKey === "string" ? data.apiKey : apiKeyVal);
+                      setApiKeyMsg(data.message || "API anahtarı güncellendi.");
+                    } catch (e: any) {
+                      setApiKeyMsg(e.message || "Hata");
+                    } finally {
+                      setApiKeySaving(false);
+                    }
+                  }}
+                >
+                  {apiKeySaving ? "Kaydediliyor..." : "API anahtarını güncelle"}
                 </button>
               </div>
             </div>

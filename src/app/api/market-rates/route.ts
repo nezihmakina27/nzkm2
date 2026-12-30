@@ -58,7 +58,7 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
     let settled = false;
     const socket = io(SOCKET_URL, {
       transports: ["websocket", "polling"],
-      timeout: 4000,
+      timeout: 6500,
       reconnection: false,
       forceNew: true,
     });
@@ -72,7 +72,7 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
       else resolve({ rates, order: order || Object.keys(rates) });
     };
 
-    const timer = setTimeout(() => finish(new Error("Harem socket zaman asimi")), 2500);
+    const timer = setTimeout(() => finish(new Error("Harem socket zaman asimi")), 7000);
 
     socket.on("connect_error", (e: any) => {
       finish(new Error("Harem socket baglanti hatasi: " + (e?.message || "bilinmiyor")));
@@ -215,7 +215,7 @@ async function fetchLiveRates(): Promise<{ rates: RateMap; order: string[]; sour
 }
 
 async function getRates(force = false): Promise<{ rates: RateMap; order: string[]; source: string }> {
-  const ttl = cache?.source === "harem-socket" ? 400 : 10000;
+  const ttl = cache?.source === "harem-socket" ? 5000 : 12000;
   if (!force && cache && Date.now() - cache.at < ttl) return { rates: cache.rates, order: cache.order, source: cache.source };
   if (!force && inflight) return inflight;
   inflight = fetchLiveRates()

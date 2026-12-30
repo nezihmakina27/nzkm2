@@ -16,7 +16,8 @@ export type NmTickerResponse = {
 };
 
 const FEED_URL = (process.env.NEXT_PUBLIC_MARKET_FEED_URL || process.env.MARKET_FEED_URL || "/api/market-rates").trim();
-const TIMEOUT_MS = 12000;
+const FALLBACK_FEED_URL = "/api/harem-altin";
+const TIMEOUT_MS = 15000;
 const STORAGE_KEY = "nezih_broadcast_ticker_last_good_v1";
 
 const ORDER: Array<{ symbol: string; codes: string[]; mode: "fx" | "single" }> = [
@@ -147,13 +148,23 @@ export async function fetchMarketTicker(signal?: AbortSignal): Promise<NmTickerR
     if (signal.aborted) controller.abort();
     else signal.addEventListener("abort", onAbort, { once: true });
   }
-  try {
-    const res = await fetch(FEED_URL, { cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal });
+  const tryFetch = async (url: string) => {
+    const res = await fetch(url, { cache: "no-store", headers: { Accept: "application/json" }, signal: controller.signal });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const json = await res.json();
     const mapped = mapMarketTicker(json);
     const hasAny = mapped.items.some((x) => x.value !== "--");
     if (!hasAny) throw new Error("EMPTY_DATA");
+    return mapped;
+  };
+  try {
+    let mapped: NmTickerResponse;
+    try {
+      mapped = await tryFetch(FEED_URL);
+    } catch (primaryErr: any) {
+      if (primaryErr?.name === "AbortError" || FEED_URL === FALLBACK_FEED_URL) throw primaryErr;
+      mapped = await tryFetch(FALLBACK_FEED_URL);
+    }
     writeLastGood(mapped);
     return mapped;
   } catch (e: any) {
