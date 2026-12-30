@@ -48,7 +48,6 @@ export default function AdminGirisPage() {
           {err && <p className="login-err" role="alert">{err}</p>}
           <button type="submit" className="btn btn-primary login-btn" disabled={loading}>{loading ? "Giriş yapılıyor..." : "Giriş yap"}</button>
         </form>
-        <Link href="/" className="login-back">Siteye dön</Link>
       </div>
       <style>{`
         .login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); }
@@ -60,7 +59,6 @@ export default function AdminGirisPage() {
         .login-lead { margin: 12px 0 24px; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
         .login-btn { width: 100%; justify-content: center; margin-top: 8px; }
         .login-err { margin: 0 0 14px; color: var(--danger); font-size: 14px; }
-        .login-back { display: inline-block; margin-top: 16px; font-size: 14px; color: var(--accent); font-weight: 500; }
       `}</style>
     </main>
   );

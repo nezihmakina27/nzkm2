@@ -14,7 +14,13 @@ function jwtSecret() {
   return new TextEncoder().encode(s || "dev-secret-change-me");
 }
 
-function deviceKey() {
+export async function getEffectiveDeviceKey(): Promise<string> {
+  try {
+    const row = await prisma.setting.findUnique({ where: { key: "adminDeviceKey" } });
+    if (row && typeof row.value === "string") {
+      return row.value.trim();
+    }
+  } catch {}
   return (process.env.ADMIN_DEVICE_KEY || "").trim();
 }
 
@@ -46,7 +52,7 @@ function safeKeyEqual(a: string, b: string): boolean {
 }
 
 export async function isDeviceAuthorized() {
-  const key = deviceKey();
+  const key = await getEffectiveDeviceKey();
   if (!key) return process.env.NODE_ENV !== "production"; // dev fallback
   const jar = await cookies();
   const token = jar.get(DEVICE_COOKIE)?.value;
@@ -60,7 +66,7 @@ export async function isDeviceAuthorized() {
 }
 
 export async function authorizeDevice(providedKey: string) {
-  const key = deviceKey();
+  const key = await getEffectiveDeviceKey();
   if (!key || !safeKeyEqual(providedKey, key)) return false;
   const token = await new SignJWT({ dk: key, t: "device" })
     .setProtectedHeader({ alg: "HS256" })

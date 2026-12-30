@@ -13,16 +13,16 @@ const TABS = [
   { key: "yazdirma", label: "Yazdırma / PDF" },
   { key: "anaekran", label: "Ana Ekran" },
   { key: "vitrin", label: "Vitrin" },
-  { key: "markalar", label: "Markalar" },
   { key: "slaytlar", label: "Slaytlar" },
   { key: "kayanserit", label: "Kayan Şerit" },
-  { key: "haremaltin", label: "Harem Altın" },
   { key: "sepet", label: "Sepet" },
   { key: "maintenance", label: "Bakım Modu" },
   { key: "yurtdisipara", label: "Yurt Dışı Para" },
   { key: "kargo", label: "Kargo" },
   { key: "altmenu", label: "Alt Menü" },
   { key: "analiz", label: "Analiz" },
+  { key: "yedek", label: "Yedek" },
+  { key: "adminsifre", label: "Admin Şifre" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -107,20 +107,28 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
   const [pwNew2, setPwNew2] = useState("");
   const [pwMsg, setPwMsg] = useState("");
   const [pwSaving, setPwSaving] = useState(false);
+  const [deviceKeyVal, setDeviceKeyVal] = useState("");
+  const [deviceKeyShow, setDeviceKeyShow] = useState(false);
+  const [deviceKeyMsg, setDeviceKeyMsg] = useState("");
+  const [deviceKeySaving, setDeviceKeySaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [openSlide, setOpenSlide] = useState<number | null>(0);
   const [openBrand, setOpenBrand] = useState<number | null>(null);
   const [openCargo, setOpenCargo] = useState<number | null>(null);
   const [bulkStripOpen, setBulkStripOpen] = useState(false);
   const [headerLogoOpen, setHeaderLogoOpen] = useState(false);
+  const [backupDateMode, setBackupDateMode] = useState<"all" | "range">("all");
+  const [backupFrom, setBackupFrom] = useState("");
+  const [backupTo, setBackupTo] = useState("");
   const [tab, setTab] = useState<TabKey>("vitrin");
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    const allowed = ["anaekran","vitrin","markalar","sablon","kayanserit","haremaltin","sepet","maintenance","yurtdisipara","kargo","yasal","sosyal","diger","analiz","slaytlar","magaza","yazdirma","altmenu"];
+    const allowed = ["anaekran","vitrin","sablon","kayanserit","sepet","maintenance","yurtdisipara","kargo","yasal","sosyal","diger","analiz","yedek","adminsifre","slaytlar","magaza","yazdirma","altmenu"];
     if (t && allowed.includes(t)) setTab(t as TabKey);
   }, []);
   useEffect(() => { if (tab !== "kayanserit") return; fetch('/api/products').then(r=>r.json()).then(d=>{ const list = Array.isArray(d)?d:(d?.products||[]); setTickerProducts(list.filter((x:any)=>x?.name)); }).catch(()=>{}); }, [tab]);
   useEffect(() => { if (tab !== "analiz") return; setAnalyticsLoading(true); fetch('/api/analytics').then(r=>r.json()).then(d=>setAnalytics(d)).catch(()=>setAnalytics(null)).finally(()=>setAnalyticsLoading(false)); }, [tab]);
+  useEffect(() => { if (tab !== "adminsifre") return; fetch('/api/auth/device-key', { cache: 'no-store' }).then(r=>r.ok?r.json():null).then(d=>{ if (d && typeof d.deviceKey === 'string') setDeviceKeyVal(d.deviceKey); }).catch(()=>{}); }, [tab]);
   const [uploading, setUploading] = useState(false);
   const [previewKey, setPreviewKey] = useState(0);
   const [bulkMsg, setBulkMsg] = useState("");
@@ -328,9 +336,18 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               </div>
               <div className="field"><label className="field-label" htmlFor="s-invoice-note">Fatura notu</label><input id="s-invoice-note" className="field-input" value={form.invoiceNote || ""} onChange={(e) => set("invoiceNote", e.target.value)} onBlur={(e) => autoSave({ invoiceNote: e.target.value })} placeholder="Opsiyonel" /></div>
             </div>
-            <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
-              <p className="ui-block-title">Admin Şifre Değiştir</p>
-              <p className="ui-block-desc">Güvenlik için mevcut şifrenizi girin ve yeni şifre belirleyin.</p>
+          </div>
+        )}
+
+        {tab === "adminsifre" && (
+          <div className="ad-panel">
+            <div className="ad-panel-head">
+              <div>
+                <h2 className="ad-panel-title">Admin Şifre Değiştir</h2>
+                <p className="ui-block-desc" style={{ marginTop: 4 }}>Güvenlik için yeni şifre belirleyin.</p>
+              </div>
+            </div>
+            <div className="settings-body">
               <div className="field" style={{ maxWidth: 420 }}>
                 <label className="field-label" htmlFor="pw-new">Yeni şifre</label>
                 <input id="pw-new" className="field-input" type="password" value={pwNew} onChange={(e)=>setPwNew(e.target.value)} autoComplete="new-password" />
@@ -356,6 +373,94 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                   } catch(e:any) { setPwMsg(e.message || 'Hata'); }
                   finally { setPwSaving(false); }
                 }}>{pwSaving ? 'Kaydediliyor...' : 'Şifreyi güncelle'}</button>
+              </div>
+            </div>
+
+            <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
+              <p className="ui-block-title">Cihaz Yetkilendirme Anahtarı (ADMIN_DEVICE_KEY)</p>
+              <p className="ui-block-desc">.env dosyasındaki cihaz yetkilendirme anahtarını buradan görüntüleyip değiştirebilirsiniz. Kaydedildiğinde hem veritabanı hem .env dosyası anında güncellenir ve bu tarayıcı otomatik yetkilendirilir.</p>
+              <div className="field" style={{ maxWidth: 520 }}>
+                <label className="field-label" htmlFor="admin-device-key">ADMIN_DEVICE_KEY</label>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  <input
+                    id="admin-device-key"
+                    className="field-input"
+                    type={deviceKeyShow ? "text" : "password"}
+                    value={deviceKeyVal}
+                    onChange={(e) => setDeviceKeyVal(e.target.value)}
+                    placeholder="Örn: nezih-cihaz-2026-gizli"
+                    autoComplete="off"
+                    style={{ flex: 1, minWidth: 220 }}
+                  />
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setDeviceKeyShow((v) => !v)}>
+                    {deviceKeyShow ? "Gizle" : "Göster"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789-_";
+                      let out = "";
+                      const arr = new Uint8Array(24);
+                      crypto.getRandomValues(arr);
+                      for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+                      setDeviceKeyVal(out);
+                      setDeviceKeyShow(true);
+                    }}
+                  >
+                    Rastgele Üret
+                  </button>
+                  {deviceKeyVal ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(deviceKeyVal).then(() => {
+                          setDeviceKeyMsg("Anahtar kopyalandı.");
+                          setTimeout(() => setDeviceKeyMsg(""), 2000);
+                        }).catch(() => {});
+                      }}
+                    >
+                      Kopyala
+                    </button>
+                  ) : null}
+                </div>
+                {deviceKeyVal ? (
+                  <p className="field-hint" style={{ marginTop: 6 }}>
+                    Cihaz yetkilendirme bağlantısı: <code>/api/cihaz-yetkilendirme?key={deviceKeyShow ? deviceKeyVal : "••••••••"}</code>
+                  </p>
+                ) : (
+                  <p className="field-hint" style={{ marginTop: 6 }}>Boş bırakılırsa cihaz anahtarı pasif olur (geliştirme ortamı).</p>
+                )}
+              </div>
+              {deviceKeyMsg ? <p className={`form-msg ${deviceKeyMsg.includes("güncellendi") || deviceKeyMsg.includes("temizlendi") || deviceKeyMsg.includes("kopyalandı") ? "ok" : "err"}`} style={{ margin: 0 }}>{deviceKeyMsg}</p> : null}
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={deviceKeySaving}
+                  onClick={async () => {
+                    setDeviceKeyMsg("");
+                    setDeviceKeySaving(true);
+                    try {
+                      const res = await fetch("/api/auth/device-key", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ deviceKey: deviceKeyVal }),
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
+                      setDeviceKeyVal(typeof data.deviceKey === "string" ? data.deviceKey : deviceKeyVal);
+                      setDeviceKeyMsg(data.message || "Cihaz anahtarı güncellendi.");
+                    } catch (e: any) {
+                      setDeviceKeyMsg(e.message || "Hata");
+                    } finally {
+                      setDeviceKeySaving(false);
+                    }
+                  }}
+                >
+                  {deviceKeySaving ? "Kaydediliyor..." : "Cihaz anahtarını güncelle"}
+                </button>
               </div>
             </div>
           </div>
@@ -528,18 +633,6 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
           <div className="ad-panel">
             <div className="ad-panel-head"><div><h2 className="ad-panel-title">Vitrin görünümü</h2><p className="ui-block-desc" style={{ marginTop: 4 }}>Müşterinin gördüğü vitrinde nelerin gösterileceğini seçin.</p></div></div>
             <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
-              <div className="ui-block" style={{ paddingTop: 0, borderTop: "none" }}>
-                <p className="ui-block-title">Yedek ve disk</p>
-                <p className="ui-block-desc">{diskInfo ? `Diskte boş: ${(diskInfo.free / 1073741824).toFixed(2)} GB / ${(diskInfo.total / 1073741824).toFixed(1)} GB · Veritabanı ${(diskInfo.dbSize / 1048576).toFixed(1)} MB · Yüklenenler ${(diskInfo.uploadsSize / 1048576).toFixed(1)} MB · Önbellek (.next) ${(diskInfo.nextSize / 1048576).toFixed(0)} MB` : "Disk bilgisi yükleniyor..."}</p>
-                {diskInfo && <div style={{ height: 8, borderRadius: 999, background: "var(--line)", overflow: "hidden", marginTop: 8 }}><div style={{ height: "100%", width: `${diskInfo.total ? Math.round((diskInfo.used / diskInfo.total) * 100) : 0}%`, background: "var(--accent)" }} /></div>}
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-                  <a className="btn btn-primary btn-sm" style={{ color: "#fff" }} href="/api/webnezihadmin/backup">Yedek al (JSON indir)</a>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => (document.getElementById("backup-restore-input") as HTMLInputElement | null)?.click()}>Yedek geri yükle</button>
-                  <input id="backup-restore-input" type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (!confirm("Yedek geri yüklensin mi? Mevcut veriler bu yedekle değiştirilir.")) return; try { const data = JSON.parse(await f.text()); const res = await fetch("/api/webnezihadmin/restore", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error(d.error || "Geri yükleme başarısız"); setMsg("Yedek geri yüklendi."); setTimeout(() => window.location.reload(), 800); } catch (er: any) { setMsg(er.message || "Geri yükleme başarısız"); } }} />
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => fetch("/api/webnezihadmin/disk").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d) setDiskInfo(d); }).catch(() => {})}>Disk durumunu yenile</button>
-                </div>
-                <p className="field-hint">Yedek yönetici hesaplarını içermez. Geri yükleme mevcut verileri değiştirir.</p>
-              </div>
               {previewTpl && (
                 <div className={`tpl-modal-overlay${tplFull ? " full" : ""}`} role="dialog" aria-modal="true" aria-label="Şablon canlı önizleme">
                   <div className={`tpl-modal${tplFull ? " full" : ""}`}>
@@ -1077,189 +1170,6 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
           </div>
         )}
 
-        {tab === "markalar" && (
-          <div className="ad-panel">
-            <div className="ad-panel-head"><div><h2 className="ad-panel-title">Çalıştığımız markalar</h2><p className="ui-block-desc" style={{ marginTop: 4 }}>Anasayfadaki 18 kutu (6x3). Logo, boyut, aralık ve renk ayarlarını buradan düzenleyin.</p></div></div>
-            <div className="settings-body vitrin-subpanel">
-              <div className="ui-block" style={{ marginBottom: 16, position: 'sticky', top: 8, zIndex: 20, background: 'var(--surface, #fff)' }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
-                  <div>
-                    <p className="ui-block-title" style={{ marginBottom: 4 }}>Canlı önizleme (anasayfa marka alanı)</p>
-                    <p className="field-hint" style={{ margin: 0 }}>Her değişiklikten sonra önizleme otomatik yenilenir.</p>
-                  </div>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={refreshBrandsPreview}>Önizlemeyi yenile</button>
-                </div>
-                <div style={{ border: '1px solid var(--line)', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
-                  <iframe id="brands-live-preview" src="/preview/brands-yedek" title="Marka canlı önizleme" style={{ width: '100%', height: 420, border: 0, display: 'block' }} />
-                </div>
-              </div>
-              <div className="ui-block" style={{ marginBottom: 20 }}>
-                <p className="ui-block-title">Anasayfa markalar alanı — boyut ve aralık ayarları</p>
-                <p className="ui-block-desc" style={{ marginTop: 0 }}>Değişiklikler anında kaydedilir ve anasayfaya uygulanır.</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, maxWidth: 900 }}>
-                  {([
-                    ["brandsYedekCardWidth", "Kutu genişliği (px)", "176"],
-                    ["brandsYedekCardHeight", "Kutu yüksekliği (px)", "76"],
-                    ["brandsYedekGap", "Kutular arası boşluk (px)", "14"],
-                    ["brandsYedekPaddingY", "Kutu üst/alt iç boşluk (px)", "10"],
-                    ["brandsYedekPaddingX", "Kutu sağ/sol iç boşluk (px)", "14"],
-                    ["brandsYedekRadius", "Köşe yuvarlaklığı (px)", "12"],
-                    ["brandsYedekSectionPadding", "Bölüm üst/alt boşluğu (px)", "44"],
-                  ] as [string, string, string][]).map(([key, label, def]) => (
-                    <div className="field" key={key} style={{ margin: 0, flex: '1 1 150px' }}>
-                      <label className="field-label">{label}</label>
-                      <input className="field-input" type="number" min={0} max={600} value={form[key] ?? def} onChange={(e) => set(key, e.target.value)} onBlur={(e) => autoSave({ [key]: e.target.value })} placeholder={def} />
-                    </div>
-                  ))}
-                  {([
-                    ["brandsYedekBg", "Kutu arka plan rengi", "#000000"],
-                    ["brandsYedekBorderColor", "Kutu kenar rengi", "#958e71"],
-                  ] as [string, string, string][]).map(([key, label, def]) => (
-                    <div className="field" key={key} style={{ margin: 0, flex: '1 1 180px' }}>
-                      <label className="field-label">{label}</label>
-                      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                        <input type="color" value={(form[key] || def).slice(0, 7)} onChange={(e) => autoSave({ [key]: e.target.value })} style={{ width: 42, height: 38, padding: 2, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', cursor: 'pointer' }} />
-                        <input className="field-input" value={form[key] ?? ""} onChange={(e) => set(key, e.target.value)} onBlur={(e) => autoSave({ [key]: e.target.value })} placeholder={def} style={{ maxWidth: 120 }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <p className="ui-block-title" style={{ marginTop: 18 }}>Anasayfa kutularındaki 18 logo</p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 10 }}>
-                  {brandsYedekImagesList.map((img, idx) => (
-                    <div key={idx} className="field" style={{ margin: 0, padding: 10, border: '1px solid var(--line)', borderRadius: 10 }}>
-                      <label className="field-label">Marka {idx + 1}</label>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                        {img ? <img src={encodeURI(img)} alt="" style={{ width: 64, height: 32, objectFit: 'contain', background: '#000', borderRadius: 6, padding: 4 }} /> : <span style={{ width: 64, height: 32, background: '#000', borderRadius: 6 }} />}
-                        <button type="button" className="btn btn-outline btn-sm" disabled={uploading} onClick={() => (document.getElementById(`yedek-brand-upload-${idx}`) as HTMLInputElement | null)?.click()}>Logo yükle</button>
-                        <input id={`yedek-brand-upload-${idx}`} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f, (url) => saveBrandsYedekImages(brandsYedekImagesList.map((v, i) => (i === idx ? url : v)))); e.target.value = ""; }} />
-                      </div>
-                      <input className="field-input" value={img} placeholder="/uploads/logo.webp" onChange={(e) => set("brandsYedekImages", JSON.stringify(brandsYedekImagesList.map((v, i) => (i === idx ? e.target.value : v))))} onBlur={(e) => saveBrandsYedekImages(brandsYedekImagesList.map((v, i) => (i === idx ? e.target.value.trim() : v)))} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="field" style={{ maxWidth: 620 }}>
-                <label className="field-label">Eski marka ayarları (yedek) — tüm kutuların arka plan rengi</label>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <input type="color" value={(form.brandLogoBg || "#FFFFFF").slice(0, 7)} onChange={(e)=>autoSave({ brandLogoBg: e.target.value })} style={{ width: 52, height: 38, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)", cursor: "pointer" }} />
-                  <input className="field-input" value={form.brandLogoBg || ""} onChange={(e)=>set("brandLogoBg", e.target.value)} onBlur={(e)=>{ let v=e.target.value.trim(); if(v && !v.startsWith("#")) v="#"+v; if(!/^#[0-9a-fA-F]{6}$/.test(v)) v=""; autoSave({ brandLogoBg: v }); }} placeholder="#FFFFFF" style={{ maxWidth: 130 }} />
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => {
-                    const v = (form.brandLogoBg || "").trim();
-                    const color = /^#[0-9a-fA-F]{6}$/.test(v) ? v : "#FFFFFF";
-                    saveWorkBrands(workBrandsList.map((b) => ({ ...b, bg: color })));
-                  }}>18 kutunun hepsine uygula</button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
-                    autoSave({ brandLogoBg: "" });
-                    saveWorkBrands(workBrandsList.map((b) => ({ ...b, bg: "" })));
-                  }}>Tümünü sıfırla</button>
-                </div>
-                <p className="field-hint">Rengi seçip “18 kutunun hepsine uygula” dersen tüm marka kartlarının arka planı tek seferde değişir. Tek tek değiştirmek için aşağıdaki kartlardan da düzenleyebilirsin.</p>
-              </div>
-              <p className="ui-block-title">Eski marka düzenleyicisi (yedek — anasayfada kullanılmıyor)</p>
-              <p className="ui-block-desc">Yukarıdaki “Anasayfa kutularındaki 18 logo” alanını kullanın.</p>
-              {workBrandsList.map((b, idx) => (
-                <div key={idx} className="hero-slide-editor">
-                  <div className="slide-list-row">
-                    {b.image ? <img src={b.image} alt="" className="slide-list-thumb brand-list-thumb" /> : <span className="slide-list-thumb brand-list-thumb brand-list-thumb--empty">Logo yok</span>}
-                    <div className="slide-list-meta"><strong>Marka {idx + 1}</strong><span>{b.main || "İsimsiz marka"}</span></div>
-                    <button type="button" className="btn btn-outline btn-sm" disabled={uploading} onClick={() => (document.getElementById(`brand-upload-${idx}`) as HTMLInputElement | null)?.click()}>{b.image ? "Logoyu değiştir" : "Logo yükle"}</button>
-                    <input id={`brand-upload-${idx}`} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f, (url) => saveWorkBrands(withBrand(idx, { image: url }))); e.target.value = ""; }} />
-                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpenBrand(openBrand === idx ? null : idx)}>{openBrand === idx ? "Kapat" : "Düzenle"}</button>
-                  </div>
-                  {openBrand === idx ? (<>
-                  <div className="field" style={{ marginBottom: 12 }}>
-                    <label className="field-label">Logo resmi</label>
-                    {b.image ? <img src={b.image} alt="" style={{ maxWidth: 220, maxHeight: 88, objectFit: "contain", background: "#082C47", borderRadius: 10, padding: 12, marginBottom: 8 }} /> : <p className="field-hint" style={{ marginBottom: 8 }}>Henüz logo yüklenmedi — üstteki düğmeden yükleyin; yükleyene kadar yazı görünür.</p>}
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <input className="field-input" style={{ flex: 1, minWidth: 220 }} value={b.image || ""} placeholder="/uploads/logo.jpg" onChange={(e) => set("workBrands", JSON.stringify(withBrand(idx, { image: e.target.value })))} onBlur={(e) => saveWorkBrands(withBrand(idx, { image: e.target.value }))} />
-                      {b.image ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => saveWorkBrands(withBrand(idx, { image: "" }))}>Resmi kaldır</button> : null}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 12 }}>
-                    <div className="field" style={{ margin: 0 }}>
-                      <label className="field-label">Canlı önizleme (bu kutu)</label>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 176, height: 76, border: '1px solid #D7DFE8', borderRadius: 12, overflow: 'hidden', padding: '10px 14px', boxShadow: '0 1px 2px rgba(15,23,42,0.04)', background: (b.bg || '#FFFFFF') }}>
-                                              {b.image ? (() => {
-                        const customW = (b as any).imgWidth ? (parseInt(String((b as any).imgWidth), 10) || undefined) : undefined;
-                        const customH = (b as any).imgHeight ? (parseInt(String((b as any).imgHeight), 10) || undefined) : undefined;
-                        const customScale = (b as any).imgScale ? (parseFloat(String((b as any).imgScale)) || undefined) : undefined;
-                        const imgColor = String((b as any).imgColor || '').trim();
-                        const extraScale: Record<number, number> = { 0: 1.55, 1: 1.35, 4: 1.35 };
-                        const defaultShift: Record<number, { x: number; y: number }> = { 7: { x: 0, y: -4 } };
-                        const sc = extraScale[idx] ?? 1;
-                        const shiftX = (b as any).imgShiftX !== '' && (b as any).imgShiftX !== undefined ? (parseInt(String((b as any).imgShiftX), 10) || 0) : (defaultShift[idx]?.x ?? 0);
-                        const shiftY = (b as any).imgShiftY !== '' && (b as any).imgShiftY !== undefined ? (parseInt(String((b as any).imgShiftY), 10) || 0) : (defaultShift[idx]?.y ?? 0);
-                        const hasCustomSize = !!(customW || customH);
-                        const finalScale = (customScale ?? (1.18 * sc));
-                        const transforms = [
-                          (shiftX !== 0 || shiftY !== 0) ? `translate(${shiftX}px, ${shiftY}px)` : '',
-                          finalScale !== 1 ? `scale(${finalScale})` : '',
-                        ].filter(Boolean).join(' ');
-                        const common: any = {
-                          display: 'block',
-                          width: customW ?? (hasCustomSize ? 'auto' : '100%'),
-                          height: customH ?? (hasCustomSize ? 'auto' : '100%'),
-                          maxWidth: hasCustomSize ? 'none' : '100%',
-                          maxHeight: hasCustomSize ? 'none' : '100%',
-                          transform: transforms || undefined,
-                        };
-                        if (imgColor) {
-                          return <div aria-label={b.name || 'Marka'} role="img" style={{ ...common, backgroundColor: imgColor, WebkitMaskImage: `url(${b.image})`, WebkitMaskRepeat: 'no-repeat', WebkitMaskPosition: 'center', WebkitMaskSize: 'contain', maskImage: `url(${b.image})`, maskRepeat: 'no-repeat', maskPosition: 'center', maskSize: 'contain' } as any} />;
-                        }
-                        return <img src={b.image} alt={b.name || 'Marka'} style={{ ...common, objectFit: 'contain', objectPosition: 'center' }} />;
-                      })() : <span style={{ fontSize: 12, color: '#64748b' }}>Logo yok</span>}
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', maxWidth: 320 }}>
-                        <div className="field" style={{ margin: 0, flex: '1 1 90px' }}><label className="field-label">Genişlik (px)</label><input className="field-input" type="number" min={20} max={600} value={(b as any).imgWidth || ""} onChange={(e)=>set("workBrands", JSON.stringify(withBrand(idx, { imgWidth: e.target.value } as any)))} onBlur={(e)=>saveWorkBrands(withBrand(idx, { imgWidth: e.target.value } as any))} placeholder="Otomatik" /></div>
-                        <div className="field" style={{ margin: 0, flex: '1 1 90px' }}><label className="field-label">Yükseklik (px)</label><input className="field-input" type="number" min={20} max={400} value={(b as any).imgHeight || ""} onChange={(e)=>set("workBrands", JSON.stringify(withBrand(idx, { imgHeight: e.target.value } as any)))} onBlur={(e)=>saveWorkBrands(withBrand(idx, { imgHeight: e.target.value } as any))} placeholder="Otomatik" /></div>
-                        <div className="field" style={{ margin: 0, flex: '1 1 90px' }}><label className="field-label">Büyütme (ölçek)</label><input className="field-input" type="number" min={0.5} max={3} step={0.05} value={(b as any).imgScale || ""} onChange={(e)=>set("workBrands", JSON.stringify(withBrand(idx, { imgScale: e.target.value } as any)))} onBlur={(e)=>saveWorkBrands(withBrand(idx, { imgScale: e.target.value } as any))} placeholder="1.18" /></div>
-                        <div className="field" style={{ margin: 0, flex: '0 0 auto' }}>
-                          <label className="field-label">Arka plan</label>
-                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                            <input type="color" value={(b.bg || '#FFFFFF').slice(0, 7)} onChange={(e)=>saveWorkBrands(withBrand(idx, { bg: e.target.value }))} style={{ width: 42, height: 38, padding: 2, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', cursor: 'pointer' }} />
-                            <input className="field-input" value={b.bg || ''} onChange={(e)=>set('workBrands', JSON.stringify(withBrand(idx, { bg: e.target.value })))} onBlur={(e)=>{ let v=e.target.value.trim(); if(v && !v.startsWith('#')) v='#'+v; if(!/^#[0-9a-fA-F]{6}$/.test(v)) v=''; saveWorkBrands(withBrand(idx, { bg: v })); }} placeholder="#FFFFFF" style={{ width: 96 }} />
-                            <button type="button" className="btn btn-ghost btn-sm" onClick={()=>saveWorkBrands(withBrand(idx, { bg: '' }))}>Sıfırla</button>
-                          </div>
-                        </div>
-                        <div className="field" style={{ margin: 0, flex: '0 0 auto' }}>
-                          <label className="field-label">Resim rengi</label>
-                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                            <input type="color" value={((b as any).imgColor || '#FFFFFF').slice(0, 7)} onChange={(e)=>saveWorkBrands(withBrand(idx, { imgColor: e.target.value } as any))} style={{ width: 42, height: 38, padding: 2, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', cursor: 'pointer' }} />
-                            <input className="field-input" value={(b as any).imgColor || ''} onChange={(e)=>set('workBrands', JSON.stringify(withBrand(idx, { imgColor: e.target.value } as any)))} onBlur={(e)=>{ let v=e.target.value.trim(); if(v && !v.startsWith('#')) v='#'+v; if(!/^#[0-9a-fA-F]{6}$/.test(v)) v=''; saveWorkBrands(withBrand(idx, { imgColor: v } as any)); }} placeholder="#FFFFFF" style={{ width: 96 }} />
-                            <button type="button" className="btn btn-ghost btn-sm" onClick={()=>saveWorkBrands(withBrand(idx, { imgColor: '' } as any))}>Sıfırla</button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="field" style={{ margin: 0 }}>
-                      <label className="field-label">Resim konumu</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: '44px 44px 44px', gridTemplateRows: '44px 44px 44px', gap: 6, alignItems: 'center', justifyItems: 'center', width: 'fit-content' }}>
-                        <span />
-                        <button type="button" className="btn btn-outline btn-sm" style={{ width: 44, height: 44, padding: 0, fontSize: 18, lineHeight: 1 }} onClick={() => { const y = (parseInt(String((b as any).imgShiftY || "0"),10)||0) - 2; saveWorkBrands(withBrand(idx, { imgShiftY: String(y) } as any)); }} title="Yukarı">↑</button>
-                        <span />
-                        <button type="button" className="btn btn-outline btn-sm" style={{ width: 44, height: 44, padding: 0, fontSize: 18, lineHeight: 1 }} onClick={() => { const x = (parseInt(String((b as any).imgShiftX || "0"),10)||0) - 2; saveWorkBrands(withBrand(idx, { imgShiftX: String(x) } as any)); }} title="Sola">←</button>
-                        <button type="button" className="btn btn-ghost btn-sm" style={{ width: 44, height: 44, padding: 0, fontSize: 12, lineHeight: 1, border: '1px solid var(--line)' }} onClick={() => saveWorkBrands(withBrand(idx, { imgShiftX: "", imgShiftY: "" } as any))} title="Ortala/Sıfırla">0</button>
-                        <button type="button" className="btn btn-outline btn-sm" style={{ width: 44, height: 44, padding: 0, fontSize: 18, lineHeight: 1 }} onClick={() => { const x = (parseInt(String((b as any).imgShiftX || "0"),10)||0) + 2; saveWorkBrands(withBrand(idx, { imgShiftX: String(x) } as any)); }} title="Sağa">→</button>
-                        <span />
-                        <button type="button" className="btn btn-outline btn-sm" style={{ width: 44, height: 44, padding: 0, fontSize: 18, lineHeight: 1 }} onClick={() => { const y = (parseInt(String((b as any).imgShiftY || "0"),10)||0) + 2; saveWorkBrands(withBrand(idx, { imgShiftY: String(y) } as any)); }} title="Aşağı">↓</button>
-                        <span />
-                      </div>
-                      <p className="field-hint" style={{ margin: '8px 0 0', textAlign: 'center' }}>X: {(b as any).imgShiftX || 0}px / Y: {(b as any).imgShiftY || 0}px</p>
-                    </div>
-                  </div>
-                  <div className="field-grid-2">
-                    <div className="field"><label className="field-label">Marka adı</label><input className="field-input" value={b.main || ""} onChange={(e) => set("workBrands", JSON.stringify(withBrand(idx, { main: e.target.value })))} onBlur={(e) => autoSave({ workBrands: JSON.stringify(withBrand(idx, { main: e.target.value })) })} /></div>
-                    <div className="field"><label className="field-label">Alt yazı</label><input className="field-input" value={b.sub || ""} placeholder="Alt yazı yoksa boş bırak" onChange={(e) => set("workBrands", JSON.stringify(withBrand(idx, { sub: e.target.value })))} onBlur={(e) => autoSave({ workBrands: JSON.stringify(withBrand(idx, { sub: e.target.value })) })} /></div>
-                  </div>
-                  </>) : null}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
 
         {tab === "kargo" && (
           <div className="ad-panel">
@@ -1361,13 +1271,20 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
               <label className="toggle-row"><div><p className="toggle-label">Kayan şerit aktif</p><p className="toggle-desc">Kapalıysa şerit görünmez.</p></div><input type="checkbox" checked={(form.tickerEnabled ?? "1") !== "0"} onChange={(e) => autoSave({ tickerEnabled: e.target.checked ? "1" : "0" })} /></label>
               <label className="toggle-row"><div><p className="toggle-label">Kaydırma aktif</p><p className="toggle-desc">Açıkken 1 ürün/öğe olsa bile şerit kayar. Kapalıysa sabit durur.</p></div><input type="checkbox" checked={(form.tickerScrollEnabled ?? "1") !== "0"} onChange={(e) => autoSave({ tickerScrollEnabled: e.target.checked ? "1" : "0" })} /></label>
               <div className="field" style={{ maxWidth: 260 }}><label className="field-label">Kaç tane gözüksün (tekrar)</label><input className="field-input" type="number" min={0} max={20} value={form.tickerRepeatCount ?? "1"} onChange={(e)=>set("tickerRepeatCount", e.target.value)} onBlur={(e)=>{ const raw=e.target.value; if(raw===''){ autoSave({ tickerRepeatCount: "1" }); return; } const n=parseInt(raw,10); const v=Number.isFinite(n)?Math.min(20,Math.max(0,n)):1; autoSave({ tickerRepeatCount: String(v) }); }} /><p className="field-hint">Özel modda: 1 ürün girip 5 yazarsan 5 tane görünür/kayar.</p></div>
-              <div className="field-grid-2">
+              <div className="field-grid-3">
                 <div className="field"><label className="field-label">İçerik modu</label>
                   <select className="field-select" value={form.tickerMode || "products"} onChange={(e)=>autoSave({ tickerMode: e.target.value })}>
                     <option value="products">Tüm ürünlerden otomatik</option>
                     <option value="custom">Seçtiğim ürünler / kendi yazılarım</option>
                   </select>
                   <p className="field-hint">Otomatik mod tüm ürünleri kaydırır. Diğer modda ürün listesinden seçebilir veya kendi yazı/logo/link ekleyebilirsiniz.</p>
+                </div>
+                <div className="field"><label className="field-label">Kayma yönü</label>
+                  <select className="field-select" value={form.tickerDirection || "right"} onChange={(e)=>autoSave({ tickerDirection: e.target.value })}>
+                    <option value="left">Sağdan sola</option>
+                    <option value="right">Soldan sağa</option>
+                  </select>
+                  <p className="field-hint">Şeridin akış yönünü seçin.</p>
                 </div>
                 <div className="field"><label className="field-label">Hız (saniye)</label><input className="field-input" type="number" min={0} max={120} value={form.tickerSpeed ?? "28"} onChange={(e)=>set("tickerSpeed", e.target.value)} onBlur={(e)=>{ const raw=e.target.value; if(raw===''){ autoSave({ tickerSpeed: "28" }); return; } const n=parseInt(raw,10); const v=Number.isFinite(n)?Math.min(120,Math.max(0,n)):28; autoSave({ tickerSpeed: String(v) }); }} /><p className="field-hint">Küçük sayı = hızlı, büyük sayı = yavaş.</p></div>
               </div>
@@ -1416,47 +1333,6 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
             </div>
           </div>
         ); })()}
-
-
-
-        {tab === "haremaltin" && (
-          <div className="ad-panel">
-            <div className="ad-panel-head"><div><h2 className="ad-panel-title">Harem Altın / Piyasa Şeridi</h2><p className="ui-block-desc" style={{ marginTop: 4 }}>Anasayfadaki piyasa fiyatları kutusunun görünümünü buradan ayarlayın.</p></div></div>
-            <div className="settings-body">
-              <div className="field-grid-2">
-                <div className="field">
-                  <label className="field-label">Arka plan rengi</label>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <input type="color" value={(form.marketStripBg || "#005099").slice(0, 7)} onChange={(e)=>autoSave({ marketStripBg: e.target.value })} style={{ width: 52, height: 38, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)", cursor: "pointer" }} />
-                    <input className="field-input" value={form.marketStripBg || ""} onChange={(e)=>set("marketStripBg", e.target.value)} onBlur={(e)=>autoSave({ marketStripBg: e.target.value.trim() })} placeholder="rgba(0, 80, 153, 0.3)" style={{ maxWidth: 220 }} />
-                  </div>
-                  <p className="field-hint">Hex (#b28a3a) veya rgba(...) yazabilirsiniz.</p>
-                </div>
-                <div className="field">
-                  <label className="field-label">Yazı rengi (HAREM ALTIN / Canlı)</label>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <input type="color" value={(form.marketStripTextColor || "#164965").slice(0, 7)} onChange={(e)=>autoSave({ marketStripTextColor: e.target.value })} style={{ width: 52, height: 38, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)", cursor: "pointer" }} />
-                    <input className="field-input" value={form.marketStripTextColor || ""} onChange={(e)=>set("marketStripTextColor", e.target.value)} onBlur={(e)=>autoSave({ marketStripTextColor: e.target.value.trim() })} placeholder="#164965" style={{ maxWidth: 160 }} />
-                  </div>
-                </div>
-              </div>
-              <div className="field-grid-3" style={{ marginTop: 12 }}>
-                <div className="field">
-                  <label className="field-label">Sol yazı</label>
-                  <input className="field-input" value={form.marketStripHaremText || ""} onChange={(e)=>set("marketStripHaremText", e.target.value)} onBlur={(e)=>autoSave({ marketStripHaremText: e.target.value })} placeholder="HAREM" />
-                </div>
-                <div className="field">
-                  <label className="field-label">Sağ yazı</label>
-                  <input className="field-input" value={form.marketStripAltinText || ""} onChange={(e)=>set("marketStripAltinText", e.target.value)} onBlur={(e)=>autoSave({ marketStripAltinText: e.target.value })} placeholder="ALTIN" />
-                </div>
-                <div className="field">
-                  <label className="field-label">Yazı boyutu (px)</label>
-                  <input className="field-input" type="number" min={12} max={80} value={form.marketStripFontSize || "30"} onChange={(e)=>autoSave({ marketStripFontSize: e.target.value })} onBlur={(e)=>{const v=Math.min(80,Math.max(12,parseInt(e.target.value,10)||30)); autoSave({ marketStripFontSize: String(v) });}} />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {tab === "sepet" && (
           <div className="ad-panel">
@@ -1569,65 +1445,6 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                 <div style={{ marginBottom: 12, border: "1px solid #d9e2ec", borderRadius: 10, overflow: "hidden", background: "#fff" }}>
                   <div style={{ padding: "8px 10px", fontSize: 12, fontWeight: 700, borderBottom: "1px solid #e5e7eb", background: "#f8fafc" }}>Gerçek Site Önizleme (kayıttan sonra yenile)</div>
                   <iframe key={previewKey} src="/" title="Ana sayfa önizleme" style={{ width: "100%", height: 520, border: 0, display: "block", background: "#fff" }} />
-                </div>
-                <div style={{ display: "grid", gap: 12 }}>
-                  <div style={{ borderRadius: 10, overflow: "hidden", border: "1px solid #d9e2ec" }}>
-                    <div style={{ background: form.heroSliderBg || "#005099", color: "#fff", padding: "22px 18px", minHeight: 90, display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
-                      <div>
-                        <div style={{ fontSize: 10, opacity: .8, letterSpacing: ".08em", fontWeight: 700 }}>SLAYT ÖNİZLEME</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>Örnek Slayt Başlığı</div>
-                        <div style={{ fontSize: 12, opacity: .9, marginTop: 4 }}>Arka plan rengi anlık değişir.</div>
-                      </div>
-                      <div style={{ width: 90, height: 56, borderRadius: 8, background: "rgba(255,255,255,0.12)", border:"1px solid rgba(255,255,255,0.2)" }} />
-                    </div>
-                  </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: 10 }}>
-                    {([
-                      { label: "Shıma", prefix: "heroCardShima", defImg: "/uploads/stoll-card-3.jpg?v=2", defScale: "2.3", defX: "0", defY: "0" },
-                      { label: "Stoll", prefix: "heroCardStoll", defImg: "/uploads/shima-card-3.jpg?v=2", defScale: "2", defX: "0", defY: "4" },
-                    ] as const).map((c) => {
-                      const img = String(form[(c.prefix+"Image") as keyof typeof form] || "") || c.defImg;
-                      const bg = String(form[(c.prefix+"Bg") as keyof typeof form] ?? "#005099");
-                      const scale = String(form[(c.prefix+"Scale") as keyof typeof form] || c.defScale);
-                      const ox = String(form[(c.prefix+"OffsetX") as keyof typeof form] || c.defX);
-                      const oy = String(form[(c.prefix+"OffsetY") as keyof typeof form] || c.defY);
-                      const filter = String(form[(c.prefix+"Filter") as keyof typeof form] || "none");
-                      const bodyBgRaw = form[(c.prefix+"BodyBg") as keyof typeof form];
-                      const bodyBg = bodyBgRaw !== undefined && bodyBgRaw !== "" ? String(bodyBgRaw) : (String(form.heroBrandCardsBodyBg || "") || "#005099");
-                      const btnText = String(form[(c.prefix+"BtnText") as keyof typeof form] || "") || (c.label === "Shıma" ? "Shıma Seıkı Parçalarını Gör →" : "Stoll Parçalarını Gör →");
-                      const btnColor = String(form[(c.prefix+"BtnColor") as keyof typeof form] || "#111827");
-                      const btnBg = String(form[(c.prefix+"BtnBg") as keyof typeof form] ?? "#FFFFFF");
-                      return (
-                        <div key={c.label} style={{ border: "1px solid #B3D0EA", borderRadius: 4, overflow:"hidden", background:"#fff" }}>
-                          <div style={{ background: bg || "transparent", aspectRatio: "16 / 4.2", display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden", padding: 6 }}>
-                            <img src={img} alt={c.label} style={{ width:"100%", height:"100%", objectFit:"contain", transform: `translate(${Number(ox)||0}%, ${Number(oy)||0}%) scale(${Number(scale)||1})`, filter: filter === "none" ? undefined : filter }} />
-                          </div>
-                          <div style={{ background: bodyBg || "transparent", padding: "8px 10px" }}>
-                            {String(form[(c.prefix + "BodyImage") as keyof typeof form] || "") ? <img src={String(form[(c.prefix + "BodyImage") as keyof typeof form] || "")} alt="" style={{ maxWidth:"100%", maxHeight:48, objectFit:"contain", display:"block", margin:"0 auto 6px" }} /> : null}
-                            <div style={{ background: btnBg || "transparent", color: btnColor, borderRadius: 8, padding: "10px 8px", textAlign:"center", fontWeight: 800, fontSize: 12, border: "1px solid rgba(0,0,0,0.06)" }}>{btnText}</div>
-                            <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap", marginTop:8 }}>
-                              <label style={{ fontSize:11, color:"var(--muted)" }}>Buton rengi</label>
-                              <input type="color" value={(String(form[(c.prefix+"BtnBg") as keyof typeof form] || "#FFFFFF")).slice(0,7)} onChange={(e)=>autoSave({ [(c.prefix+"BtnBg")]: e.target.value } as any)} style={{ width:32, height:28, padding:1, border:"1px solid var(--line)", borderRadius:6 }} />
-                              <input className="field-input" value={String(form[(c.prefix+"BtnBg") as keyof typeof form] ?? "#FFFFFF")} onChange={(e)=>autoSave({ [(c.prefix+"BtnBg")]: e.target.value } as any)} placeholder="#FFFFFF" style={{ width:92, padding:"4px 6px", fontSize:11 }} />
-                              <label style={{ fontSize:11, color:"var(--muted)" }}>Yazı rengi</label>
-                              <input type="color" value={(String(form[(c.prefix+"BtnColor") as keyof typeof form] || "#111827")).slice(0,7)} onChange={(e)=>autoSave({ [(c.prefix+"BtnColor")]: e.target.value } as any)} style={{ width:32, height:28, padding:1, border:"1px solid var(--line)", borderRadius:6 }} />
-                              <input className="field-input" value={String(form[(c.prefix+"BtnColor") as keyof typeof form] ?? "#111827")} onChange={(e)=>autoSave({ [(c.prefix+"BtnColor")]: e.target.value } as any)} placeholder="#111827" style={{ width:92, padding:"4px 6px", fontSize:11 }} />
-                              <label style={{ fontSize:11, color:"var(--muted)" }}>Alt alan rengi</label>
-                              <input type="color" value={(bodyBg || "#005099").slice(0,7)} onChange={(e)=>autoSave({ [(c.prefix+"BodyBg")]: e.target.value } as any)} style={{ width:32, height:28, padding:1, border:"1px solid var(--line)", borderRadius:6 }} />
-                              <input className="field-input" value={String(form[(c.prefix+"BodyBg") as keyof typeof form] ?? "#005099")} onChange={(e)=>autoSave({ [(c.prefix+"BodyBg")]: e.target.value } as any)} placeholder="#005099" style={{ width:92, padding:"4px 6px", fontSize:11 }} />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div style={{ background: form.brandNoteBoxBg || "#005099", borderRadius: 10, padding: "14px 16px", display:"flex", gap: 10, alignItems:"center", justifyContent:"space-between", flexWrap:"wrap" }}>
-                    <span style={{ background: form.brandNoteBtnBg || "#FFFFFF", color: form.brandNoteBtnColor || "#005099", padding: "10px 14px", borderRadius: 8, fontWeight: 700, fontSize: 12 }}>SHIMA Makineleri Gör</span>
-                    <span style={{ color: "rgba(255,255,255,0.92)", fontSize: 11, fontWeight: 700, textAlign:"center", flex: 1, minWidth: 120 }}>TÜM SHIMA SEIKI VE STOLL... İLETİŞİME GEÇİNİZ</span>
-                    <span style={{ background: form.brandNoteBtnBg || "#FFFFFF", color: form.brandNoteBtnColor || "#005099", padding: "10px 14px", borderRadius: 8, fontWeight: 700, fontSize: 12 }}>STOLL Makineleri Gör</span>
-                  </div>
                 </div>
               </div>
               <div className="field-grid-3">
@@ -1800,158 +1617,6 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                           <div className="field"><label className="field-label">Yukarı / Aşağı (px)</label><input className="field-input" type="number" step="1" min="-300" max="300" value={yVal} onChange={(e)=>set(yKey, e.target.value)} onBlur={(e)=>autoSave({ [yKey]: e.target.value } as any)} /></div>
                         </div>
                         <div className="field" style={{ marginTop: 10 }}><label className="field-label">Kart arka planı</label><div style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="color" value={(bgVal || "#FFFFFF").slice(0, 7)} onChange={(e)=>autoSave({ [bgKey]: e.target.value } as any)} style={{ width: 52, height: 38, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)", cursor: "pointer" }} /><input className="field-input" value={bgVal} onChange={(e)=>set(bgKey, e.target.value)} onBlur={(e)=>autoSave({ [bgKey]: e.target.value.trim() } as any)} placeholder="#FFFFFF" /></div></div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div style={{ marginTop: 18, borderTop: "1px solid var(--line)", paddingTop: 18 }}>
-                <h3 style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 700 }}>Marka Kartları (Shıma / Stoll)</h3>
-                <p className="ui-block-desc" style={{ marginTop: 0 }}>Fotoğraf, arka plan, resim rengi/filtre ve konumu buradan ayarlayın. Arka planı boş bırakıp “Şeffaf yap” derseniz arka plan kalkar.</p>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
-                  {([
-                    { key: "Shıma", label: "Shıma Seıkı Kartı", prefix: "heroCardShima", defImg: "/uploads/stoll-card-3.jpg?v=2" },
-                    { key: "Stoll", label: "Stoll Kartı", prefix: "heroCardStoll", defImg: "/uploads/shima-card-3.jpg?v=2" },
-                  ] as const).map((c) => {
-                    const imgKey = (c.prefix + "Image") as keyof typeof form;
-                    const bgKey = (c.prefix + "Bg") as keyof typeof form;
-                    const scaleKey = (c.prefix + "Scale") as keyof typeof form;
-                    const oxKey = (c.prefix + "OffsetX") as keyof typeof form;
-                    const oyKey = (c.prefix + "OffsetY") as keyof typeof form;
-                    const filterKey = (c.prefix + "Filter") as keyof typeof form;
-                    const imgVal = String(form[imgKey] || "");
-                    const bgVal = String(form[bgKey] ?? "#005099");
-                    const scaleVal = String(form[scaleKey] || "");
-                    const oxVal = String(form[oxKey] || "0");
-                    const oyVal = String(form[oyKey] || "0");
-                    const filterVal = String(form[filterKey] || "none");
-                    return (
-                      <div key={c.key} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 14, background: "var(--surface)" }}>
-                        <div style={{ fontWeight: 700, marginBottom: 10 }}>{c.label}</div>
-                        <div className="field" style={{ marginBottom: 10 }}>
-                          <label className="field-label">Fotoğraf</label>
-                          <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
-                            <div style={{ width: 120, height: 56, border: "1px solid var(--line)", borderRadius: 8, background: bgVal || "transparent", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                              <img src={imgVal || c.defImg} alt={c.label} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", transform: `translate(${Number(oxVal)||0}%, ${Number(oyVal)||0}%) scale(${Number(scaleVal)||1})`, filter: filterVal === "none" ? undefined : filterVal }} />
-                            </div>
-                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                              <label className="btn secondary small" style={{ cursor: "pointer", margin: 0 }}>
-                                {uploading ? "Yükleniyor..." : "Fotoğraf Değiştir"}
-                                <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadImage(f, (url) => autoSave({ [imgKey]: url } as any)); e.target.value = ""; }} />
-                              </label>
-                              {imgVal ? <button type="button" className="btn secondary small" onClick={() => autoSave({ [imgKey]: "" } as any)}>Varsayılana dön</button> : null}
-                            </div>
-                          </div>
-                          <input className="field-input" value={imgVal} onChange={(e)=>set(imgKey as any, e.target.value)} onBlur={(e)=>autoSave({ [imgKey]: e.target.value.trim() } as any)} placeholder="Resim URL /uploads/..." />
-                        </div>
-
-                        <div className="field" style={{ marginBottom: 10 }}>
-                          <label className="field-label">Arka plan rengi</label>
-                          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                            <input type="color" value={(bgVal || "#005099").slice(0, 7)} onChange={(e)=>autoSave({ [bgKey]: e.target.value } as any)} style={{ width: 52, height: 38, padding: 2, border: "1px solid var(--line)", borderRadius: 8, background: "var(--surface)", cursor: "pointer" }} />
-                            <input className="field-input" value={bgVal} onChange={(e)=>set(bgKey as any, e.target.value)} onBlur={(e)=>autoSave({ [bgKey]: e.target.value.trim() } as any)} placeholder="#005099 veya boş" style={{ maxWidth: 140 }} />
-                            <button type="button" className="btn secondary small" onClick={() => autoSave({ [bgKey]: "" } as any)}>Şeffaf yap / kaldır</button>
-                          </div>
-                          <p className="field-hint">Boş = arka plan yok (şeffaf).</p>
-                        </div>
-
-                        <div className="field" style={{ marginBottom: 10 }}>
-                          <label className="field-label">Resim rengi / filtre</label>
-                          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                            <select className="field-input" value={["none","brightness(0) invert(1)","brightness(0)","grayscale(1)","brightness(1.2)","contrast(1.2)","sepia(1)"].includes(filterVal) ? filterVal : "__custom"} onChange={(e)=>{ const v = e.target.value === "__custom" ? filterVal : e.target.value; autoSave({ [filterKey]: v } as any); }} style={{ maxWidth: 220 }}>
-                              <option value="none">Orijinal</option>
-                              <option value="brightness(0) invert(1)">Beyaz logo</option>
-                              <option value="brightness(0)">Siyah logo</option>
-                              <option value="grayscale(1)">Gri</option>
-                              <option value="brightness(1.2)">Daha parlak</option>
-                              <option value="contrast(1.2)">Daha kontrast</option>
-                              <option value="sepia(1)">Sepya</option>
-                              <option value="__custom">Özel (CSS filter)</option>
-                            </select>
-                            <input className="field-input" value={filterVal} onChange={(e)=>set(filterKey as any, e.target.value)} onBlur={(e)=>autoSave({ [filterKey]: e.target.value.trim() || "none" } as any)} placeholder="none" style={{ maxWidth: 220 }} />
-                          </div>
-                        </div>
-
-                        <div className="field" style={{ marginBottom: 10 }}>
-                          <label className="field-label">Konum (kaydırma)</label>
-                          <div style={{ display: "flex", gap: 10, alignItems: "flex-start", flexWrap: "wrap" }}>
-                            <div style={{ display: "grid", gridTemplateColumns: "40px 40px 40px", gridTemplateRows: "40px 40px 40px", gap: 4, alignItems: "center", justifyItems: "center" }}>
-                              <span />
-                              <button type="button" className="btn secondary small" title="Yukarı" onClick={() => autoSave({ [oyKey]: String((Number(oyVal)||0) - 2) } as any)} style={{ width: 40, height: 40, padding: 0 }}>↑</button>
-                              <span />
-                              <button type="button" className="btn secondary small" title="Sola" onClick={() => autoSave({ [oxKey]: String((Number(oxVal)||0) - 2) } as any)} style={{ width: 40, height: 40, padding: 0 }}>←</button>
-                              <button type="button" className="btn secondary small" title="Sıfırla" onClick={() => autoSave({ [oxKey]: "0", [oyKey]: c.key === "Stoll" ? "4" : "0" } as any)} style={{ width: 40, height: 40, padding: 0, fontSize: 11 }}>Sıfır</button>
-                              <button type="button" className="btn secondary small" title="Sağa" onClick={() => autoSave({ [oxKey]: String((Number(oxVal)||0) + 2) } as any)} style={{ width: 40, height: 40, padding: 0 }}>→</button>
-                              <span />
-                              <button type="button" className="btn secondary small" title="Aşağı" onClick={() => autoSave({ [oyKey]: String((Number(oyVal)||0) + 2) } as any)} style={{ width: 40, height: 40, padding: 0 }}>↓</button>
-                              <span />
-                            </div>
-                            <div style={{ display: "grid", gap: 8, minWidth: 180 }}>
-                              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                <span style={{ fontSize: 12, color: "var(--ink-2)", minWidth: 56 }}>Yatay (X)</span>
-                                <input className="field-input" type="number" step="1" value={oxVal} onChange={(e)=>set(oxKey as any, e.target.value)} onBlur={(e)=>autoSave({ [oxKey]: e.target.value } as any)} style={{ maxWidth: 100 }} />
-                              </div>
-                              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                <span style={{ fontSize: 12, color: "var(--ink-2)", minWidth: 56 }}>Dikey (Y)</span>
-                                <input className="field-input" type="number" step="1" value={oyVal} onChange={(e)=>set(oyKey as any, e.target.value)} onBlur={(e)=>autoSave({ [oyKey]: e.target.value } as any)} style={{ maxWidth: 100 }} />
-                              </div>
-                              <p className="field-hint" style={{ margin: 0 }}>+ sağ/aşağı, - sol/yukarı</p>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="field" style={{ marginBottom: 0 }}>
-                          <label className="field-label">Büyüklük (scale)</label>
-                          <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                            <button type="button" className="btn secondary small" onClick={() => autoSave({ [scaleKey]: String(Math.max(0.1, +(Number(scaleVal)||1) - 0.1).toFixed(1)) } as any)}>-</button>
-                            <input className="field-input" type="number" step="0.1" min="0.1" value={scaleVal} onChange={(e)=>set(scaleKey as any, e.target.value)} onBlur={(e)=>autoSave({ [scaleKey]: e.target.value } as any)} style={{ maxWidth: 100 }} />
-                            <button type="button" className="btn secondary small" onClick={() => autoSave({ [scaleKey]: String(((Number(scaleVal)||1) + 0.1).toFixed(1)) } as any)}>+</button>
-                            <button type="button" className="btn secondary small" onClick={() => autoSave({ [scaleKey]: c.key === "Stoll" ? "2" : "2.3" } as any)}>Sıfırla</button>
-                          </div>
-                        </div>
-
-                        <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px dashed var(--line)" }}>
-                          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Alt yazı / buton alanı</div>
-                          <div className="field" style={{ marginBottom: 10 }}>
-                            <label className="field-label">Buton yazısı</label>
-                            <input className="field-input" value={String(form[(c.prefix + "BtnText") as keyof typeof form] || "")} onChange={(e)=>set((c.prefix+"BtnText") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BtnText")]: e.target.value } as any)} placeholder={c.key === "Shıma" ? "Shıma Seıkı Parçalarını Gör →" : "Stoll Parçalarını Gör →"} />
-                          </div>
-                          <div className="field" style={{ marginBottom: 10 }}>
-                            <label className="field-label">Alt alan resmi (buton üstü, isteğe bağlı)</label>
-                            <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                              <input className="field-input" value={String(form[(c.prefix + "BodyImage") as keyof typeof form] || "")} onChange={(e)=>set((c.prefix+"BodyImage") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BodyImage")]: e.target.value.trim() } as any)} placeholder="/uploads/... (resim URL)" style={{ flex:1, minWidth: 180 }} />
-                              <label className="btn secondary small" style={{ cursor: "pointer", margin: 0 }}>
-                                {uploading ? "Y?kleniyor..." : "Resim y?kle"}
-                                <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadImage(file, (url) => autoSave({ [(c.prefix+"BodyImage")]: url } as any)); e.target.value = ""; }} />
-                              </label>
-                              {form[(c.prefix + "BodyImage") as keyof typeof form] ? <button type="button" className="btn secondary small" onClick={() => autoSave({ [(c.prefix+"BodyImage")]: "" } as any)}>Kald?r</button> : null}
-                            </div>
-                          </div>
-                          <div className="field-grid-2" style={{ marginBottom: 10 }}>
-                            <div className="field">
-                              <label className="field-label">Buton arka plan rengi</label>
-                              <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                                <input type="color" value={(String(form[(c.prefix+"BtnBg") as keyof typeof form] || "#FFFFFF")).slice(0,7)} onChange={(e)=>autoSave({ [(c.prefix+"BtnBg")]: e.target.value } as any)} style={{ width:44, height:36, padding:2, border:"1px solid var(--line)", borderRadius:8, background:"var(--surface)" }} />
-                                <input className="field-input" value={String(form[(c.prefix+"BtnBg") as keyof typeof form] ?? "#FFFFFF")} onChange={(e)=>set((c.prefix+"BtnBg") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BtnBg")]: e.target.value.trim() } as any)} placeholder="#FFFFFF" style={{ maxWidth:140 }} />
-                              </div>
-                            </div>
-                            <div className="field">
-                              <label className="field-label">Buton yazı rengi</label>
-                              <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                                <input type="color" value={(String(form[(c.prefix+"BtnColor") as keyof typeof form] || "#111827")).slice(0,7)} onChange={(e)=>autoSave({ [(c.prefix+"BtnColor")]: e.target.value } as any)} style={{ width:44, height:36, padding:2, border:"1px solid var(--line)", borderRadius:8, background:"var(--surface)" }} />
-                                <input className="field-input" value={String(form[(c.prefix+"BtnColor") as keyof typeof form] ?? "#111827")} onChange={(e)=>set((c.prefix+"BtnColor") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BtnColor")]: e.target.value.trim() } as any)} placeholder="#111827" style={{ maxWidth:140 }} />
-                              </div>
-                            </div>
-                          </div>
-                          <div className="field" style={{ marginBottom: 10 }}>
-                            <label className="field-label">Alt alan arka plan rengi</label>
-                            <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap" }}>
-                              <input type="color" value={(String(form[(c.prefix+"BodyBg") as keyof typeof form] || "#005099")).slice(0,7)} onChange={(e)=>autoSave({ [(c.prefix+"BodyBg")]: e.target.value } as any)} style={{ width:44, height:36, padding:2, border:"1px solid var(--line)", borderRadius:8, background:"var(--surface)" }} />
-                              <input className="field-input" value={String(form[(c.prefix+"BodyBg") as keyof typeof form] ?? "")} onChange={(e)=>set((c.prefix+"BodyBg") as any, e.target.value)} onBlur={(e)=>autoSave({ [(c.prefix+"BodyBg")]: e.target.value.trim() } as any)} placeholder="#005099 (bo? = varsay?lan)" style={{ maxWidth:180 }} />
-                              <button type="button" className="btn secondary small" onClick={() => autoSave({ [(c.prefix+"BodyBg")]: "" } as any)}>Şeffaf</button>
-                            </div>
-                          </div>
-                          </div>
                       </div>
                     );
                   })}
@@ -2135,7 +1800,54 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
         )}
         {tab === "analiz" && (
           <div className="ad-panel">
-            <div className="ad-panel-head"><div><h2 className="ad-panel-title">Analiz</h2><p className="ui-block-desc" style={{ marginTop: 4 }}>Site tıklama ve etkileşim özeti.</p></div><button type="button" className="btn btn-outline btn-sm" onClick={()=>{ setAnalyticsLoading(true); fetch('/api/analytics').then(r=>r.json()).then(d=>setAnalytics(d)).catch(()=>setAnalytics(null)).finally(()=>setAnalyticsLoading(false)); }}>Yenile</button></div>
+            <div className="ad-panel-head" style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:12, flexWrap:'wrap' }}>
+              <div><h2 className="ad-panel-title">Analiz</h2><p className="ui-block-desc" style={{ marginTop: 4 }}>Site tıklama ve etkileşim özeti.</p></div>
+              <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
+                <button type="button" className="btn btn-outline btn-sm" onClick={()=>{ setAnalyticsLoading(true); fetch('/api/analytics').then(r=>r.json()).then(d=>setAnalytics(d)).catch(()=>setAnalytics(null)).finally(()=>setAnalyticsLoading(false)); }}>Yenile</button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={async ()=>{
+                  try {
+                    const res = await fetch('/api/analytics', { cache: 'no-store' });
+                    const data = res.ok ? await res.json() : analytics;
+                    if (!data) return;
+                    const now = new Date();
+                    const pad = (n: number) => String(n).padStart(2, '0');
+                    const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+                    const payload = { exportedAt: now.toISOString(), ...data };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `analiz-yedek-${stamp}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    setAutoMsg('Analiz yedeği indirildi');
+                    setTimeout(() => setAutoMsg(''), 2500);
+                  } catch {
+                    setAutoMsg('Yedek alınamadı');
+                    setTimeout(() => setAutoMsg(''), 2500);
+                  }
+                }}><Download size={14} /> Yedek Al</button>
+                <button type="button" className="btn btn-outline btn-sm" style={{ color:'#dc2626', borderColor:'#fecaca' }} onClick={async ()=>{
+                  if (!window.confirm('Tüm analiz verileri (ziyaret, buton ve ürün tıklamaları) sıfırlanacak. Emin misiniz?')) return;
+                  setAnalyticsLoading(true);
+                  try {
+                    const res = await fetch('/api/analytics', { method: 'DELETE' });
+                    if (!res.ok) throw new Error('Sıfırlanamadı');
+                    const d = await res.json();
+                    setAnalytics(d);
+                    setAutoMsg('Analiz verileri sıfırlandı');
+                    setTimeout(() => setAutoMsg(''), 2500);
+                  } catch {
+                    setAutoMsg('Veriler sıfırlanamadı');
+                    setTimeout(() => setAutoMsg(''), 2500);
+                  } finally {
+                    setAnalyticsLoading(false);
+                  }
+                }}><Trash2 size={14} /> Verileri Sıfırla</button>
+              </div>
+            </div>
             <div className="settings-body">
               {analyticsLoading ? <p className="field-hint">Yükleniyor...</p> : null}
               {!analyticsLoading && !analytics ? <p className="field-hint">Veri okunamadı.</p> : null}
@@ -2188,6 +1900,247 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
             </div>
           </div>
         )}
+        {tab === "yedek" && (() => {
+          const toIsoDay = (d: Date) => {
+            const p = (n: number) => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+          };
+
+          const setQuickRange = (days: number | "month") => {
+            const now = new Date();
+            const start = days === "month"
+              ? new Date(now.getFullYear(), now.getMonth(), 1)
+              : new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+            setBackupDateMode("range");
+            setBackupFrom(toIsoDay(start));
+            setBackupTo(toIsoDay(now));
+          };
+
+          const downloadBackup = async (scope: string, format: "json" | "csv" | "db" = "json", label = "Yedek") => {
+            try {
+              if (scope !== "db" && backupDateMode === "range" && !backupFrom && !backupTo) {
+                setAutoMsg("Lütfen başlangıç veya bitiş tarihi seçin");
+                setTimeout(() => setAutoMsg(""), 2500);
+                return;
+              }
+              setAutoMsg(`${label} dışa aktarılıyor...`);
+              const q = new URLSearchParams({ scope });
+              if (format !== "json") q.set("format", format);
+              if (scope !== "db") {
+                q.set("dateMode", backupDateMode);
+                if (backupDateMode === "range") {
+                  if (backupFrom) q.set("from", backupFrom);
+                  if (backupTo) q.set("to", backupTo);
+                }
+              }
+              const res = await fetch(`/api/backup?${q.toString()}`, { cache: "no-store" });
+              if (!res.ok) throw new Error("Dışa aktarma başarısız");
+              const blob = await res.blob();
+              const cd = res.headers.get("content-disposition") || "";
+              const m = cd.match(/filename="([^"]+)"/);
+              const filename = m?.[1] || `yedek-${scope}.${format}`;
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+              setAutoMsg(`${label} dışa aktarıldı`);
+              setTimeout(() => setAutoMsg(""), 2500);
+            } catch {
+              setAutoMsg(`${label} dışa aktarılamadı`);
+              setTimeout(() => setAutoMsg(""), 2500);
+            }
+          };
+
+          const importBackup = async (file: File, scope: string, label: string) => {
+            if (!window.confirm(`${label} dosyası içe aktarılacak. Mevcut eşleşen kayıtlar güncellenecek, yeni kayıtlar eklenecek. Devam etmek istiyor musunuz?`)) return;
+            try {
+              setAutoMsg(`${label} içe aktarılıyor...`);
+              const isCsv = file.name.toLowerCase().endsWith(".csv");
+              const text = await file.text();
+              const q = new URLSearchParams({ scope, ...(isCsv ? { format: "csv" } : {}) });
+              const res = await fetch(`/api/backup?${q.toString()}`, {
+                method: "POST",
+                headers: { "Content-Type": isCsv ? "text/csv; charset=utf-8" : "application/json" },
+                body: isCsv ? text : JSON.stringify(JSON.parse(text)),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data?.error || "İçe aktarma başarısız");
+              setAutoMsg(data?.message || `${label} içe aktarıldı`);
+              setTimeout(() => { setAutoMsg(""); if (scope === "settings" || scope === "full") window.location.reload(); }, 1800);
+            } catch (e: any) {
+              setAutoMsg(e?.message || "Geçersiz dosya formatı");
+              setTimeout(() => setAutoMsg(""), 3000);
+            }
+          };
+
+          return (
+          <div className="ad-panel">
+            <div className="ad-panel-head">
+              <div>
+                <h2 className="ad-panel-title">Yedekleme (Dışa Aktar / İçe Aktar)</h2>
+                <p className="ui-block-desc" style={{ marginTop: 4 }}>Tüm zamanlar veya seçilen tarih aralığına göre sistemin tamamını ya da her bölümü ayrı ayrı dışa aktarın ve içe aktarın.</p>
+              </div>
+            </div>
+            <div className="settings-body" style={{ display: "grid", gap: 18 }}>
+              <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 14, background: "var(--surface)", display: "grid", gap: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                  <div>
+                    <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Yedek Tarih Kapsamı</p>
+                    <p className="field-hint" style={{ margin: "2px 0 0" }}>Dışa aktarma için tüm zamanları veya belirli bir tarih aralığını seçin.</p>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${backupDateMode === "all" ? "btn-primary" : "btn-outline"}`}
+                      onClick={() => setBackupDateMode("all")}
+                    >
+                      Tüm Zamanlar
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${backupDateMode === "range" ? "btn-primary" : "btn-outline"}`}
+                      onClick={() => setBackupDateMode("range")}
+                    >
+                      Tarih Aralığı İle
+                    </button>
+                  </div>
+                </div>
+
+                {backupDateMode === "range" && (
+                  <div style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap", paddingTop: 6, borderTop: "1px dashed var(--line)" }}>
+                    <div className="field" style={{ margin: 0, minWidth: 160 }}>
+                      <label className="field-label">Başlangıç Tarihi</label>
+                      <input className="field-input" type="date" value={backupFrom} onChange={(e) => setBackupFrom(e.target.value)} />
+                    </div>
+                    <div className="field" style={{ margin: 0, minWidth: 160 }}>
+                      <label className="field-label">Bitiş Tarihi</label>
+                      <input className="field-input" type="date" value={backupTo} onChange={(e) => setBackupTo(e.target.value)} />
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuickRange(0)}>Bugün</button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuickRange(7)}>Son 7 Gün</button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuickRange(30)}>Son 30 Gün</button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuickRange("month")}>Bu Ay</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 16, background: "var(--surface)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+                <div>
+                  <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--ink)" }}>Tam Sistem Yedeği</p>
+                  <p className="field-hint" style={{ margin: "4px 0 0" }}>Ürünler, stoklar, kategoriler, tüm ayarlar, siparişler, müşteriler, markalar, kuponlar ve gelir/gider kayıtları tek dosyada.</p>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => void downloadBackup("full", "json", "Tam sistem yedeği")}>
+                    <Download size={14} /> Dışa Aktar (JSON)
+                  </button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("db", "db", "Veritabanı dosyası")}>
+                    <Download size={14} /> Veritabanı (.db)
+                  </button>
+                  <label className="btn btn-outline btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                    <Upload size={14} /> İçe Aktar (JSON)
+                    <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBackup(f, "full", "Tam sistem yedeği"); }} />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <p className="ui-block-title" style={{ marginBottom: 4 }}>Ayrı Ayrı (Parçalı) Dışa Aktar / İçe Aktar</p>
+                <p className="ui-block-desc" style={{ marginTop: 0, marginBottom: 12 }}>Her bölümü ayrı ayrı dışa aktarabilir veya elinizdeki dosyadan içe aktarabilirsiniz.</p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+                  <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 14, background: "var(--surface)", display: "grid", gap: 10 }}>
+                    <div>
+                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Ürünler</p>
+                      <p className="field-hint" style={{ margin: "4px 0 0" }}>Tüm ürünler, açıklamalar, görseller ve kategoriler.</p>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("products", "json", "Ürünler")}>
+                        <Download size={14} /> Dışa Aktar
+                      </button>
+                      <label className="btn btn-outline btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                        <Upload size={14} /> İçe Aktar
+                        <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBackup(f, "products", "Ürünler"); }} />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 14, background: "var(--surface)", display: "grid", gap: 10 }}>
+                    <div>
+                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Stok</p>
+                      <p className="field-hint" style={{ margin: "4px 0 0" }}>SKU, stok adedi, kritik stok, birim ve alış/satış fiyatları.</p>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("stock", "json", "Stok (JSON)")}>
+                        <Download size={14} /> JSON
+                      </button>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("stock", "csv", "Stok (CSV)")}>
+                        <Download size={14} /> Excel/CSV
+                      </button>
+                      <label className="btn btn-outline btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                        <Upload size={14} /> İçe Aktar (JSON/CSV)
+                        <input type="file" accept="application/json,.json,.csv,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBackup(f, "stock", "Stok"); }} />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 14, background: "var(--surface)", display: "grid", gap: 10 }}>
+                    <div>
+                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Tüm Ayarlar</p>
+                      <p className="field-hint" style={{ margin: "4px 0 0" }}>Mağaza, vitrin, slaytlar, kayan şerit, kargo, alt menü ve tüm site ayarları.</p>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("settings", "json", "Tüm ayarlar")}>
+                        <Download size={14} /> Dışa Aktar
+                      </button>
+                      <label className="btn btn-outline btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                        <Upload size={14} /> İçe Aktar
+                        <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBackup(f, "settings", "Tüm ayarlar"); }} />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 14, background: "var(--surface)", display: "grid", gap: 10 }}>
+                    <div>
+                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Siparişler &amp; Müşteriler</p>
+                      <p className="field-hint" style={{ margin: "4px 0 0" }}>Tüm siparişler, durum geçmişi, müşteri kayıtları ve kuponlar.</p>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("orders", "json", "Siparişler & Müşteriler")}>
+                        <Download size={14} /> Dışa Aktar
+                      </button>
+                      <label className="btn btn-outline btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                        <Upload size={14} /> İçe Aktar
+                        <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBackup(f, "orders", "Siparişler & Müşteriler"); }} />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 14, background: "var(--surface)", display: "grid", gap: 10 }}>
+                    <div>
+                      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>Gelir / Gider</p>
+                      <p className="field-hint" style={{ margin: "4px 0 0" }}>Tüm gelir ve gider kayıtları.</p>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => void downloadBackup("finance", "json", "Gelir/Gider")}>
+                        <Download size={14} /> Dışa Aktar
+                      </button>
+                      <label className="btn btn-outline btn-sm" style={{ cursor: "pointer", margin: 0 }}>
+                        <Upload size={14} /> İçe Aktar
+                        <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importBackup(f, "finance", "Gelir/Gider"); }} />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          );
+        })()}
         {msg && <p className={`form-msg ${msg.includes("kaydedildi") ? "ok" : "err"}`} style={{ marginTop: 12 }}>{msg}</p>}
         <div className="settings-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <button type="submit" className="btn btn-primary" disabled={saving}><Save size={16} /> {saving ? "Kaydediliyor..." : "Ayarları kaydet"}</button>

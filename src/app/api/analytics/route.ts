@@ -54,3 +54,11 @@ export async function GET() {
   const topButtons = Object.entries(data.buttonClicks).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([name,count])=>({name,count}));
   return NextResponse.json({ visits: data.visits, topProducts, topButtons, productClicks: data.productClicks, buttonClicks: data.buttonClicks });
 }
+
+export async function DELETE() {
+  const admin = await requireAdmin();
+  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const fresh = empty();
+  await writeData(fresh);
+  return NextResponse.json({ ok: true, visits: 0, topProducts: [], topButtons: [], productClicks: {}, buttonClicks: {} });
+}

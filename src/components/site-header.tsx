@@ -139,9 +139,10 @@ export function SiteHeader() {
         const base = mode === "custom" ? Array.from({ length: repeatCount }, () => items).flat() : (items.length > 1 ? [...items, ...items] : items);
         const doubled = base;
         const shouldAnimate = scrollOn && base.length > 0;
+        const direction = String(tickerCfg.tickerDirection || "right") === "left" ? "left" : "right";
         return (
           <div className="header-ticker" aria-label={L.products} style={{ background: bg, borderTopColor: settings?.tickerTopLineColor || "#005099", borderTopWidth: settings?.tickerTopLineWidth ? `${settings.tickerTopLineWidth}px` : undefined }}>
-            <div className="header-ticker-track" style={{ animationDuration: `${speed}s`, animation: shouldAnimate ? undefined : "none", justifyContent: shouldAnimate ? undefined : "center" }}>
+            <div className={`header-ticker-track${direction === "left" ? " is-rtl" : ""}`} style={{ animationDuration: `${speed}s`, animation: shouldAnimate ? undefined : "none", justifyContent: shouldAnimate ? undefined : "center" }}>
               {doubled.map((it, i) => {
                 const inner = (
                   <>
@@ -179,7 +180,7 @@ export function SiteHeader() {
       <Link href="/#iletisim" className={`nav-link mobile-only-nav ${pathname.startsWith("/#iletisim") ? "active" : ""}`}>{L.contact}</Link>
       <Link href="/hakkimizda" className={`nav-link mobile-only-nav ${pathname.startsWith("/hakkimizda") ? "active" : ""}`}>{lang === "tr" ? "Hakkımızda" : lang === "en" ? "About Us" : lang === "ar" ? "من نحن" : "Sobre Nós"}</Link>
       <Link href="/sss" className={`nav-link mobile-only-nav ${pathname.startsWith("/sss") ? "active" : ""}`}>{lang === "tr" ? "Sık Sorulan Sorular" : lang === "en" ? "FAQ" : lang === "ar" ? "الأسئلة الشائعة" : "Perguntas Frequentes"}</Link>
-      <a className="nav-link nav-phone mobile-only-nav" href={`tel:${SITE.phone}`}>
+      <a className="nav-link nav-phone mobile-only-nav" href="https://wa.me/905326861143" target="_blank" rel="noopener noreferrer">
         <Phone size={15} aria-hidden="true" />
         <span>{texts.navWhatsapp}</span>
       </a>
@@ -257,6 +258,7 @@ export function SiteHeader() {
         .nav-link-btn { background: none; border: 0; font: inherit; cursor: pointer; text-align: left; width: 100%; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; }
         .header-ticker { overflow: hidden; border-top: 0.15cm solid #005099; background: #FFFFFF; position: relative; }
         .header-ticker-track { display: inline-flex; align-items: center; gap: 44px; min-width: 100%; padding: 7px 0; animation: ticker-ltr 28s linear infinite; }
+        .header-ticker-track.is-rtl { animation-name: ticker-rtl; }
         .header-ticker:hover .header-ticker-track { animation-play-state: paused; }
 
         .header-ticker-item { display: inline-flex; align-items: center; gap: 10px; color: #000000; font-size: 19px; font-weight: 800; white-space: nowrap; letter-spacing: 0.01em; text-decoration: none; }
@@ -265,6 +267,7 @@ export function SiteHeader() {
         .header-ticker-logo { height: 28px; width: auto; object-fit: contain; display: block; }
         .header-ticker-dot { width: 5px; height: 5px; border-radius: 999px; background: #005099; flex-shrink: 0; }
         @keyframes ticker-ltr { 0% { transform: translateX(-20%); } 100% { transform: translateX(100%); } }
+        @keyframes ticker-rtl { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
         @media (max-width: 980px) {
           .header-inner { justify-content: space-between; gap: 10px; padding: 8px 14px; position: relative; }
           .mobile-toggle { display: inline-flex !important; order: 0; margin-left: 0; margin-right: 0; z-index: 60; background: #FFFFFF !important; border-radius: 8px; box-shadow: 0 0 0 4px #FFFFFF; }

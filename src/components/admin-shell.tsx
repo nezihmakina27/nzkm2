@@ -8,11 +8,8 @@ import { LayoutDashboard, Package, Tags, ShoppingBag, Users, LogOut, KeyRound, E
 
 const nav = [
   { href: "/webnezihadmin", label: "Dashboard", icon: LayoutDashboard, note: "Genel bakış" },
-  { href: "/webnezihadmin/siparisler", label: "Siparişler", icon: ShoppingBag, note: "Takip & durum" },
   { href: "/webnezihadmin/urunler", label: "Ürünler", icon: Package, note: "Katalog & stok" },
-  { href: "/webnezihadmin/stok", label: "Stok", icon: Boxes, note: "Fiyat & stok düzenle" },
   { href: "/webnezihadmin/markalar", label: "Markalar", icon: Factory, note: "Üretici listesi" },
-  { href: "/webnezihadmin/reklamlar", label: "Reklamlar", icon: Megaphone, note: "Vitrin duyuruları" },
   { href: "/webnezihadmin/musteriler", label: "Sipariş Veren Müşteriler", icon: Users, note: "Müşteri kayıtları" },
   { href: "/webnezihadmin/ayarlar", label: "Ayarlar", icon: Settings, note: "Mağaza & görünüm" },
 ];
