@@ -1374,7 +1374,39 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
                   </select>
                   <p className="field-hint">Şeridin akış yönünü seçin.</p>
                 </div>
-                <div className="field"><label className="field-label">Hız (saniye)</label><input className="field-input" type="number" min={0} max={120} value={form.tickerSpeed ?? "28"} onChange={(e)=>set("tickerSpeed", e.target.value)} onBlur={(e)=>{ const raw=e.target.value; if(raw===''){ autoSave({ tickerSpeed: "28" }); return; } const n=parseInt(raw,10); const v=Number.isFinite(n)?Math.min(120,Math.max(0,n)):28; autoSave({ tickerSpeed: String(v) }); }} /><p className="field-hint">Küçük sayı = hızlı, büyük sayı = yavaş.</p></div>
+                <div className="field"><label className="field-label">Hız (saniye — küçük = hızlı)</label>
+                  <input
+                    className="field-input"
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={form.tickerSpeed ?? "28"}
+                    onChange={(e)=>{
+                      const raw = e.target.value;
+                      set("tickerSpeed", raw);
+                      const n = parseInt(raw, 10);
+                      if (Number.isFinite(n) && n >= 1 && n <= 120) autoSave({ tickerSpeed: String(n) });
+                    }}
+                    onBlur={(e)=>{
+                      const raw = e.target.value;
+                      if (raw === '') { autoSave({ tickerSpeed: "28" }); return; }
+                      const n = parseInt(raw, 10);
+                      const v = Number.isFinite(n) ? Math.min(120, Math.max(1, n)) : 28;
+                      autoSave({ tickerSpeed: String(v) });
+                    }}
+                  />
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
+                    {[
+                      { label: "Çok Hızlı (6s)", v: "6" },
+                      { label: "Hızlı (12s)", v: "12" },
+                      { label: "Normal (24s)", v: "24" },
+                      { label: "Yavaş (45s)", v: "45" },
+                    ].map((p) => (
+                      <button key={p.v} type="button" className="btn btn-outline btn-sm" onClick={() => autoSave({ tickerSpeed: p.v })}>{p.label}</button>
+                    ))}
+                  </div>
+                  <p className="field-hint">Küçük sayı = hızlı, büyük sayı = yavaş (değişiklik anında kaydedilir).</p>
+                </div>
               </div>
               <div className="field-grid-3">
                 <div className="field"><label className="field-label">Arka plan rengi</label><div style={{ display:"flex", gap:8, alignItems:"center" }}><input className="field-input" type="color" value={/^#[0-9a-fA-F]{6}$/.test(form.tickerBg||"") ? (form.tickerBg as string) : "#ffffff"} onChange={(e)=>autoSave({ tickerBg: e.target.value })} style={{ width:52, minWidth:52, padding:4 }} /><input className="field-input" type="text" value={form.tickerBg || "#FFFFFF"} onChange={(e)=>autoSave({ tickerBg: e.target.value })} placeholder="#FFFFFF" maxLength={20} style={{ flex:1 }} /></div></div>

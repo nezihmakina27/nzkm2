@@ -127,7 +127,7 @@ export function SiteHeader() {
         }
         if (!enabled || items.length === 0) return null;
         const rawSpeed = parseFloat(String(tickerCfg.tickerSpeed ?? "28"));
-        const speed = Number.isFinite(rawSpeed) && rawSpeed > 0 ? Math.min(120, Math.max(2, rawSpeed)) : 28;
+        const speed = Number.isFinite(rawSpeed) && rawSpeed > 0 ? Math.min(120, Math.max(1, rawSpeed)) : 28;
         const bg = String(tickerCfg.tickerBg || "#FFFFFF");
         const color = String(tickerCfg.tickerTextColor || "#000000");
         const dot = String(tickerCfg.tickerDotColor || "#005099");
@@ -168,7 +168,7 @@ export function SiteHeader() {
           <div className="header-ticker" aria-label={L.products} style={{ background: bg, borderTopColor: settings?.tickerTopLineColor || "#005099", borderTopWidth: settings?.tickerTopLineWidth ? `${settings.tickerTopLineWidth}px` : undefined }}>
             <div
               className={`header-ticker-track${shouldAnimate ? (direction === "left" ? " is-rtl" : "") : " is-static"}`}
-              style={{ ["--ticker-duration" as any]: `${speed}s` }}
+              style={shouldAnimate ? { animationDuration: `${speed}s` } : undefined}
             >
               {renderGroup("g1", false)}
               {shouldAnimate ? renderGroup("g2", true) : null}
