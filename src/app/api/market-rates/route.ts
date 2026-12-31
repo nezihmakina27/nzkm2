@@ -56,8 +56,10 @@ function orderCodes(codes: string[]) {
 async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
   return await new Promise((resolve, reject) => {
     let settled = false;
+    const merged: RateMap = {};
+    const seenOrder: string[] = [];
     const socket = io(SOCKET_URL, {
-      transports: ["websocket", "polling"],
+      transports: ["websocket"],
       timeout: 6500,
       reconnection: false,
       forceNew: true,
@@ -72,7 +74,13 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
       else resolve({ rates, order: order || Object.keys(rates) });
     };
 
-    const timer = setTimeout(() => finish(new Error("Harem socket zaman asimi")), 7000);
+    const timer = setTimeout(() => {
+      if (Object.keys(merged).length >= 2) {
+        finish(undefined, merged, orderCodes(seenOrder));
+      } else {
+        finish(new Error("Harem socket zaman asimi"));
+      }
+    }, 7000);
 
     socket.on("connect_error", (e: any) => {
       finish(new Error("Harem socket baglanti hatasi: " + (e?.message || "bilinmiyor")));
@@ -80,15 +88,17 @@ async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
 
     socket.on("price_changed", (payload: any) => {
       const data = payload?.data ?? {};
-      const rates: RateMap = {};
       const keys = Object.keys(data);
       for (const code of keys) {
         const r = normalizeRow(code, data?.[code]);
-        if (r) rates[code] = r;
+        if (r) {
+          merged[code] = r;
+          if (!seenOrder.includes(code)) seenOrder.push(code);
+        }
       }
-      // en az cekirdekler varsa kabul et (tum feed icin)
-      if (hasCoreRates(rates) && Object.keys(rates).length >= 4) {
-        finish(undefined, rates, orderCodes(keys.filter((k) => !!rates[k])));
+      // Kısmi tick'leri birleştirip en az 4 çekirdek tamamlandığında hemen dön
+      if (hasCoreRates(merged) && Object.keys(merged).length >= 4) {
+        finish(undefined, merged, orderCodes(seenOrder));
       }
     });
   });
