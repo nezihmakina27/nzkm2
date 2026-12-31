@@ -48,7 +48,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     if (b.featured !== undefined) patch.featured = Boolean(b.featured);
     if (b.active !== undefined) patch.active = Boolean(b.active);
     if (b.imageUrl !== undefined) patch.imageUrl = b.imageUrl ? String(b.imageUrl) : null;
+    if (b.originalUrl !== undefined) patch.originalUrl = b.originalUrl ? String(b.originalUrl) : null;
     if (Array.isArray(b.images)) patch.images = JSON.stringify(b.images.map(String));
+    else if (typeof b.images === "string") patch.images = b.images;
+    if (Array.isArray(b.badges)) patch.badgesJson = JSON.stringify(b.badges);
+    else if (typeof b.badgesJson === "string") patch.badgesJson = b.badgesJson;
     if (Array.isArray(b.barcodes)) patch.barcodes = JSON.stringify(b.barcodes.map(String));
     if (b.stockType !== undefined) patch.stockType = String(b.stockType);
     if (b.taxRate !== undefined && Number.isFinite(Number(b.taxRate))) patch.taxRate = Number(b.taxRate);

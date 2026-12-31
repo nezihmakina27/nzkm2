@@ -5,11 +5,11 @@ import { slugify } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-function parseJsonArray(raw: string | null | undefined): string[] {
+function parseJsonAnyArray(raw: string | null | undefined): any[] {
   if (!raw) return [];
   try {
     const v = JSON.parse(raw);
-    return Array.isArray(v) ? v.map(String) : [];
+    return Array.isArray(v) ? v : [];
   } catch {
     return [];
   }
@@ -82,9 +82,10 @@ export async function GET(req: Request) {
       featured: p.featured,
       active: p.active,
       imageUrl: p.imageUrl,
-      images: parseJsonArray(p.images),
-      badges: parseJsonArray(p.badgesJson),
-      barcodes: parseJsonArray(p.barcodes),
+      originalUrl: p.originalUrl,
+      images: parseJsonAnyArray(p.images).map(String),
+      badges: parseJsonAnyArray(p.badgesJson),
+      barcodes: parseJsonAnyArray(p.barcodes).map(String),
       taxRate: p.taxRate,
       catalogOrder: p.catalogOrder,
       categoryId: p.categoryId,
