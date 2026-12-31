@@ -1,11 +1,11 @@
 ﻿import { NextResponse } from "next/server";
-import { io } from "socket.io-client";
+import tls from "node:tls";
+import crypto from "node:crypto";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const runtime = "nodejs";
 
-const SOCKET_URL = "https://socket.haremaltin.com";
 const TRUNCGIL_URL = "https://finans.truncgil.com/v4/today.json";
 const GENELPARA_ALTIN_URL = "https://api.genelpara.com/json/?list=altin&sembol=all";
 
@@ -53,52 +53,139 @@ function orderCodes(codes: string[]) {
   return out;
 }
 
+function sendWsText(sock: tls.TLSSocket, text: string) {
+  const payload = Buffer.from(text, "utf8");
+  const mask = crypto.randomBytes(4);
+  const len = payload.length;
+  let header: Buffer;
+  if (len <= 125) {
+    header = Buffer.from([0x81, 0x80 | len]);
+  } else if (len <= 65535) {
+    header = Buffer.alloc(4);
+    header[0] = 0x81; header[1] = 0x80 | 126; header.writeUInt16BE(len, 2);
+  } else {
+    header = Buffer.alloc(10);
+    header[0] = 0x81; header[1] = 0x80 | 127; header.writeBigUInt64BE(BigInt(len), 2);
+  }
+  const masked = Buffer.alloc(len);
+  for (let i = 0; i < len; i++) masked[i] = payload[i] ^ mask[i % 4];
+  sock.write(Buffer.concat([header, mask, masked]));
+}
+
 async function fetchFromSocket(): Promise<{ rates: RateMap; order: string[] }> {
   return await new Promise((resolve, reject) => {
     let settled = false;
     const merged: RateMap = {};
     const seenOrder: string[] = [];
-    const socket = io(SOCKET_URL, {
-      transports: ["websocket"],
-      timeout: 6500,
-      reconnection: false,
-      forceNew: true,
-    });
+    let upgraded = false;
+    let rawBuf = Buffer.alloc(0);
+    let fragBuf = Buffer.alloc(0);
+
+    const sock = tls.connect({ host: "socket.haremaltin.com", port: 443, servername: "socket.haremaltin.com" });
 
     const finish = (err?: Error, rates?: RateMap, order?: string[]) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      try { socket.removeAllListeners(); socket.close(); } catch {}
+      try { sock.destroy(); } catch {}
       if (err || !rates) reject(err || new Error("Harem socket verisi alinamadi"));
       else resolve({ rates, order: order || Object.keys(rates) });
     };
 
     const timer = setTimeout(() => {
-      if (Object.keys(merged).length >= 2) {
-        finish(undefined, merged, orderCodes(seenOrder));
-      } else {
-        finish(new Error("Harem socket zaman asimi"));
-      }
-    }, 7000);
+      if (Object.keys(merged).length >= 2) finish(undefined, merged, orderCodes(seenOrder));
+      else finish(new Error("Harem raw WS zaman asimi"));
+    }, 6500);
 
-    socket.on("connect_error", (e: any) => {
-      finish(new Error("Harem socket baglanti hatasi: " + (e?.message || "bilinmiyor")));
+    sock.on("secureConnect", () => {
+      const key = crypto.randomBytes(16).toString("base64");
+      sock.write(
+        "GET /socket.io/?EIO=4&transport=websocket HTTP/1.1\r\n" +
+        "Host: socket.haremaltin.com\r\n" +
+        "Upgrade: websocket\r\n" +
+        "Connection: Upgrade\r\n" +
+        `Sec-WebSocket-Key: ${key}\r\n` +
+        "Sec-WebSocket-Version: 13\r\n\r\n"
+      );
     });
 
-    socket.on("price_changed", (payload: any) => {
-      const data = payload?.data ?? {};
-      const keys = Object.keys(data);
-      for (const code of keys) {
-        const r = normalizeRow(code, data?.[code]);
-        if (r) {
-          merged[code] = r;
-          if (!seenOrder.includes(code)) seenOrder.push(code);
+    sock.on("error", (e) => finish(new Error("Harem WS hata: " + (e?.message || "bilinmiyor"))));
+
+    sock.on("data", (chunk: Buffer) => {
+      if (settled) return;
+      rawBuf = Buffer.concat([rawBuf, chunk]);
+
+      if (!upgraded) {
+        const idx = rawBuf.indexOf("\r\n\r\n");
+        if (idx === -1) return;
+        const head = rawBuf.subarray(0, idx).toString("utf8");
+        if (!head.includes("101")) {
+          const firstLine = head.split("\r\n")[0] || "Handshake reddedildi";
+          finish(new Error("Harem WS reddedildi: " + firstLine));
+          return;
         }
+        upgraded = true;
+        rawBuf = rawBuf.subarray(idx + 4);
       }
-      // Kısmi tick'leri birleştirip en az 4 çekirdek tamamlandığında hemen dön
-      if (hasCoreRates(merged) && Object.keys(merged).length >= 4) {
-        finish(undefined, merged, orderCodes(seenOrder));
+
+      while (rawBuf.length >= 2) {
+        const b0 = rawBuf[0], b1 = rawBuf[1];
+        const fin = (b0 & 0x80) !== 0;
+        const opcode = b0 & 0x0f;
+        const masked = (b1 & 0x80) !== 0;
+        let len = b1 & 0x7f;
+        let off = 2;
+        if (len === 126) {
+          if (rawBuf.length < 4) return;
+          len = rawBuf.readUInt16BE(2);
+          off = 4;
+        } else if (len === 127) {
+          if (rawBuf.length < 10) return;
+          len = Number(rawBuf.readBigUInt64BE(2));
+          off = 10;
+        }
+        if (masked) off += 4;
+        if (rawBuf.length < off + len) return;
+
+        const payload = Buffer.from(rawBuf.subarray(off, off + len));
+        if (masked) {
+          const mk = rawBuf.subarray(off - 4, off);
+          for (let i = 0; i < payload.length; i++) payload[i] ^= mk[i % 4];
+        }
+        rawBuf = rawBuf.subarray(off + len);
+
+        if (opcode === 8) { finish(new Error("Harem WS kapandi")); return; }
+        if (opcode === 9) { sock.write(Buffer.from([0x8a, 0x80, 0, 0, 0, 0])); continue; }
+        if (opcode === 1 || opcode === 0) {
+          fragBuf = Buffer.concat([fragBuf, payload]);
+          if (fin) {
+            const msg = fragBuf.toString("utf8");
+            fragBuf = Buffer.alloc(0);
+            if (msg.startsWith("0")) {
+              sendWsText(sock, "40");
+            } else if (msg === "2") {
+              sendWsText(sock, "3");
+            } else if (msg.startsWith("42")) {
+              try {
+                const arr = JSON.parse(msg.slice(2));
+                if (Array.isArray(arr) && arr[0] === "price_changed") {
+                  const data = arr[1]?.data ?? arr[1] ?? {};
+                  for (const code of Object.keys(data)) {
+                    const r = normalizeRow(code, data[code]);
+                    if (r) {
+                      merged[code] = r;
+                      if (!seenOrder.includes(code)) seenOrder.push(code);
+                    }
+                  }
+                  if (hasCoreRates(merged) && Object.keys(merged).length >= 4) {
+                    finish(undefined, merged, orderCodes(seenOrder));
+                    return;
+                  }
+                }
+              } catch {}
+            }
+          }
+        }
       }
     });
   });
