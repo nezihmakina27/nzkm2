@@ -126,41 +126,51 @@ export function SiteHeader() {
           items = tickerProducts.map((p) => ({ key: p.id, text: p.name, href: p.href, image: p.image }));
         }
         if (!enabled || items.length === 0) return null;
-        const speed = Math.min(120, Math.max(5, parseInt(String(tickerCfg.tickerSpeed || "28"), 10) || 28));
+        const rawSpeed = parseFloat(String(tickerCfg.tickerSpeed ?? "28"));
+        const speed = Number.isFinite(rawSpeed) && rawSpeed > 0 ? Math.min(120, Math.max(2, rawSpeed)) : 28;
         const bg = String(tickerCfg.tickerBg || "#FFFFFF");
         const color = String(tickerCfg.tickerTextColor || "#000000");
         const dot = String(tickerCfg.tickerDotColor || "#005099");
         const fs = Math.min(80, Math.max(10, parseInt(String(tickerCfg.tickerFontSize || "19"), 10) || 19));
         const logoH = Math.min(200, Math.max(12, parseInt(String(tickerCfg.tickerLogoHeight || "28"), 10) || 28));
-        // Özel modda kullanıcı kaç tane eklediyse o kadar göster; ürün modunda akıcı kayma için çiftlenir.
         const scrollOn = (tickerCfg.tickerScrollEnabled ?? "1") !== "0";
         const repeatCount = Math.min(20, Math.max(1, parseInt(String(tickerCfg.tickerRepeatCount || "1"), 10) || 1));
-        // Özel mod: eklenen öğeleri seçilen adet kadar tekrarlar. Ürün modunda kesintisiz akış için çoğalt.
-        const base = mode === "custom" ? Array.from({ length: repeatCount }, () => items).flat() : (items.length > 1 ? [...items, ...items] : items);
-        const doubled = base;
+        const base = mode === "custom" ? Array.from({ length: repeatCount }, () => items).flat() : items;
         const shouldAnimate = scrollOn && base.length > 0;
         const direction = String(tickerCfg.tickerDirection || "right") === "left" ? "left" : "right";
+        // Kesintisiz akış için tek grup en az ekranı dolduracak kadar öğe içersin, ardından birebir 2. kopya gelir.
+        const fillCopies = shouldAnimate ? Math.max(1, Math.ceil(6 / Math.max(1, base.length))) : 1;
+        const groupItems = Array.from({ length: fillCopies }, () => base).flat();
+        const renderGroup = (groupKey: string, ariaHidden?: boolean) => (
+          <div className="header-ticker-group" aria-hidden={ariaHidden || undefined}>
+            {groupItems.map((it, i) => {
+              const inner = (
+                <>
+                  {!it.image ? <span className="header-ticker-dot" aria-hidden="true" style={{ background: dot }} /> : null}
+                  {it.image ? <img src={it.image} alt="" className="header-ticker-logo" style={{ height: logoH }} /> : null}
+                  {it.text ? <span>{it.text}</span> : null}
+                </>
+              );
+              return it.href ? (
+                <a key={`${groupKey}-${it.key}-${i}`} href={it.href} className="header-ticker-item header-ticker-link" style={{ color, fontSize: fs }} tabIndex={ariaHidden ? -1 : undefined}>
+                  {inner}
+                </a>
+              ) : (
+                <span key={`${groupKey}-${it.key}-${i}`} className="header-ticker-item" style={{ color, fontSize: fs }}>
+                  {inner}
+                </span>
+              );
+            })}
+          </div>
+        );
         return (
           <div className="header-ticker" aria-label={L.products} style={{ background: bg, borderTopColor: settings?.tickerTopLineColor || "#005099", borderTopWidth: settings?.tickerTopLineWidth ? `${settings.tickerTopLineWidth}px` : undefined }}>
-            <div className={`header-ticker-track${direction === "left" ? " is-rtl" : ""}`} style={{ animationDuration: `${speed}s`, animation: shouldAnimate ? undefined : "none", justifyContent: shouldAnimate ? undefined : "center" }}>
-              {doubled.map((it, i) => {
-                const inner = (
-                  <>
-                    {!it.image ? <span className="header-ticker-dot" aria-hidden="true" style={{ background: dot }} /> : null}
-                    {it.image ? <img src={it.image} alt="" className="header-ticker-logo" style={{ height: logoH }} /> : null}
-                    {it.text ? <span>{it.text}</span> : null}
-                  </>
-                );
-                return it.href ? (
-                  <a key={`${it.key}-${i}`} href={it.href} className="header-ticker-item header-ticker-link" style={{ color, fontSize: fs }}>
-                    {inner}
-                  </a>
-                ) : (
-                  <span key={`${it.key}-${i}`} className="header-ticker-item" style={{ color, fontSize: fs }}>
-                    {inner}
-                  </span>
-                );
-              })}
+            <div
+              className={`header-ticker-track${shouldAnimate ? (direction === "left" ? " is-rtl" : "") : " is-static"}`}
+              style={{ ["--ticker-duration" as any]: `${speed}s` }}
+            >
+              {renderGroup("g1", false)}
+              {shouldAnimate ? renderGroup("g2", true) : null}
             </div>
           </div>
         );
@@ -257,24 +267,26 @@ export function SiteHeader() {
         .mobile-only-nav { display: none !important; }
         .nav-link-btn { background: none; border: 0; font: inherit; cursor: pointer; text-align: left; width: 100%; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; }
         .header-ticker { overflow: hidden; border-top: 0.15cm solid #005099; background: #FFFFFF; position: relative; }
-        .header-ticker-track { display: inline-flex; align-items: center; gap: 44px; min-width: 100%; padding: 7px 0; animation: ticker-ltr 28s linear infinite; }
+        .header-ticker-track { display: flex; flex-wrap: nowrap; align-items: center; width: max-content; padding: 7px 0; will-change: transform; animation: ticker-ltr var(--ticker-duration, 28s) linear infinite; }
         .header-ticker-track.is-rtl { animation-name: ticker-rtl; }
-        .header-ticker:hover .header-ticker-track { animation-play-state: paused; }
+        .header-ticker-track.is-static { animation: none; width: 100%; justify-content: center; }
+        .header-ticker-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 44px; padding-right: 44px; flex-shrink: 0; }
 
         .header-ticker-item { display: inline-flex; align-items: center; gap: 10px; color: #000000; font-size: 19px; font-weight: 800; white-space: nowrap; letter-spacing: 0.01em; text-decoration: none; }
         .header-ticker-link { cursor: pointer; }
         .header-ticker-link:hover { opacity: 0.75; }
         .header-ticker-logo { height: 28px; width: auto; object-fit: contain; display: block; }
         .header-ticker-dot { width: 5px; height: 5px; border-radius: 999px; background: #005099; flex-shrink: 0; }
-        @keyframes ticker-ltr { 0% { transform: translateX(-20%); } 100% { transform: translateX(100%); } }
-        @keyframes ticker-rtl { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        @keyframes ticker-ltr { 0% { transform: translate3d(-50%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }
+        @keyframes ticker-rtl { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
         @media (max-width: 980px) {
           .header-inner { justify-content: space-between; gap: 10px; padding: 8px 14px; position: relative; }
           .mobile-toggle { display: inline-flex !important; order: 0; margin-left: 0; margin-right: 0; z-index: 60; background: #FFFFFF !important; border-radius: 8px; box-shadow: 0 0 0 4px #FFFFFF; }
           .brand { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 160px); flex: none; justify-content: center; padding: 0; order: 1; }
           .brand-company { text-align: center; white-space: nowrap; font-size: 24px; }
           .header-ticker { display: block; }
-          .header-ticker-track { gap: 28px; padding: 6px 0; }
+          .header-ticker-track { padding: 6px 0; }
+          .header-ticker-group { gap: 28px; padding-right: 28px; }
           .header-ticker-item { font-size: 14px !important; gap: 8px; }
           .header-ticker-logo { height: 22px; }
           .main-nav {
