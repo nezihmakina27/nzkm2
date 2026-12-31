@@ -167,6 +167,7 @@ export function SiteHeader() {
         return (
           <div className="header-ticker" aria-label={L.products} style={{ background: bg, borderTopColor: settings?.tickerTopLineColor || "#005099", borderTopWidth: settings?.tickerTopLineWidth ? `${settings.tickerTopLineWidth}px` : undefined }}>
             <div
+              key={`ticker-${direction}-${speed}-${shouldAnimate ? 1 : 0}`}
               className={`header-ticker-track${shouldAnimate ? (direction === "left" ? " is-rtl" : "") : " is-static"}`}
               style={shouldAnimate ? { animationDuration: `${speed}s` } : undefined}
             >
@@ -268,7 +269,7 @@ export function SiteHeader() {
         .mobile-only-nav { display: none !important; }
         .nav-link-btn { background: none; border: 0; font: inherit; cursor: pointer; text-align: left; width: 100%; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; }
         .header-ticker { overflow: hidden; border-top: 0.15cm solid #005099; background: #FFFFFF; position: relative; }
-        .header-ticker-track { display: flex; flex-wrap: nowrap; align-items: center; width: max-content; padding: 7px 0; will-change: transform; animation: ticker-ltr var(--ticker-duration, 28s) linear infinite; }
+        .header-ticker-track { display: flex; flex-wrap: nowrap; align-items: center; width: max-content; padding: 7px 0; will-change: transform; animation-name: ticker-ltr; animation-duration: 28s; animation-timing-function: linear; animation-iteration-count: infinite; }
         .header-ticker-track.is-rtl { animation-name: ticker-rtl; }
         .header-ticker-track.is-static { animation: none; width: 100%; justify-content: center; }
         .header-ticker-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 44px; padding-right: 44px; flex-shrink: 0; }

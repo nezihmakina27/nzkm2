@@ -12,9 +12,9 @@ let cacheAt = 0;
 let pending: Promise<Settings> | null = null;
 
 function load(): Promise<Settings> {
-  if (cache && Date.now() - cacheAt < 30000) return Promise.resolve(cache);
+  if (cache && Date.now() - cacheAt < 5000) return Promise.resolve(cache);
   if (!pending) {
-    pending = fetch("/api/public-settings")
+    pending = fetch("/api/public-settings", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : {}))
       .then((s) => { cache = (s || {}) as Settings; cacheAt = Date.now(); pending = null; return cache; })
       .catch(() => { pending = null; return {} as Settings; });
