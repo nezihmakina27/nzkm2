@@ -138,8 +138,9 @@ export function SiteHeader() {
         const base = mode === "custom" ? Array.from({ length: repeatCount }, () => items).flat() : items;
         const shouldAnimate = scrollOn && base.length > 0;
         const direction = String(tickerCfg.tickerDirection || "right") === "left" ? "left" : "right";
-        // Kesintisiz akış için tek grup en az ekranı dolduracak kadar öğe içersin, ardından birebir 2. kopya gelir.
-        const fillCopies = shouldAnimate ? Math.max(1, Math.ceil(6 / Math.max(1, base.length))) : 1;
+        // Kesintisiz akış için tek grup geniş ekranları (2560px+) bile tamamen dolduracak kadar tekrarlanır, ardından birebir 2. kopya gelir.
+        const estChars = base.reduce((sum, it) => sum + Math.max(8, (it.text || "").length + (it.image ? 8 : 0) + 4), 0);
+        const fillCopies = shouldAnimate ? Math.max(2, Math.ceil(280 / Math.max(1, estChars))) : 1;
         const groupItems = Array.from({ length: fillCopies }, () => base).flat();
         const renderGroup = (groupKey: string, ariaHidden?: boolean) => (
           <div className="header-ticker-group" aria-hidden={ariaHidden || undefined}>
