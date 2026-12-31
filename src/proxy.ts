@@ -37,7 +37,7 @@ function withCors(res: NextResponse, corsOrigin: string | null) {
     res.headers.set("Access-Control-Allow-Origin", corsOrigin);
     res.headers.set("Access-Control-Allow-Credentials", "true");
     res.headers.set("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-    res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key");
     res.headers.set("Access-Control-Max-Age", "86400");
     res.headers.append("Vary", "Origin");
   }
@@ -81,6 +81,28 @@ export default async function proxy(req: NextRequest) {
     const res = NextResponse.next();
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
     res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("x-pathname", path);
+    return res;
+  }
+
+  // Hotlink ve dogrudan sekmede resim indirme korumasi (/uploads/*)
+  if (path.startsWith("/uploads/")) {
+    const referer = req.headers.get("referer");
+    const fetchDest = (req.headers.get("sec-fetch-dest") || "").toLowerCase();
+    const forwarded = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const allowedHosts = [req.nextUrl.host, forwarded ?? "", "nezihmakina27.com", "www.nezihmakina27.com", "localhost:3000", "127.0.0.1:43891"];
+
+    // Baska bir siteden hotlink (Referer baska domain ise) engelle
+    if (referer && !isAllowedOriginHost(referer, allowedHosts)) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+    // Tarayici adres cubugundan dogrudan resim acma girisimini engelle (admin haric)
+    if (fetchDest === "document" && !(await hasValidSessionCookie(req))) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noimageindex");
     res.headers.set("x-pathname", path);
     return res;
   }

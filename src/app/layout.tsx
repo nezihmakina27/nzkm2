@@ -8,6 +8,7 @@ import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { SiteLoader } from "@/components/site-loader";
 import { MaintenanceScreen } from "@/components/maintenance-screen";
 import { CookieConsent } from "@/components/cookie-consent";
+import { ImageGuard } from "@/components/image-guard";
 import { StyledJsxRegistry } from "@/components/styled-jsx-registry";
 import { StoreSettingsProvider } from "@/lib/use-store-settings";
 import { cookies, headers } from "next/headers";
@@ -213,6 +214,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <WhatsAppFab />
                 <AnalyticsTracker />
                 <CookieConsent />
+                {!isAdminPath ? <ImageGuard /> : null}
               </LangProvider>
             </StoreSettingsProvider>
           )}

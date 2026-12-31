@@ -68,8 +68,8 @@ export function ProductActions({ product, showPrice = true }: { product: P; show
 
       <div style={{display:'flex',justifyContent:'center',marginTop:14}}>
         <a href={whatsappLink(storePhone, waText)} target="_blank" rel="noopener noreferrer" className="p-wa-link" style={{marginTop:0}}>
-          <MessageCircle size={16} aria-hidden="true" />
-          {texts.detailWa}
+          <MessageCircle size={18} aria-hidden="true" />
+          BU ÜRÜN İÇİN WHATSAPP&apos;TAN FİYAT AL
         </a>
       </div>
 
@@ -90,8 +90,9 @@ export function ProductActions({ product, showPrice = true }: { product: P; show
         .p-fav { background:#005099 !important; border-color:#005099 !important; color:#FFFFFF !important; }
         .p-fav:hover { background:#0B2659 !important; border-color:#0B2659 !important; color:#FFFFFF !important; }
         .p-fav.is-fav { color: #FFFFFF !important; border-color:#005099 !important; background: #005099 !important; }
-        .p-wa-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 0; font-size: 14px; color: var(--accent-text, var(--accent)); font-weight: 500; }
-        .p-wa-link:hover { color: var(--accent-hover); }
+        .p-wa-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 0; padding: 14px 26px; border-radius: 10px; background: #25D366 !important; border: 1px solid #20BD5A !important; color: #FFFFFF !important; font-size: 16px; font-weight: 800; letter-spacing: 0.03em; text-decoration: none; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.32); transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+        .p-wa-link, .p-wa-link * { color: #FFFFFF !important; }
+        .p-wa-link:hover { background: #1EBE57 !important; border-color: #1AA94D !important; color: #FFFFFF !important; transform: translateY(-2px); box-shadow: 0 7px 18px rgba(37, 211, 102, 0.42); }
         @media (max-width: 560px) {
           .p-btns { flex-direction: column; }
           .p-btns > * { width: 100%; min-width: 0; }

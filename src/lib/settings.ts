@@ -24,6 +24,7 @@ export const SETTING_DEFAULTS: Settings = {
   invoiceNote: "",
   showStock: "1",
   showPrice: "1",
+  productVisibility: "{}",
   showCategoryBadge: "1",
   showDiscountBadge: "1",
   showDiscountPercent: "1",

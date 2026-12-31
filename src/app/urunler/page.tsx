@@ -109,6 +109,8 @@ export default async function UrunlerPage({ searchParams }: Props) {
   const productStripFontFamily = settings.productStripFontFamily || "";
   let productStripOverrides: Record<string, any> = {};
   try { productStripOverrides = JSON.parse(settings.productStripOverrides || "{}") || {}; } catch {}
+  let productVisibilityMap: Record<string, { hidePrice?: boolean; hideStock?: boolean }> = {};
+  try { productVisibilityMap = JSON.parse(settings.productVisibility || "{}") || {}; } catch {}
 
   return (
     <>
@@ -193,8 +195,11 @@ export default async function UrunlerPage({ searchParams }: Props) {
                   {products.map((p) => {
                     const ov = (productStripOverrides as any)[p.id] || {};
                     const se = ov.enabled === "1" ? true : ov.enabled === "0" ? false : productStripEnabled;
+                    const pv = productVisibilityMap[p.id] || productVisibilityMap[p.sku] || {};
+                    const itemShowStock = showStock && !pv.hideStock;
+                    const itemShowPrice = showPrice && !pv.hidePrice;
                     return (
-                      <ProductCard key={p.id} showStock={showStock} showPrice={showPrice} showCategoryBadge={showCategoryBadge} showDiscountBadge={showDiscountBadge} showDiscountPercent={showDiscountPercent} discountBadgeText={discountBadgeText} imageBg={productImageBg} bodyBg={productBodyBg} stripEnabled={se} stripHeight={Math.max(4, Math.min(80, parseInt(ov.height || "", 10) || productStripHeight))} stripBg={ov.bg || productStripBg} stripText={(ov.text ?? productStripText)} stripTextColor={ov.textColor || productStripTextColor} stripFontSize={Math.max(10, Math.min(28, parseInt(ov.fontSize || "", 10) || productStripFontSize))} stripIcon={ov.icon || productStripIcon} stripImage={(ov.image ?? productStripImage)} stripLink={(ov.link ?? productStripLink)} stripScroll={ov.scroll === "1" ? true : ov.scroll === "0" ? false : productStripScroll} stripSpeed={Math.max(6, Math.min(60, parseInt(ov.speed || "", 10) || productStripSpeed))} stripDirection={(ov.direction === "right" ? "right" : ov.direction === "left" ? "left" : productStripDirection)} stripFontFamily={(ov.fontFamily ?? productStripFontFamily)} product={{
+                      <ProductCard key={p.id} showStock={itemShowStock} showPrice={itemShowPrice} showCategoryBadge={showCategoryBadge} showDiscountBadge={showDiscountBadge} showDiscountPercent={showDiscountPercent} discountBadgeText={discountBadgeText} imageBg={productImageBg} bodyBg={productBodyBg} stripEnabled={se} stripHeight={Math.max(4, Math.min(80, parseInt(ov.height || "", 10) || productStripHeight))} stripBg={ov.bg || productStripBg} stripText={(ov.text ?? productStripText)} stripTextColor={ov.textColor || productStripTextColor} stripFontSize={Math.max(10, Math.min(28, parseInt(ov.fontSize || "", 10) || productStripFontSize))} stripIcon={ov.icon || productStripIcon} stripImage={(ov.image ?? productStripImage)} stripLink={(ov.link ?? productStripLink)} stripScroll={ov.scroll === "1" ? true : ov.scroll === "0" ? false : productStripScroll} stripSpeed={Math.max(6, Math.min(60, parseInt(ov.speed || "", 10) || productStripSpeed))} stripDirection={(ov.direction === "right" ? "right" : ov.direction === "left" ? "left" : productStripDirection)} stripFontFamily={(ov.fontFamily ?? productStripFontFamily)} product={{
                         id: p.id, slug: p.slug, name: p.name, sku: p.sku, brand: p.brand, price: p.price, discountPercent: (p as any).discountPercent || 0,
                         imageUrl: p.imageUrl, stock: p.stock, categoryName: p.category.name,
                         currency: (p as any).currency || "TL", priceOriginal: Number((p as any).priceOriginal || 0),

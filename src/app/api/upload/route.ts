@@ -4,6 +4,7 @@ import path from "path";
 import crypto from "crypto";
 import { requireAdmin } from "@/lib/auth";
 import { sniffImageExt } from "@/lib/image-sniff";
+import { saveWatermarkedWebp } from "@/lib/image-watermark";
 
 export const runtime = "nodejs";
 
@@ -36,14 +37,11 @@ export async function POST(req: Request) {
     await writeFile(path.join(originalsDir, originalName), bytes);
 
     let webName = originalName;
+    const urlObj = new URL(req.url);
+    const noWm = urlObj.searchParams.get("watermark") === "0" || String(form.get("watermark") || "") === "0";
     try {
-      const sharp = (await import("sharp")).default;
       webName = `${id}.webp`;
-      await sharp(bytes)
-        .rotate()
-        .resize({ width: 3840, height: 3840, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 95, effort: 5, smartSubsample: true })
-        .toFile(path.join(webDir, webName));
+      await saveWatermarkedWebp(bytes, path.join(webDir, webName), !noWm);
     } catch {
       await writeFile(path.join(webDir, originalName), bytes);
       webName = originalName;

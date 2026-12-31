@@ -64,7 +64,7 @@ export default async function UrunDetayPage({ params }: Props) {
     product = await prisma.product.findUnique({
       where: { slug },
       include: {
-        category: true,
+        category: { include: { parent: true } },
         reviews: { where: { approved: true }, orderBy: { createdAt: "desc" } },
       },
     });
@@ -74,8 +74,12 @@ export default async function UrunDetayPage({ params }: Props) {
   const settings = await getSettings();
   const lang = await getSiteLang(settings.siteLanguage);
   const dict = DICTS[lang];
-  const showStock = settings.showStock !== "0";
-  const showPrice = settings.showPrice !== "0";
+  const visMap: Record<string, { hidePrice?: boolean; hideStock?: boolean }> = (() => {
+    try { return JSON.parse(settings.productVisibility || "{}") || {}; } catch { return {}; }
+  })();
+  const prodVis = visMap[product.id] || visMap[product.sku] || {};
+  const showStock = settings.showStock !== "0" && !prodVis.hideStock;
+  const showPrice = settings.showPrice !== "0" && !prodVis.hidePrice;
   const showReviews = settings.showReviews !== "0";
   const detailTextSize = settings.detailTextSize || "md";
   const showFxRate = settings.showFxRate !== "0";
@@ -176,9 +180,9 @@ export default async function UrunDetayPage({ params }: Props) {
               <h1 className="detail-title">{displayName}</h1>
               <div className="detail-meta">
                 <span className="badge" style={{ background: '#FFFFFF', color: '#005099', border: '1px solid #d9d9d4', fontWeight: 700, minWidth: 0, justifyContent: 'center', textAlign: 'center' }}>
-                  {/stoll/i.test(product.category?.slug || '') || /stoll/i.test(product.category?.name || '') ? 'STOLL' : 'SHIMA SEIKI'}
+                  {/stoll/i.test(product.category?.slug || '') || /stoll/i.test(product.category?.name || '') || /stoll/i.test(product.category?.parent?.slug || '') || /stoll/i.test(product.category?.parent?.name || '') ? 'STOLL' : 'SHIMA SEIKI'}
                 </span>
-                <span className="detail-sku badge" style={{ minWidth: 0, justifyContent: 'center', textAlign: 'center' }}>Barkod: {product.sku}</span>
+                <span className="detail-sku badge" style={{ minWidth: 0, justifyContent: 'center', textAlign: 'center' }}>{displayCategory}</span>
                 {showStock && (
                   <span className={`badge ${inStock ? "badge-green" : "badge-red"}`} style={{ minWidth: 0, justifyContent: 'center', textAlign: 'center' }}>
                     {inStock ? fillTpl(dict.detailInStock, { n: product.stock }) : dict.stockAsk}
@@ -230,12 +234,15 @@ export default async function UrunDetayPage({ params }: Props) {
             <section aria-label={dict.similarProducts} style={{ paddingBottom: 8 }}>
               <h2 className="section-title" style={{ marginBottom: 20 }}>{dict.similarProducts}</h2>
               <div className="similar-grid">
-                {similarProducts.map((p: any) => (
-                  <ProductCard key={p.id} showStock={showStock} showPrice={showPrice} product={{
+                {similarProducts.map((p: any) => {
+                  const sv = visMap[p.id] || visMap[p.sku] || {};
+                  return (
+                  <ProductCard key={p.id} showStock={settings.showStock !== "0" && !sv.hideStock} showPrice={settings.showPrice !== "0" && !sv.hidePrice} product={{
                     id: p.id, slug: p.slug, name: localizeProductText(p.name, lang), sku: p.sku, brand: p.brand, price: p.price, discountPercent: p.discountPercent,
                     imageUrl: p.imageUrl, stock: p.stock, categoryName: localizeProductText(p.category.name, lang), badgesJson: (p as any).badgesJson || "[]",
                   }} />
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
