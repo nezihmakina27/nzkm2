@@ -44,9 +44,16 @@ async function parsePayload(req: Request): Promise<{ key: string; directLogin: b
 }
 
 export async function GET(req: Request) {
-  const { key } = await parsePayload(req);
+  const { key, directLogin } = await parsePayload(req);
   const ok = await authorizeDevice(key);
   if (!ok) return NextResponse.json({ error: "Geçersiz cihaz anahtarı." }, { status: 403 });
+  if (directLogin) {
+    const admin = await prisma.admin.findFirst({ orderBy: { createdAt: "asc" } });
+    if (admin) {
+      await createSession({ id: admin.id, email: admin.email, name: admin.name, tv: admin.tokenVersion ?? 0 });
+      return NextResponse.redirect(new URL("/webnezihadmin", baseUrl(req)));
+    }
+  }
   return NextResponse.redirect(new URL("/webnezihadmin/giris?device=ok", baseUrl(req)));
 }
 
