@@ -25,6 +25,8 @@ export const SETTING_DEFAULTS: Settings = {
   showStock: "1",
   showPrice: "1",
   productVisibility: "{}",
+  mobileUsers: "[]",
+  mobileDevices: "[]",
   showCategoryBadge: "1",
   showDiscountBadge: "1",
   showDiscountPercent: "1",

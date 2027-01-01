@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { CheckCircle2, Minus, Package, Plus, ShoppingCart, XCircle } from "lucide-react";
+import { CheckCircle2, MessageCircle, Minus, Package, Plus, ShoppingCart, XCircle } from "lucide-react";
 import { addToCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/utils";
 import { useLang } from "@/components/lang-provider";
@@ -27,10 +27,10 @@ export type ProductCardData = {
 export function ProductCard({ product, showStock = true, showPrice = true, showCategoryBadge = true, showDiscountBadge = true, showDiscountPercent = true, discountBadgeText, imageBg = "#FFFFFF", bodyBg = "#FFFFFF", stripEnabled = true, stripHeight = 24, stripBg = "#0b2659", stripText = "", stripTextColor = "#FFFFFF", stripFontSize = 13, stripIcon = "none", stripImage = "", stripLink = "", stripScroll = false, stripSpeed = 18, stripDirection = "left", stripFontFamily = "" }: { product: ProductCardData; showStock?: boolean; showPrice?: boolean; showCategoryBadge?: boolean; showDiscountBadge?: boolean; showDiscountPercent?: boolean; discountBadgeText?: string; imageBg?: string; bodyBg?: string; stripEnabled?: boolean; stripHeight?: number; stripBg?: string; stripText?: string; stripTextColor?: string; stripFontSize?: number; stripIcon?: string; stripImage?: string; stripLink?: string; stripScroll?: boolean; stripSpeed?: number; stripDirection?: string; stripFontFamily?: string }) {
   const { lang } = useLang();
   const L = {
-    tr: { add: "Sepete ekle", added: "Eklendi", out: "Stok yok", ask: "Fiyat sor", askPrice: "Fiyat için sorunuz", inStock: "Stokta", outStock: "Stok sorunuz", imageSoon: "Görsel ekleniyor", dec: "Adedi azalt", inc: "Adedi artır", qty: "Adet seç", wa: `Merhaba, "${product.name}" (${product.sku}) ürünü için fiyat bilgisi almak istiyorum.` },
-    en: { add: "Add to cart", added: "Added", out: "Out of stock", ask: "Ask price", askPrice: "Ask for price", inStock: "In stock", outStock: "Ask for stock", imageSoon: "Image coming soon", dec: "Decrease quantity", inc: "Increase quantity", qty: "Select quantity", wa: `Hello, I would like to get price information for "${product.name}" (${product.sku}).` },
-    ar: { add: "أضف إلى السلة", added: "تمت الإضافة", out: "غير متوفر", ask: "اسأل عن السعر", askPrice: "اسأل عن السعر", inStock: "متوفر", outStock: "اسأل عن التوفر", imageSoon: "سيتم إضافة الصورة", dec: "تقليل الكمية", inc: "زيادة الكمية", qty: "اختر الكمية", wa: `مرحباً، أود الحصول على معلومات السعر للمنتج "${product.name}" (${product.sku}).` },
-    pt: { add: "Adicionar ao carrinho", added: "Adicionado", out: "Sem estoque", ask: "Perguntar preço", askPrice: "Consultar preço", inStock: "Em estoque", outStock: "Consultar estoque", imageSoon: "Imagem em breve", dec: "Diminuir quantidade", inc: "Aumentar quantidade", qty: "Selecionar quantidade", wa: `Olá, gostaria de informações de preço para "${product.name}" (${product.sku}).` },
+    tr: { add: "Sepete ekle", added: "Eklendi", out: "Stok yok", ask: "WhatsApp Fiyat Sor", askPrice: "Fiyat için sorunuz", inStock: "Stokta", outStock: "Stok sorunuz", imageSoon: "Görsel ekleniyor", dec: "Adedi azalt", inc: "Adedi artır", qty: "Adet seç", wa: `Merhaba, "${product.name}" (${product.sku}) ürünü için fiyat bilgisi almak istiyorum.` },
+    en: { add: "Add to cart", added: "Added", out: "Out of stock", ask: "WhatsApp Ask Price", askPrice: "Ask for price", inStock: "In stock", outStock: "Ask for stock", imageSoon: "Image coming soon", dec: "Decrease quantity", inc: "Increase quantity", qty: "Select quantity", wa: `Hello, I would like to get price information for "${product.name}" (${product.sku}).` },
+    ar: { add: "أضف إلى السلة", added: "تمت الإضافة", out: "غير متوفر", ask: "واتساب اسأل عن السعر", askPrice: "اسأل عن السعر", inStock: "متوفر", outStock: "اسأل عن التوفر", imageSoon: "سيتم إضافة الصورة", dec: "تقليل الكمية", inc: "زيادة الكمية", qty: "اختر الكمية", wa: `مرحباً، أود الحصول على معلومات السعر للمنتج "${product.name}" (${product.sku}).` },
+    pt: { add: "Adicionar ao carrinho", added: "Adicionado", out: "Sem estoque", ask: "WhatsApp Preço", askPrice: "Consultar preço", inStock: "Em estoque", outStock: "Consultar estoque", imageSoon: "Imagem em breve", dec: "Diminuir quantidade", inc: "Aumentar quantidade", qty: "Selecionar quantidade", wa: `Olá, gostaria de informações de preço para "${product.name}" (${product.sku}).` },
   }[lang] || ({} as any);
   const inStock = product.stock > 0;
   const hasDiscount = (product.discountPercent || 0) > 0;
@@ -133,7 +133,10 @@ export function ProductCard({ product, showStock = true, showPrice = true, showC
             {added ? L.added : inStock ? L.add : L.out}
           </button>
         </div>
-        <a className="buy-ask" href={`https://wa.me/905326861143?text=${encodeURIComponent(L.wa)}`} target="_blank" rel="noopener noreferrer">{L.ask}</a>
+        <a className="buy-ask" href={`https://wa.me/905326861143?text=${encodeURIComponent(L.wa)}`} target="_blank" rel="noopener noreferrer">
+          <MessageCircle size={15} aria-hidden="true" />
+          {L.ask}
+        </a>
       </div>
 
       <style>{`
@@ -179,23 +182,27 @@ export function ProductCard({ product, showStock = true, showPrice = true, showC
         .product-old-price { margin: 0; font-size: 13px; color: var(--ink-3); text-decoration: line-through; }
         .product-stock { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #0B2659; }
         .product-stock.in { color: #0B2659; }
-        .product-buy { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; }
-        .buy-qty { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 6px; background: #FFFFFF; color: #000000; flex-shrink: 0; }
-        .buy-qty-btn { width: 30px; height: 34px; display: inline-flex; align-items: center; justify-content: center; color: #000000; }
+        .product-buy { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; align-items: stretch; }
+        .buy-qty { display: inline-flex; align-items: center; justify-content: space-between; min-height: 38px; border: 1px solid var(--line-strong); border-radius: 6px; background: #FFFFFF; color: #000000; flex-shrink: 0; }
+        .buy-qty-btn { width: 30px; height: 36px; display: inline-flex; align-items: center; justify-content: center; color: #000000; flex-shrink: 0; }
         .buy-qty-btn:hover:not(:disabled) { color: #000000; background: color-mix(in srgb, #000 6%, transparent); }
         .buy-qty-btn:disabled { opacity: 0.35; cursor: default; }
-        .buy-qty-val { min-width: 26px; text-align: center; font-size: 13px; font-weight: 500; font-family: var(--font-mono), monospace; color: #000000; }
-        .buy-add { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 12px; border-radius: var(--btn-radius, 6px); background: #2D572E; color: #fff; border: 1px solid #2D572E; font-size: 13px; font-weight: 600; transition: background-color 160ms ease, border-color 160ms ease; white-space: nowrap; }
-        .buy-add:hover:not(:disabled) { background: #244724; border-color: #244724; }
-        .buy-add:disabled { background: color-mix(in srgb, var(--ink) 14%, var(--surface)); color: var(--ink-3); border-color: transparent; cursor: not-allowed; }
-        .buy-ask { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: var(--btn-radius, 6px); background: #005099; color: #FFFFFF; border: 1px solid #005099; font-size: 13px; font-weight: 700; text-decoration: none; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; margin-top: 8px; }
-        .buy-ask:hover { background: #003D75; border-color: #003D75; color: #FFFFFF; transform: translateY(-1px); }
+        .buy-qty-val { min-width: 24px; text-align: center; font-size: 13px; font-weight: 600; font-family: var(--font-mono), monospace; color: #000000; }
+        .buy-add { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 10px; border-radius: var(--btn-radius, 6px); background: #005099 !important; color: #FFFFFF !important; border: 1px solid #005099 !important; font-size: clamp(11.5px, 2.8vw, 13px); font-weight: 700; text-align: center; line-height: 1.2; transition: background-color 160ms ease, border-color 160ms ease; white-space: nowrap; }
+        .buy-add svg, .buy-ask svg { flex-shrink: 0; display: block; }
+        .buy-add, .buy-add * { color: #FFFFFF !important; }
+        .buy-add:hover:not(:disabled) { background: #0B2659 !important; border-color: #0B2659 !important; }
+        .buy-add:disabled { background: color-mix(in srgb, var(--ink) 14%, var(--surface)) !important; color: var(--ink-3) !important; border-color: transparent !important; cursor: not-allowed; }
+        .buy-ask { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 10px; border-radius: var(--btn-radius, 6px); background: #25D366 !important; color: #FFFFFF !important; border: 1px solid #20BD5A !important; font-size: clamp(11.5px, 2.8vw, 13.5px); font-weight: 700; text-align: center; line-height: 1.2; white-space: nowrap; text-decoration: none; box-shadow: 0 3px 10px rgba(37, 211, 102, 0.25); transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; margin-top: 8px; box-sizing: border-box; }
+        .buy-ask, .buy-ask * { color: #FFFFFF !important; }
+        .buy-ask:hover { background: #1EBE57 !important; border-color: #1AA94D !important; color: #FFFFFF !important; transform: translateY(-1px); }
         .buy-add:focus-visible, .buy-qty-btn:focus-visible, .buy-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         @media (max-width: 560px) {
-          .product-buy { flex-direction: column; align-items: stretch; }
-          .buy-qty { justify-content: center; width: 100%; }
-          .buy-add { width: 100%; }
-          .buy-ask { width: 100%; }
+          .product-body { padding: 12px; }
+          .product-buy { flex-direction: column; align-items: stretch; gap: 7px; }
+          .buy-qty { justify-content: space-between; width: 100%; padding: 0 4px; }
+          .buy-add { width: 100%; min-height: 38px; padding: 0 8px; }
+          .buy-ask { width: 100%; min-height: 38px; padding: 6px 8px; margin-top: 7px; }
         }
         @media (prefers-reduced-motion: reduce) { .product-card:hover { transform: none; } }
       `}</style>
