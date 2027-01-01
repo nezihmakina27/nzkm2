@@ -111,10 +111,18 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
   const [deviceKeyShow, setDeviceKeyShow] = useState(false);
   const [deviceKeyMsg, setDeviceKeyMsg] = useState("");
   const [deviceKeySaving, setDeviceKeySaving] = useState(false);
+  const [deviceKeyUnlocked, setDeviceKeyUnlocked] = useState(false);
+  const [deviceKeyPinOpen, setDeviceKeyPinOpen] = useState(false);
+  const [deviceKeyPin, setDeviceKeyPin] = useState("");
+  const [deviceKeyPinErr, setDeviceKeyPinErr] = useState("");
   const [apiKeyVal, setApiKeyVal] = useState("");
   const [apiKeyShow, setApiKeyShow] = useState(false);
   const [apiKeyMsg, setApiKeyMsg] = useState("");
   const [apiKeySaving, setApiKeySaving] = useState(false);
+  const [apiKeyUnlocked, setApiKeyUnlocked] = useState(false);
+  const [apiKeyPinOpen, setApiKeyPinOpen] = useState(false);
+  const [apiKeyPin, setApiKeyPin] = useState("");
+  const [apiKeyPinErr, setApiKeyPinErr] = useState("");
   const [saving, setSaving] = useState(false);
   const [openSlide, setOpenSlide] = useState<number | null>(0);
   const [openBrand, setOpenBrand] = useState<number | null>(null);
@@ -381,175 +389,321 @@ export function AdminSettings({ initial }: { initial: Record<string, string> }) 
             </div>
 
             <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
-              <p className="ui-block-title">Cihaz Yetkilendirme Anahtarı (ADMIN_DEVICE_KEY)</p>
-              <p className="ui-block-desc">.env dosyasındaki cihaz yetkilendirme anahtarını buradan görüntüleyip değiştirebilirsiniz. Kaydedildiğinde hem veritabanı hem .env dosyası anında güncellenir ve bu tarayıcı otomatik yetkilendirilir.</p>
-              <div className="field" style={{ maxWidth: 520 }}>
-                <label className="field-label" htmlFor="admin-device-key">ADMIN_DEVICE_KEY</label>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <input
-                    id="admin-device-key"
-                    className="field-input"
-                    type={deviceKeyShow ? "text" : "password"}
-                    value={deviceKeyVal}
-                    onChange={(e) => setDeviceKeyVal(e.target.value)}
-                    placeholder="Örn: nezih-cihaz-2026-gizli"
-                    autoComplete="off"
-                    style={{ flex: 1, minWidth: 220 }}
-                  />
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setDeviceKeyShow((v) => !v)}>
-                    {deviceKeyShow ? "Gizle" : "Göster"}
-                  </button>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <div>
+                  <p className="ui-block-title" style={{ marginBottom: 2 }}>Cihaz Yetkilendirme Anahtarı (ADMIN_DEVICE_KEY)</p>
+                  <p className="ui-block-desc" style={{ margin: 0 }}>Güvenlik nedeniyle kilitlidir. Açmak için şifre (`1234`) girin.</p>
+                </div>
+                {deviceKeyUnlocked ? (
                   <button
                     type="button"
                     className="btn btn-outline btn-sm"
-                    onClick={() => {
-                      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789-_";
-                      let out = "";
-                      const arr = new Uint8Array(24);
-                      crypto.getRandomValues(arr);
-                      for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
-                      setDeviceKeyVal(out);
-                      setDeviceKeyShow(true);
-                    }}
+                    onClick={() => { setDeviceKeyUnlocked(false); setDeviceKeyPinOpen(false); setDeviceKeyPin(""); setDeviceKeyShow(false); }}
                   >
-                    Rastgele Üret
+                    Kilitle
                   </button>
-                  {deviceKeyVal ? (
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(deviceKeyVal).then(() => {
-                          setDeviceKeyMsg("Anahtar kopyalandı.");
-                          setTimeout(() => setDeviceKeyMsg(""), 2000);
-                        }).catch(() => {});
-                      }}
-                    >
-                      Kopyala
-                    </button>
-                  ) : null}
-                </div>
-                {deviceKeyVal ? (
-                  <p className="field-hint" style={{ marginTop: 6 }}>
-                    Cihaz yetkilendirme bağlantısı: <code>/api/cihaz-yetkilendirme?key={deviceKeyShow ? deviceKeyVal : "••••••••"}</code>
-                  </p>
                 ) : (
-                  <p className="field-hint" style={{ marginTop: 6 }}>Boş bırakılırsa cihaz anahtarı pasif olur (geliştirme ortamı).</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => { setDeviceKeyPinOpen((v) => !v); setDeviceKeyPinErr(""); }}
+                  >
+                    {deviceKeyPinOpen ? "Vazgeç" : "Cihaz Anahtarını Aç"}
+                  </button>
                 )}
               </div>
-              {deviceKeyMsg ? <p className={`form-msg ${deviceKeyMsg.includes("güncellendi") || deviceKeyMsg.includes("temizlendi") || deviceKeyMsg.includes("kopyalandı") ? "ok" : "err"}`} style={{ margin: 0 }}>{deviceKeyMsg}</p> : null}
-              <div>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  disabled={deviceKeySaving}
-                  onClick={async () => {
-                    setDeviceKeyMsg("");
-                    setDeviceKeySaving(true);
-                    try {
-                      const res = await fetch("/api/auth/device-key", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ deviceKey: deviceKeyVal }),
-                      });
-                      const data = await res.json().catch(() => ({}));
-                      if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
-                      setDeviceKeyVal(typeof data.deviceKey === "string" ? data.deviceKey : deviceKeyVal);
-                      setDeviceKeyMsg(data.message || "Cihaz anahtarı güncellendi.");
-                    } catch (e: any) {
-                      setDeviceKeyMsg(e.message || "Hata");
-                    } finally {
-                      setDeviceKeySaving(false);
-                    }
-                  }}
-                >
-                  {deviceKeySaving ? "Kaydediliyor..." : "Cihaz anahtarını güncelle"}
-                </button>
-              </div>
+
+              {!deviceKeyUnlocked && deviceKeyPinOpen ? (
+                <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: 420 }}>
+                  <input
+                    className="field-input"
+                    type="password"
+                    inputMode="numeric"
+                    value={deviceKeyPin}
+                    onChange={(e) => { setDeviceKeyPin(e.target.value); setDeviceKeyPinErr(""); }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (deviceKeyPin.trim() === "1234") {
+                          setDeviceKeyUnlocked(true); setDeviceKeyPinOpen(false); setDeviceKeyPin(""); setDeviceKeyPinErr("");
+                        } else {
+                          setDeviceKeyPinErr("Hatalı şifre.");
+                        }
+                      }
+                    }}
+                    placeholder="Şifre girin (1234)..."
+                    style={{ flex: 1, minWidth: 160 }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      if (deviceKeyPin.trim() === "1234") {
+                        setDeviceKeyUnlocked(true); setDeviceKeyPinOpen(false); setDeviceKeyPin(""); setDeviceKeyPinErr("");
+                      } else {
+                        setDeviceKeyPinErr("Hatalı şifre.");
+                      }
+                    }}
+                  >
+                    Kilidi Aç
+                  </button>
+                  {deviceKeyPinErr ? <p className="form-msg err" style={{ width: "100%", margin: 0 }}>{deviceKeyPinErr}</p> : null}
+                </div>
+              ) : null}
+
+              {deviceKeyUnlocked ? (
+                <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
+                  <p className="ui-block-desc" style={{ margin: 0 }}>.env dosyasındaki cihaz yetkilendirme anahtarını buradan görüntüleyip değiştirebilirsiniz. Kaydedildiğinde hem veritabanı hem .env dosyası anında güncellenir ve bu tarayıcı otomatik yetkilendirilir.</p>
+                  <div className="field" style={{ maxWidth: 560, margin: 0 }}>
+                    <label className="field-label" htmlFor="admin-device-key">ADMIN_DEVICE_KEY</label>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      <input
+                        id="admin-device-key"
+                        className="field-input"
+                        type={deviceKeyShow ? "text" : "password"}
+                        value={deviceKeyVal}
+                        onChange={(e) => setDeviceKeyVal(e.target.value)}
+                        placeholder="Örn: nezih-cihaz-2026-gizli"
+                        autoComplete="off"
+                        style={{ flex: 1, minWidth: 220 }}
+                      />
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setDeviceKeyShow((v) => !v)}>
+                        {deviceKeyShow ? "Gizle" : "Göster"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        disabled={deviceKeySaving}
+                        onClick={async () => {
+                          const arr = new Uint8Array(32);
+                          crypto.getRandomValues(arr);
+                          const out = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+                          setDeviceKeyVal(out);
+                          setDeviceKeyShow(true);
+                          setDeviceKeyMsg("Yeni anahtar üretildi, kaydediliyor...");
+                          setDeviceKeySaving(true);
+                          try {
+                            const res = await fetch("/api/auth/device-key", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ deviceKey: out }),
+                            });
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
+                            setDeviceKeyVal(typeof data.deviceKey === "string" ? data.deviceKey : out);
+                            setDeviceKeyMsg(data.message || "Yeni anahtar üretildi ve .env dosyasına kaydedildi.");
+                          } catch (e: any) {
+                            setDeviceKeyMsg(e.message || "Hata");
+                          } finally {
+                            setDeviceKeySaving(false);
+                          }
+                        }}
+                      >
+                        Rastgele Üret &amp; Kaydet
+                      </button>
+                      {deviceKeyVal ? (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(deviceKeyVal).then(() => {
+                              setDeviceKeyMsg("Anahtar kopyalandı.");
+                              setTimeout(() => setDeviceKeyMsg(""), 2000);
+                            }).catch(() => {});
+                          }}
+                        >
+                          Kopyala
+                        </button>
+                      ) : null}
+                    </div>
+                    {deviceKeyVal ? (
+                      <p className="field-hint" style={{ marginTop: 6 }}>
+                        Hızlı giriş bağlantısı: <code>/api/auth/device-authorize?key={deviceKeyShow ? deviceKeyVal : "••••••••"}&amp;direct=1</code>
+                      </p>
+                    ) : (
+                      <p className="field-hint" style={{ marginTop: 6 }}>Boş bırakılırsa cihaz anahtarı pasif olur (geliştirme ortamı).</p>
+                    )}
+                  </div>
+                  {deviceKeyMsg ? <p className={`form-msg ${deviceKeyMsg.includes("güncellendi") || deviceKeyMsg.includes("kaydedildi") || deviceKeyMsg.includes("temizlendi") || deviceKeyMsg.includes("kopyalandı") ? "ok" : "err"}`} style={{ margin: 0 }}>{deviceKeyMsg}</p> : null}
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={deviceKeySaving}
+                      onClick={async () => {
+                        setDeviceKeyMsg("");
+                        setDeviceKeySaving(true);
+                        try {
+                          const res = await fetch("/api/auth/device-key", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ deviceKey: deviceKeyVal }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
+                          setDeviceKeyVal(typeof data.deviceKey === "string" ? data.deviceKey : deviceKeyVal);
+                          setDeviceKeyMsg(data.message || "Cihaz anahtarı güncellendi.");
+                        } catch (e: any) {
+                          setDeviceKeyMsg(e.message || "Hata");
+                        } finally {
+                          setDeviceKeySaving(false);
+                        }
+                      }}
+                    >
+                      {deviceKeySaving ? "Kaydediliyor..." : "Cihaz anahtarını güncelle"}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <div className="settings-body" style={{ borderTop: "1px solid var(--line)" }}>
-              <p className="ui-block-title">Harici API Anahtarı (Ürünler / Stok / Tüm Ayarlar)</p>
-              <p className="ui-block-desc">Dış sistemlerden <code>nezihmakina27.com/api/v1/*</code> uç noktalarına güvenli erişim için <code>X-API-Key</code> anahtarını buradan belirleyin.</p>
-              <div className="field" style={{ maxWidth: 560 }}>
-                <label className="field-label" htmlFor="external-api-key">EXTERNAL_API_KEY</label>
-                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <input
-                    id="external-api-key"
-                    className="field-input"
-                    type={apiKeyShow ? "text" : "password"}
-                    value={apiKeyVal}
-                    onChange={(e) => setApiKeyVal(e.target.value)}
-                    placeholder="Örn: nm_live_..."
-                    autoComplete="off"
-                    style={{ flex: 1, minWidth: 220 }}
-                  />
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setApiKeyShow((v) => !v)}>
-                    {apiKeyShow ? "Gizle" : "Göster"}
-                  </button>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <div>
+                  <p className="ui-block-title" style={{ marginBottom: 2 }}>Harici API Anahtarı (Ürünler / Stok / Tüm Ayarlar)</p>
+                  <p className="ui-block-desc" style={{ margin: 0 }}>Güvenlik nedeniyle kilitlidir. Açmak için şifre (`1234`) girin.</p>
+                </div>
+                {apiKeyUnlocked ? (
                   <button
                     type="button"
                     className="btn btn-outline btn-sm"
+                    onClick={() => { setApiKeyUnlocked(false); setApiKeyPinOpen(false); setApiKeyPin(""); setApiKeyShow(false); }}
+                  >
+                    Kilitle
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => { setApiKeyPinOpen((v) => !v); setApiKeyPinErr(""); }}
+                  >
+                    {apiKeyPinOpen ? "Vazgeç" : "API Anahtarını Aç"}
+                  </button>
+                )}
+              </div>
+
+              {!apiKeyUnlocked && apiKeyPinOpen ? (
+                <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", maxWidth: 420 }}>
+                  <input
+                    className="field-input"
+                    type="password"
+                    inputMode="numeric"
+                    value={apiKeyPin}
+                    onChange={(e) => { setApiKeyPin(e.target.value); setApiKeyPinErr(""); }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (apiKeyPin.trim() === "1234") {
+                          setApiKeyUnlocked(true); setApiKeyPinOpen(false); setApiKeyPin(""); setApiKeyPinErr("");
+                        } else {
+                          setApiKeyPinErr("Hatalı şifre.");
+                        }
+                      }
+                    }}
+                    placeholder="Şifre girin (1234)..."
+                    style={{ flex: 1, minWidth: 160 }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
                     onClick={() => {
-                      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-                      let out = "nm_live_";
-                      const arr = new Uint8Array(28);
-                      crypto.getRandomValues(arr);
-                      for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
-                      setApiKeyVal(out);
-                      setApiKeyShow(true);
+                      if (apiKeyPin.trim() === "1234") {
+                        setApiKeyUnlocked(true); setApiKeyPinOpen(false); setApiKeyPin(""); setApiKeyPinErr("");
+                      } else {
+                        setApiKeyPinErr("Hatalı şifre.");
+                      }
                     }}
                   >
-                    Rastgele Üret
+                    Kilidi Aç
                   </button>
-                  {apiKeyVal ? (
+                  {apiKeyPinErr ? <p className="form-msg err" style={{ width: "100%", margin: 0 }}>{apiKeyPinErr}</p> : null}
+                </div>
+              ) : null}
+
+              {apiKeyUnlocked ? (
+                <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
+                  <p className="ui-block-desc" style={{ margin: 0 }}>Dış sistemlerden <code>nezihmakina27.com/api/v1/*</code> uç noktalarına güvenli erişim için <code>X-API-Key</code> anahtarını buradan belirleyin.</p>
+                  <div className="field" style={{ maxWidth: 560, margin: 0 }}>
+                    <label className="field-label" htmlFor="external-api-key">EXTERNAL_API_KEY</label>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      <input
+                        id="external-api-key"
+                        className="field-input"
+                        type={apiKeyShow ? "text" : "password"}
+                        value={apiKeyVal}
+                        onChange={(e) => setApiKeyVal(e.target.value)}
+                        placeholder="Örn: nm_live_..."
+                        autoComplete="off"
+                        style={{ flex: 1, minWidth: 220 }}
+                      />
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setApiKeyShow((v) => !v)}>
+                        {apiKeyShow ? "Gizle" : "Göster"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => {
+                          const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+                          let out = "nm_live_";
+                          const arr = new Uint8Array(28);
+                          crypto.getRandomValues(arr);
+                          for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+                          setApiKeyVal(out);
+                          setApiKeyShow(true);
+                        }}
+                      >
+                        Rastgele Üret
+                      </button>
+                      {apiKeyVal ? (
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(apiKeyVal).then(() => {
+                              setApiKeyMsg("API anahtarı kopyalandı.");
+                              setTimeout(() => setApiKeyMsg(""), 2000);
+                            }).catch(() => {});
+                          }}
+                        >
+                          Kopyala
+                        </button>
+                      ) : null}
+                    </div>
+                    <p className="field-hint" style={{ marginTop: 8, lineHeight: 1.7 }}>
+                      Uç noktalar: <code>/api/v1/health</code> · <code>/api/v1/products</code> · <code>/api/v1/stock</code> · <code>/api/v1/settings</code> · <code>/api/v1/all</code>
+                    </p>
+                  </div>
+                  {apiKeyMsg ? <p className={`form-msg ${apiKeyMsg.includes("güncellendi") || apiKeyMsg.includes("temizlendi") || apiKeyMsg.includes("kopyalandı") ? "ok" : "err"}`} style={{ margin: 0 }}>{apiKeyMsg}</p> : null}
+                  <div>
                     <button
                       type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(apiKeyVal).then(() => {
-                          setApiKeyMsg("API anahtarı kopyalandı.");
-                          setTimeout(() => setApiKeyMsg(""), 2000);
-                        }).catch(() => {});
+                      className="btn btn-primary btn-sm"
+                      disabled={apiKeySaving}
+                      onClick={async () => {
+                        setApiKeyMsg("");
+                        setApiKeySaving(true);
+                        try {
+                          const res = await fetch("/api/auth/api-key", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ apiKey: apiKeyVal }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
+                          setApiKeyVal(typeof data.apiKey === "string" ? data.apiKey : apiKeyVal);
+                          setApiKeyMsg(data.message || "API anahtarı güncellendi.");
+                        } catch (e: any) {
+                          setApiKeyMsg(e.message || "Hata");
+                        } finally {
+                          setApiKeySaving(false);
+                        }
                       }}
                     >
-                      Kopyala
+                      {apiKeySaving ? "Kaydediliyor..." : "API anahtarını güncelle"}
                     </button>
-                  ) : null}
+                  </div>
                 </div>
-                <p className="field-hint" style={{ marginTop: 8, lineHeight: 1.7 }}>
-                  Uç noktalar: <code>/api/v1/health</code> · <code>/api/v1/products</code> · <code>/api/v1/stock</code> · <code>/api/v1/settings</code> · <code>/api/v1/all</code>
-                </p>
-              </div>
-              {apiKeyMsg ? <p className={`form-msg ${apiKeyMsg.includes("güncellendi") || apiKeyMsg.includes("temizlendi") || apiKeyMsg.includes("kopyalandı") ? "ok" : "err"}`} style={{ margin: 0 }}>{apiKeyMsg}</p> : null}
-              <div>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  disabled={apiKeySaving}
-                  onClick={async () => {
-                    setApiKeyMsg("");
-                    setApiKeySaving(true);
-                    try {
-                      const res = await fetch("/api/auth/api-key", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ apiKey: apiKeyVal }),
-                      });
-                      const data = await res.json().catch(() => ({}));
-                      if (!res.ok) throw new Error(data.error || "Güncellenemedi.");
-                      setApiKeyVal(typeof data.apiKey === "string" ? data.apiKey : apiKeyVal);
-                      setApiKeyMsg(data.message || "API anahtarı güncellendi.");
-                    } catch (e: any) {
-                      setApiKeyMsg(e.message || "Hata");
-                    } finally {
-                      setApiKeySaving(false);
-                    }
-                  }}
-                >
-                  {apiKeySaving ? "Kaydediliyor..." : "API anahtarını güncelle"}
-                </button>
-              </div>
+              ) : null}
             </div>
           </div>
         )}

@@ -3,6 +3,7 @@ import { readFile, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { authorizeDevice, getEffectiveDeviceKey, requireAdmin } from "@/lib/auth";
+import { invalidateSettingsCache } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
       update: { value: raw },
       create: { key: "adminDeviceKey", value: raw },
     });
+    invalidateSettingsCache();
 
     process.env.ADMIN_DEVICE_KEY = raw;
     const envSynced = await syncEnvFile(raw);
