@@ -40,15 +40,51 @@ export function MiniCart() {
     };
   }, []);
 
-  const total = items.reduce((a, b) => a + b.price * b.quantity, 0);
-  const count = items.reduce((a, b) => a + b.quantity, 0);
   const [mounted, setMounted] = useState(false);
   const [showPrice, setShowPrice] = useState(true);
+  const [prodVis, setProdVis] = useState<Record<string, { hidePrice?: boolean; hideStock?: boolean; showPrice?: boolean }>>({});
   const [cartDrawerBg, setCartDrawerBg] = useState("#EAE6DC");
-  useEffect(() => { setMounted(true); fetch('/api/public-settings').then(r=>r.json()).then(d=>{ if(d && d.showPrice==='0') setShowPrice(false); if (d && d.cartDrawerBg) setCartDrawerBg(String(d.cartDrawerBg)); }).catch(()=>{}); }, []);
+  const refreshSettings = () => {
+    fetch("/api/public-settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d) return;
+        if (d.storePhone) setPhone(d.storePhone);
+        setShowPrice(d.showPrice !== "0");
+        if (d.cartDrawerBg) setCartDrawerBg(String(d.cartDrawerBg));
+        try {
+          setProdVis(d.productVisibility ? JSON.parse(d.productVisibility) : {});
+        } catch {
+          setProdVis({});
+        }
+      })
+      .catch(() => {});
+  };
+  useEffect(() => {
+    setMounted(true);
+    refreshSettings();
+  }, []);
+  useEffect(() => {
+    if (open) refreshSettings();
+  }, [open]);
+
+  const isItemPriceVisible = (id: string) => {
+    if (!showPrice) return false;
+    const v = prodVis[id];
+    if (v && (v.hidePrice === true || v.showPrice === false)) return false;
+    return true;
+  };
+  const allPricesVisible = items.length > 0 && items.every((i) => isItemPriceVisible(i.id));
+  const total = items.reduce((a, b) => a + (isItemPriceVisible(b.id) ? b.price * b.quantity : 0), 0);
+  const count = items.reduce((a, b) => a + b.quantity, 0);
 
   const waText = items.length
-    ? ["Merhaba, sepetim hakkında bilgi almak istiyorum.", "", ...items.map((i) => `- ${i.name} (${i.sku}) x${i.quantity}`), "", `Toplam: ${formatPrice(total)}`].join("\n")
+    ? [
+        "Merhaba, sepetim hakkında bilgi almak istiyorum.",
+        "",
+        ...items.map((i) => `- ${i.name} (${i.sku}) x${i.quantity}`),
+        ...(allPricesVisible ? ["", `Toplam: ${formatPrice(total)}`] : []),
+      ].join("\n")
     : "";
 
   const overlayUi = (
@@ -77,7 +113,7 @@ export function MiniCart() {
               <div className="mc-item-info">
                 <p className="mc-item-sku">{i.sku}</p>
                 <Link href={`/urun/${i.slug}`} className="mc-item-name" onClick={() => setOpen(false)}>{i.name}</Link>
-                <p className="mc-item-price">{formatPrice(i.price)}</p>
+                {isItemPriceVisible(i.id) && <p className="mc-item-price">{formatPrice(i.price)}</p>}
               </div>
               <div className="mc-item-side">
                 <div className="mc-qty">
@@ -93,8 +129,8 @@ export function MiniCart() {
 
         {items.length > 0 && (
           <div className="mc-foot">
-            <div className="mc-total"><span>Toplam</span><span>{formatPrice(total)}</span></div>
-            <p className="mc-note">Kargo ve kesin tutar sipariş mesajında netleşir.</p>
+            {allPricesVisible && <div className="mc-total"><span>Toplam</span><span>{formatPrice(total)}</span></div>}
+            <p className="mc-note">{allPricesVisible ? "Kargo ve kesin tutar sipariş mesajında netleşir." : "Fiyat bilgisi ve kesin tutar WhatsApp üzerinden paylaşılır."}</p>
             <Link href="/sepet" className="btn btn-primary mc-btn" onClick={() => setOpen(false)}>Siparişi tamamla <ArrowRight size={15} /></Link>
             <a href={whatsappLink(phone, waText)} target="_blank" rel="noopener noreferrer" className="btn btn-outline mc-btn"><MessageCircle size={15} /> WhatsApp ile sor</a>
           </div>

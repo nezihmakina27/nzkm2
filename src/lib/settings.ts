@@ -271,7 +271,7 @@ export const PUBLIC_SETTING_KEYS = [
   "marketStripBg", "marketStripTextColor", "marketStripHaremText", "marketStripAltinText", "marketStripFontSize",
   "transferBox1Bg", "transferBox1Width", "transferBox1Height", "transferBox1Image", "transferBox1Offset", "transferBox1ImgWidth", "transferBox1ImgHeight",
   "transferBox2Bg", "transferBox2Width", "transferBox2Height", "transferBox2Image", "transferBox2Offset", "transferBox2ImgWidth", "transferBox2ImgHeight",
-  "siteLanguage", "showCoupon", "showPrice", "listingBg", "productImageBg", "productBodyBg",
+  "siteLanguage", "showCoupon", "showPrice", "showStock", "productVisibility", "listingBg", "productImageBg", "productBodyBg",
   "showPromoBadge", "promoBadgeText",
   "productStripEnabled", "productStripHeight", "productStripBg", "productStripText", "productStripTextColor",
   "productStripFontSize", "productStripIcon", "productStripImage", "productStripLink", "productStripScroll",

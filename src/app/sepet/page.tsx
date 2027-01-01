@@ -38,6 +38,15 @@ export default function SepetPage() {
   const { settings, texts } = useStoreSettings();
   const { lang, t } = useLang();
   const showPrice = settings?.showPrice !== "0";
+  let prodVis: Record<string, { hidePrice?: boolean; hideStock?: boolean; showPrice?: boolean }> = {};
+  try { prodVis = settings?.productVisibility ? JSON.parse(settings.productVisibility) : {}; } catch {}
+  const isItemPriceVisible = (id: string) => {
+    if (!showPrice) return false;
+    const v = prodVis[id];
+    if (v && (v.hidePrice === true || v.showPrice === false)) return false;
+    return true;
+  };
+  const allPricesVisible = items.length > 0 && items.every((i) => isItemPriceVisible(i.id));
   const cartTitleText = lang === "tr" ? texts.cartTitle : t("cartTitle");
   const cartLeadText = lang === "tr" ? texts.cartLead : t("cartLead");
   const cartSubmitText = lang === "tr" ? texts.cartSubmit : t("cartSubmit");
@@ -190,14 +199,14 @@ export default function SepetPage() {
                     <div className="cart-info">
                       <p className="cart-sku">{i.sku}</p>
                       <Link href={`/urun/${i.slug}`} className="cart-name">{localizeProductText(i.name, lang)}</Link>
-                      <p className="cart-price">{formatPrice(i.price)}</p>
+                      {isItemPriceVisible(i.id) && <p className="cart-price">{formatPrice(i.price)}</p>}
                     </div>
                     <div className="cart-qty">
                       <button type="button" className="p-qty-btn" aria-label={t("decrease")} onClick={() => updateCartQty(i.id, i.quantity - 1)}><Minus size={15} /></button>
                       <span className="cart-qty-val">{i.quantity}</span>
                       <button type="button" className="p-qty-btn" aria-label={t("increase")} onClick={() => updateCartQty(i.id, Math.min(i.quantity + 1, Math.max(i.stock, 99)))}><Plus size={15} /></button>
                     </div>
-                    <p className="cart-line-total">{formatPrice(i.price * i.quantity)}</p>
+                    <p className="cart-line-total">{isItemPriceVisible(i.id) ? formatPrice(i.price * i.quantity) : ""}</p>
                     <button type="button" className="cart-remove" aria-label={t("removeItem", { name: i.name })} onClick={() => removeFromCart(i.id)}><Trash2 size={16} /></button>
                   </div>
                 ))}
@@ -206,16 +215,22 @@ export default function SepetPage() {
               <div className="cart-side">
                 <div className="cart-summary">
                   <p className="cart-summary-title">{t("summaryTitle")}</p>
-                  <div className="cart-sum-row"><span>{t("subtotal")}</span><span>{formatPrice(subtotal)}</span></div>
-                  {discount > 0 && <div className="cart-sum-row"><span>{t("discountLabel")}</span><span style={{ color: "var(--accent-text, var(--accent))" }}>-{formatPrice(discount)}</span></div>}
-                  <div className="cart-sum-row"><span>{t("shippingLabel")}</span><span className="muted">{t("shippingNote")}</span></div>
-                  <div className="cart-sum-row total"><span>{t("totalLabel")}</span><span>{formatPrice(total)}</span></div>
-                  {(usdRate > 0 || eurRate > 0) && (
-                    <p className="fx-line">
-                      {usdRate > 0 ? `≈ $${(total / usdRate).toFixed(2)}` : ""}
-                      {usdRate > 0 && eurRate > 0 ? " · " : ""}
-                      {eurRate > 0 ? `≈ €${(total / eurRate).toFixed(2)}` : ""}
-                    </p>
+                  {allPricesVisible ? (
+                    <>
+                      <div className="cart-sum-row"><span>{t("subtotal")}</span><span>{formatPrice(subtotal)}</span></div>
+                      {discount > 0 && <div className="cart-sum-row"><span>{t("discountLabel")}</span><span style={{ color: "var(--accent-text, var(--accent))" }}>-{formatPrice(discount)}</span></div>}
+                      <div className="cart-sum-row"><span>{t("shippingLabel")}</span><span className="muted">{t("shippingNote")}</span></div>
+                      <div className="cart-sum-row total"><span>{t("totalLabel")}</span><span>{formatPrice(total)}</span></div>
+                      {(usdRate > 0 || eurRate > 0) && (
+                        <p className="fx-line">
+                          {usdRate > 0 ? `≈ $${(total / usdRate).toFixed(2)}` : ""}
+                          {usdRate > 0 && eurRate > 0 ? " · " : ""}
+                          {eurRate > 0 ? `≈ €${(total / eurRate).toFixed(2)}` : ""}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="cart-sum-row"><span>Fiyat Bilgisi</span><span className="muted">WhatsApp ile teklif alın</span></div>
                   )}
                   {settings?.showCoupon !== "0" && (
                     <>
@@ -231,7 +246,7 @@ export default function SepetPage() {
                 <div className="cart-form" style={{background:'#fff'}}>
                   <p className="cart-summary-title">Sipariş bilgisi</p>
                   <p style={{margin:0,fontSize:14,lineHeight:1.7,color:'#000'}}>Siparişinizi oluşturmak için bizimle iletişime geçin. Ürünleri sepete ekleyip listeyi paylaşabilirsiniz.</p>
-                  <a className="btn btn-primary cart-submit" href={whatsappLink(storePhone, `Merhaba, sepetteki ürünler için sipariş vermek istiyorum.\n\n${items.map((i,idx)=>`${idx+1}. ${i.name} (${i.sku}) x${i.quantity}`).join("\n")}\n${showPrice ? `\nToplam: ${formatPrice(total)}` : ""}`)} target="_blank" rel="noopener noreferrer">
+                  <a className="btn btn-primary cart-submit" href={whatsappLink(storePhone, `Merhaba, sepetteki ürünler için sipariş vermek istiyorum.\n\n${items.map((i,idx)=>`${idx+1}. ${i.name} (${i.sku}) x${i.quantity}`).join("\n")}\n${allPricesVisible ? `\nToplam: ${formatPrice(total)}` : ""}`)} target="_blank" rel="noopener noreferrer">
                     <MessageCircle size={16} aria-hidden="true" /> WhatsApp ile sipariş ver
                   </a>
                 </div>
