@@ -51,7 +51,15 @@ export async function GET(req: Request) {
     const admin = await prisma.admin.findFirst({ orderBy: { createdAt: "asc" } });
     if (admin) {
       await createSession({ id: admin.id, email: admin.email, name: admin.name, tv: admin.tokenVersion ?? 0 });
-      return NextResponse.redirect(new URL("/webnezihadmin", baseUrl(req)));
+      const target = new URL("/webnezihadmin", baseUrl(req)).toString();
+      const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target}"><title>Yönlendiriliyor...</title></head><body style="font-family:system-ui;display:grid;place-items:center;min-height:100vh;background:#f1f5f9;color:#00264d;"><p style="font-weight:700;">Yönetim paneline giriş yapılıyor...</p><script>window.location.replace(${JSON.stringify(target)});</script></body></html>`;
+      return new NextResponse(html, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store, max-age=0",
+        },
+      });
     }
   }
   return NextResponse.redirect(new URL("/webnezihadmin/giris?device=ok", baseUrl(req)));
